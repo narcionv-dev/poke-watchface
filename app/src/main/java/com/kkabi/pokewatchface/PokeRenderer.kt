@@ -21,10 +21,13 @@ import androidx.wear.watchface.Renderer
 import androidx.wear.watchface.WatchState
 import androidx.wear.watchface.complications.data.ShortTextComplicationData
 import androidx.wear.watchface.style.CurrentUserStyleRepository
+import androidx.wear.watchface.style.UserStyleSetting
 import com.kkabi.pokewatchface.core.GlyphMetrics
 import com.kkabi.pokewatchface.core.Layout
 import com.kkabi.pokewatchface.core.LineLayout
+import com.kkabi.pokewatchface.core.Runner
 import com.kkabi.pokewatchface.core.Scene
+import com.kkabi.pokewatchface.core.SpriteCache
 import com.kkabi.pokewatchface.core.TextComposer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -37,14 +40,17 @@ import kotlin.random.Random
 /**
  * 갤럭시워치5용 캔버스 렌더러.
  *
- * - 인터랙티브: 금속 베젤을 두른 검은 다이얼 위에서 1·2세대 포켓몬 9~12마리가
- *   제 구역을 맡아 뛰어다니고, 중앙에 크레파스 손글씨 시간·날짜·걸음수가 표시된다.
+ * - 인터랙티브: 금속 베젤을 두른 검은 다이얼 위에서 1·2세대 포켓몬 12~15마리가
+ *   제 구역을 맡아 뛰어다니고, 중앙에 크레파스 손글씨 시간·날짜·날씨·배터리·걸음수가 표시된다.
  * - AOD: 배경/포켓몬을 모두 숨기고, 가는 베젤 링과 12시 눈금, 시간만 낮은 휘도로 그린다.
+ *
+ * 메모리: 스프라이트는 [SpriteCache]로 무대에 필요한 종만 온디맨드로 읽고,
+ * 무대에서 빠진 종은 즉시 해제한다. 그리기 루프에서는 Paint·Rect·리스트를 새로 만들지 않는다.
  */
 class PokeRenderer(
     context: Context,
     surfaceHolder: SurfaceHolder,
-    currentUserStyleRepository: CurrentUserStyleRepository,
+    private val currentUserStyleRepository: CurrentUserStyleRepository,
     watchState: WatchState,
     private val complicationSlotsManager: ComplicationSlotsManager,
 ) : Renderer.CanvasRenderer2<PokeRenderer.SharedAssets>(
@@ -57,42 +63,68 @@ class PokeRenderer(
 ) {
     private val appContext = context.applicationContext
     private val is24Hour = DateFormat.is24HourFormat(appContext)
+    private val battery = BatteryReader(appContext)
 
     private var scene: Scene? = null
+    private var drawnScene: Scene? = null
     private var sceneSize = 0
+    private var layout: Layout? = null
     private var background: Bitmap? = null
     private var lastNanos = 0L
 
     private val glyphPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+    /** 알록달록 모드에서 글자 알파 모양만 남기고 색을 입히는 페인트 */
+    private val tintPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
     // 포켓몬 몸 위로 글자가 지나갈 때도 읽히도록, 글자 뒤에 아주 얇은 어두운 테를 깐다
     private val glyphShadowPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG).apply {
         colorFilter = PorterDuffColorFilter(Color.rgb(3, 5, 10), PorterDuff.Mode.SRC_IN)
     }
     private val glyphDst = RectF()
     private val glyphShadowDst = RectF()
+    private val shadowRect = RectF()
     // 도트 스프라이트는 보간하지 않는다 — 픽셀을 섞으면 뭉개진다.
     private val spritePaint = Paint()
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK }
+    /** AOD 다이얼용 페인트 — 매번 새로 만들지 않는다. */
+    private val ambientPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    // 프레임마다 새로 만들지 않고 값만 갈아끼우는 배치 버퍼
+    private val timePlaced = ArrayList<LineLayout.Placed>(8)
+    private val datePlaced = ArrayList<LineLayout.Placed>(14)
+    private val statusPlaced = ArrayList<LineLayout.Placed>(12)
+    private val stepsPlaced = ArrayList<LineLayout.Placed>(14)
+    private val drawOrder = ArrayList<Runner>(24)
+
+    // 줄 구성은 바뀔 때만 새로 만든다 (매 프레임 문자열/리스트 생성 없음)
+    private var timeIds: List<String> = emptyList()
+    private var timeKey = Int.MIN_VALUE
+    private var dateIds: List<String> = emptyList()
+    private var dateKey = Int.MIN_VALUE
+    private var stepsIds: List<String> = emptyList()
+    private var stepsKey = Int.MIN_VALUE
+    private var statusIds: List<String> = emptyList()
+    private var statusKey = Int.MIN_VALUE
+    private var statusWeatherSplit = 0
+
+    // 컴플리케이션·배터리 값은 1초에 한 번만 읽는다
+    private var sampledSecond = Long.MIN_VALUE
+    private var stepsValue = DEFAULT_STEPS
+    private var weatherTemp: Int? = null
+    private var batteryPercent: Int? = null
 
     class SharedAssets(
-        val sprites: Map<String, Bitmap>,
         val glyphs: Map<String, Bitmap>,
         val metrics: Map<String, GlyphMetrics>,
+        /** 무대에 필요한 스프라이트만 들고 있는 LRU 캐시 */
+        val sprites: SpriteCache<Bitmap>,
     ) : Renderer.SharedAssets {
         override fun onDestroy() {
-            sprites.values.forEach { it.recycle() }
             glyphs.values.forEach { it.recycle() }
+            sprites.releaseAll()
         }
     }
 
     override suspend fun createSharedAssets(): SharedAssets = withContext(Dispatchers.IO) {
-        val sprites = mutableMapOf<String, Bitmap>()
-        appContext.assets.list("sprites")?.forEach { file ->
-            val name = file.removeSuffix(".png")
-            appContext.assets.open("sprites/$file").use {
-                sprites[name] = BitmapFactory.decodeStream(it)
-            }
-        }
         val glyphs = mutableMapOf<String, Bitmap>()
         val metrics = mutableMapOf<String, GlyphMetrics>()
         appContext.assets.list("glyphs")?.forEach { file ->
@@ -112,7 +144,20 @@ class PokeRenderer(
                 )
             }
         }
-        SharedAssets(sprites, glyphs, metrics)
+        // 스프라이트는 여기서 전부 읽지 않는다 — 무대에 오를 때 하나씩 읽는다.
+        val sprites = SpriteCache<Bitmap>(
+            maxEntries = SPRITE_CACHE_ENTRIES,
+            loader = { key -> loadSprite(key) },
+            releaser = { it.recycle() },
+        )
+        SharedAssets(glyphs, metrics, sprites)
+    }
+
+    /** "pikachu_0" → assets/sprites/pikachu_0.png (없으면 null) */
+    private fun loadSprite(key: String): Bitmap? = try {
+        appContext.assets.open("sprites/$key.png").use { BitmapFactory.decodeStream(it) }
+    } catch (t: Throwable) {
+        null
     }
 
     override fun render(
@@ -125,13 +170,22 @@ class PokeRenderer(
         val h = bounds.height().toFloat()
         if (w <= 0f || h <= 0f) return
 
-        val layout = Layout(w, h)
+        val layout = layoutFor(w, h)
         val scene = sceneFor(layout, w)
         val ambient = renderParameters.drawMode == DrawMode.AMBIENT
 
         val nowNanos = System.nanoTime()
         val dt = if (lastNanos == 0L) 0f else ((nowNanos - lastNanos) / 1_000_000_000.0).toFloat()
         lastNanos = nowNanos
+
+        sampleOncePerSecond(zonedDateTime)
+        if (scene !== drawnScene) {
+            // 무대를 새로 만들었으면(화면 크기 변경·서비스 재시작) 캐시를 한 번 더 훑는다
+            drawnScene = scene
+            sharedAssets.sprites.forgetRetain()
+        }
+        // 무리 구성이 바뀐 프레임에만 스프라이트 캐시를 정리한다
+        sharedAssets.sprites.retainIfChanged(scene.herd.rosterVersion, scene.herd.liveSpeciesIds)
 
         canvas.save()
         canvas.translate(-bounds.left.toFloat(), -bounds.top.toFloat())
@@ -148,8 +202,9 @@ class PokeRenderer(
             canvas.drawBitmap(bg, 0f, 0f, null)
             drawPokemon(canvas, layout, sharedAssets, scene)
             drawDate(canvas, layout, sharedAssets, zonedDateTime, scene)
-            drawTime(canvas, layout, sharedAssets, zonedDateTime, scene, ambient = false)
+            drawStatus(canvas, layout, sharedAssets, scene)
             drawSteps(canvas, layout, sharedAssets, zonedDateTime, scene)
+            drawTime(canvas, layout, sharedAssets, zonedDateTime, scene, ambient = false)
         }
         canvas.restore()
     }
@@ -160,6 +215,23 @@ class PokeRenderer(
         zonedDateTime: ZonedDateTime,
         sharedAssets: SharedAssets,
     ) = Unit
+
+    override fun onDestroy() {
+        scene = null
+        background?.recycle()
+        background = null
+    }
+
+    private fun layoutFor(w: Float, h: Float): Layout {
+        val cached = layout
+        if (cached != null && cached.w == w && cached.h == h) return cached
+        val fresh = Layout(w, h)
+        layout = fresh
+        scene = null
+        background?.recycle()
+        background = null
+        return fresh
+    }
 
     private fun sceneFor(layout: Layout, size: Float): Scene {
         val key = (size * 10).toInt()
@@ -174,6 +246,16 @@ class PokeRenderer(
             return s
         }
         return current
+    }
+
+    /** 걸음수·날씨·배터리 값을 1초에 한 번만 읽어 둔다. */
+    private fun sampleOncePerSecond(zdt: ZonedDateTime) {
+        val second = zdt.toEpochSecond()
+        if (second == sampledSecond) return
+        sampledSecond = second
+        stepsValue = stepsFromComplication(zdt)
+        weatherTemp = weatherFromComplication(zdt)
+        batteryPercent = battery.percent()
     }
 
     // ------------------------------------------------------------ 배경 (OLED 다이얼)
@@ -217,31 +299,33 @@ class PokeRenderer(
 
     /** AOD: 배경 없이 가는 베젤 링과 12시 눈금만 아주 낮은 휘도로 (번인 방지). */
     private fun drawAmbientDial(canvas: Canvas, layout: Layout) {
-        val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        drawDialRings(canvas, layout, p, ambient = true)
-        drawIndexTicks(canvas, layout, p, ambient = true)
+        drawDialRings(canvas, layout, ambientPaint, ambient = true)
+        drawIndexTicks(canvas, layout, ambientPaint, ambient = true)
     }
 
     /** 금·은이 번갈아 도는 가는 베젤 링. 휘도를 낮춰 과하지 않게. */
     private fun drawDialRings(canvas: Canvas, layout: Layout, p: Paint, ambient: Boolean) {
         val r = layout.stageRadius + layout.side * 0.006f
-        val light = if (ambient) 0.20f else 1f
 
         // 바깥 테 — 가장 밝은 선
         p.style = Paint.Style.STROKE
-        p.shader = SweepGradient(layout.cx, layout.cy, metalColors(light), METAL_POSITIONS)
+        p.shader = SweepGradient(
+            layout.cx, layout.cy, if (ambient) METAL_AMBIENT else METAL_FULL, METAL_POSITIONS,
+        )
         p.strokeWidth = layout.side * (if (ambient) 0.0022f else 0.0042f)
         p.strokeCap = Paint.Cap.BUTT
         canvas.drawCircle(layout.cx, layout.cy, r, p)
 
         // 안쪽 헤어라인 — 조금 어둡게, 링이 두 겹으로 보이게
-        p.shader = SweepGradient(layout.cx, layout.cy, metalColors(light * 0.38f), METAL_POSITIONS)
+        p.shader = SweepGradient(
+            layout.cx, layout.cy, if (ambient) METAL_AMBIENT_DIM else METAL_INNER, METAL_POSITIONS,
+        )
         p.strokeWidth = layout.side * 0.0014f
         canvas.drawCircle(layout.cx, layout.cy, r - layout.side * 0.013f, p)
         p.shader = null
     }
 
-    /** 60칸 인덳스 눈금 — 12·3·6·9시만 조금 길고 밝다. */
+    /** 60칸 인덱스 눈금 — 12·3·6·9시만 조금 길고 밝다. */
     private fun drawIndexTicks(canvas: Canvas, layout: Layout, p: Paint, ambient: Boolean) {
         p.style = Paint.Style.STROKE
         p.shader = null
@@ -268,35 +352,24 @@ class PokeRenderer(
         }
     }
 
-    /** 금은 메탈 색을 [light]만큼 밝기만 조절해 돌려 쓴다. */
-    private fun metalColors(light: Float): IntArray = IntArray(METAL_BASE.size) { i ->
-        val c = METAL_BASE[i]
-        Color.argb(
-            (Color.alpha(c) * light).toInt().coerceIn(0, 255),
-            Color.red(c), Color.green(c), Color.blue(c),
-        )
-    }
-
-
     // ------------------------------------------------------------ 포켓몬
     private fun drawPokemon(canvas: Canvas, layout: Layout, assets: SharedAssets, scene: Scene) {
-        for (r in scene.herd.sortedForDrawing()) {
-            val bmp = assets.sprites["${r.species.id}_${r.frame}"] ?: continue
+        for (r in scene.herd.sortedInto(drawOrder)) {
+            // 무대에 오른 종만 캐시에서 읽어 온다 (처음 한 번만 파일 I/O)
+            val bmp = assets.sprites.get(r.spriteKeys[r.frame]) ?: continue
             val sc = layout.spriteScale * r.scale
             val bob = r.bounce()
             val feetY = r.y + bob + r.hop
 
             // 발밑 그림자
             shadowPaint.color = Color.argb((70 * r.alpha).toInt().coerceIn(0, 255), 4, 6, 12)
-            canvas.drawOval(
-                RectF(
-                    r.x - bmp.width * sc * 0.30f,
-                    feetY - layout.side * 0.012f,
-                    r.x + bmp.width * sc * 0.30f,
-                    feetY + layout.side * 0.022f,
-                ),
-                shadowPaint,
+            shadowRect.set(
+                r.x - bmp.width * sc * 0.30f,
+                feetY - layout.side * 0.012f,
+                r.x + bmp.width * sc * 0.30f,
+                feetY + layout.side * 0.022f,
             )
+            canvas.drawOval(shadowRect, shadowPaint)
 
             canvas.save()
             canvas.translate(r.x, feetY)
@@ -325,20 +398,32 @@ class PokeRenderer(
     ) {
         // 시간 단위로 손글씨 모양을 정해 두고, 바뀐 숫자만 새로 그린 것처럼 튀게 한다
         val variantSeed = zdt.dayOfYear * 37 + zdt.hour
-        val ids = TextComposer.timeGlyphs(zdt.hour, zdt.minute, is24Hour, variantSeed)
-        scene.timeAnim.update(ids, scene.time)
-        val placed = LineLayout.place(
-            ids = ids,
+        val key = (zdt.dayOfYear shl 16) or (zdt.hour * 60 + zdt.minute)
+        if (key != timeKey) {
+            timeKey = key
+            timeIds = TextComposer.timeGlyphs(zdt.hour, zdt.minute, is24Hour, variantSeed)
+        }
+        scene.timeAnim.update(timeIds, scene.time)
+        LineLayout.placeAnimated(
+            ids = timeIds,
             metrics = assets.metrics,
             em = layout.timeEm,
             tracking = layout.timeTracking,
             centerX = layout.cx,
             baseline = layout.timeBaseline,
-            scaleAt = { i -> scene.timeAnim.scale(i, scene.time) },
-            dyAt = { i -> scene.timeAnim.dy(i, scene.time, layout.side * 0.002f) },
+            anim = scene.timeAnim,
+            now = scene.time,
+            dyAmp = layout.side * 0.002f,
+            out = timePlaced,
         )
-        glyphPaint.alpha = if (ambient) AMBIENT_ALPHA else 255
-        drawGlyphs(canvas, placed, assets)
+        if (ambient) {
+            // AOD는 번인 방지를 위해 기존처럼 저휘도 단색
+            drawGlyphs(canvas, timePlaced, assets, AMBIENT_ALPHA, null)
+        } else if (isMulticolorTime()) {
+            drawGlyphs(canvas, timePlaced, assets, 255, timePalette, tintShift = zdt.hour)
+        } else {
+            drawGlyphs(canvas, timePlaced, assets, 255, null)
+        }
     }
 
     private fun drawDate(
@@ -348,21 +433,67 @@ class PokeRenderer(
         zdt: ZonedDateTime,
         scene: Scene,
     ) {
-        val day = zdt.dayOfMonth
-        val ids = TextComposer.dateGlyphs(zdt.monthValue, day, zdt.dayOfWeek.value - 1, zdt.dayOfYear * 17)
-        scene.dateAnim.update(ids, scene.time)
-        val placed = LineLayout.place(
-            ids = ids,
+        val key = zdt.monthValue * 100 + zdt.dayOfMonth
+        if (key != dateKey) {
+            dateKey = key
+            dateIds = TextComposer.dateGlyphs(
+                zdt.monthValue, zdt.dayOfMonth, zdt.dayOfWeek.value - 1, zdt.dayOfYear * 17,
+            )
+        }
+        scene.dateAnim.update(dateIds, scene.time)
+        LineLayout.placeAnimated(
+            ids = dateIds,
             metrics = assets.metrics,
             em = layout.dateEm,
             tracking = layout.dateTracking,
             centerX = layout.cx,
             baseline = layout.dateBaseline,
-            scaleAt = { i -> scene.dateAnim.scale(i, scene.time) },
-            dyAt = { i -> scene.dateAnim.dy(i, scene.time, layout.side * 0.0012f) },
+            anim = scene.dateAnim,
+            now = scene.time,
+            dyAmp = layout.side * 0.0012f,
+            out = datePlaced,
         )
-        glyphPaint.alpha = (255 * 0.92f).toInt()
-        drawGlyphs(canvas, placed, assets)
+        drawGlyphs(canvas, datePlaced, assets, (255 * 0.92f).toInt(), null)
+    }
+
+    /** 날씨(온도)와 배터리 잔량을 한 줄로 그린다. 둘 다 없으면 아무것도 그리지 않는다. */
+    private fun drawStatus(canvas: Canvas, layout: Layout, assets: SharedAssets, scene: Scene) {
+        val weather = weatherTemp
+        val batteryValue = batteryPercent
+        val key = (weather ?: -1000) * 1000 + (batteryValue ?: -1)
+        if (key != statusKey) {
+            statusKey = key
+            statusIds = TextComposer.statusGlyphs(weather, batteryValue, 41 + (weather ?: 0) * 7)
+            // 앞에서부터 날씨 글자 수만큼이 날씨 구간 (음수 부호 + 숫자 + 도)
+            statusWeatherSplit = if (weather == null) 0 else weather.toString().length + 1
+        }
+        if (statusIds.isEmpty()) return
+
+        scene.statusAnim.update(statusIds, scene.time)
+        LineLayout.placeAnimated(
+            ids = statusIds,
+            metrics = assets.metrics,
+            em = layout.statusEm,
+            tracking = layout.statusTracking,
+            centerX = layout.cx,
+            baseline = layout.statusBaseline,
+            anim = scene.statusAnim,
+            now = scene.time,
+            dyAmp = layout.side * 0.0010f,
+            out = statusPlaced,
+        )
+        // 날씨는 온도에 따라 색이 달라지고, 배터리는 20% 이하일 때만 코랄색으로 알린다
+        if (statusWeatherSplit > 0) {
+            val filter = weatherFilter(weather ?: 0)
+            drawGlyphs(canvas, statusPlaced, assets, (255 * 0.94f).toInt(), arrayOf(filter), 0, statusWeatherSplit)
+        }
+        if (statusWeatherSplit < statusPlaced.size) {
+            val filter = if ((batteryValue ?: 100) <= LOW_BATTERY) FILTER_CORAL else FILTER_CREAM
+            drawGlyphs(
+                canvas, statusPlaced, assets, (255 * 0.92f).toInt(), arrayOf(filter),
+                statusWeatherSplit, statusPlaced.size,
+            )
+        }
     }
 
     private fun drawSteps(
@@ -372,58 +503,114 @@ class PokeRenderer(
         zdt: ZonedDateTime,
         scene: Scene,
     ) {
-        val steps = stepsValue(zdt)
-        val ids = TextComposer.stepsGlyphs(steps, 11 + zdt.dayOfYear)
-        scene.stepsAnim.update(ids, scene.time)
-        val placed = LineLayout.place(
-            ids = ids,
+        val key = stepsValue * 512 + zdt.dayOfYear
+        if (key != stepsKey) {
+            stepsKey = key
+            stepsIds = TextComposer.stepsGlyphs(stepsValue, 11 + zdt.dayOfYear)
+        }
+        scene.stepsAnim.update(stepsIds, scene.time)
+        LineLayout.placeAnimated(
+            ids = stepsIds,
             metrics = assets.metrics,
             em = layout.stepsEm,
             tracking = layout.stepsTracking,
             centerX = layout.cx,
             baseline = layout.stepsBaseline,
-            scaleAt = { i -> scene.stepsAnim.scale(i, scene.time) },
-            dyAt = { i -> scene.stepsAnim.dy(i, scene.time, layout.side * 0.0012f) },
+            anim = scene.stepsAnim,
+            now = scene.time,
+            dyAmp = layout.side * 0.0012f,
+            out = stepsPlaced,
         )
-        glyphPaint.alpha = (255 * 0.94f).toInt()
-        drawGlyphs(canvas, placed, assets)
+        drawGlyphs(canvas, stepsPlaced, assets, (255 * 0.94f).toInt(), null)
     }
 
-    private fun drawGlyphs(canvas: Canvas, placed: List<LineLayout.Placed>, assets: SharedAssets) {
-        val shadowAlpha = (glyphPaint.alpha * SHADOW_ALPHA).toInt().coerceIn(0, 255)
-        for (g in placed) {
+    /**
+     * 글자 그리기 — 뒤에 어두운 테를 깔고, [tints]가 있으면 글자마다 색을 입힌다.
+     * [from], [to]로 한 줄 안의 구간만 다른 색으로 그릴 수 있다.
+     */
+    private fun drawGlyphs(
+        canvas: Canvas,
+        placed: List<LineLayout.Placed>,
+        assets: SharedAssets,
+        alpha: Int,
+        tints: Array<PorterDuffColorFilter>?,
+        from: Int = 0,
+        to: Int = placed.size,
+        tintShift: Int = 0,
+    ) {
+        val shadowAlpha = (alpha * SHADOW_ALPHA).toInt().coerceIn(0, 255)
+        glyphShadowPaint.alpha = shadowAlpha
+        val o = SHADOW_OFFSET
+        for (i in from until to) {
+            val g = placed[i]
             val bmp = assets.glyphs[g.glyph] ?: continue
             val w = bmp.width * g.scale
             val h = bmp.height * g.scale
-            glyphShadowPaint.alpha = shadowAlpha
-            val o = SHADOW_OFFSET
-            for (i in 0 until 4) {
-                val dx = if (i == 0) -o else if (i == 1) o else 0f
-                val dy = if (i == 2) -o else if (i == 3) o else 0f
-                glyphShadowDst.set(g.left + dx, g.top + dy, g.left + w + dx, g.top + h + dy)
-                canvas.drawBitmap(bmp, null, glyphShadowDst, glyphShadowPaint)
-            }
-            glyphDst.set(g.left, g.top, g.left + w, g.top + h)
-            canvas.drawBitmap(bmp, null, glyphDst, glyphPaint)
+            glyphShadowDst.set(g.left - o, g.top, g.left - o + w, g.top + h)
+            canvas.drawBitmap(bmp, null, glyphShadowDst, glyphShadowPaint)
+            glyphShadowDst.set(g.left + o, g.top, g.left + o + w, g.top + h)
+            canvas.drawBitmap(bmp, null, glyphShadowDst, glyphShadowPaint)
+            glyphShadowDst.set(g.left, g.top - o, g.left + w, g.top - o + h)
+            canvas.drawBitmap(bmp, null, glyphShadowDst, glyphShadowPaint)
+            glyphShadowDst.set(g.left, g.top + o, g.left + w, g.top + o + h)
+            canvas.drawBitmap(bmp, null, glyphShadowDst, glyphShadowPaint)
         }
+
+        val paint = if (tints == null) glyphPaint else tintPaint
+        paint.alpha = alpha
+        glyphDst.set(0f, 0f, 0f, 0f)
+        for (i in from until to) {
+            val g = placed[i]
+            val bmp = assets.glyphs[g.glyph] ?: continue
+            val w = bmp.width * g.scale
+            val h = bmp.height * g.scale
+            glyphDst.set(g.left, g.top, g.left + w, g.top + h)
+            if (tints != null) {
+                paint.colorFilter = tints[(i - from + tintShift) % tints.size]
+            }
+            canvas.drawBitmap(bmp, null, glyphDst, paint)
+        }
+        if (tints != null) paint.colorFilter = null
     }
 
-    /** 워치 걸음수 컴플리케이션에서 오늘 걸음수를 읽는다. 없으면 기본값. */
-    private fun stepsValue(zdt: ZonedDateTime): Int {
-        val slot = complicationSlotsManager.complicationSlots[PokeWatchFaceService.STEP_SLOT_ID]
-        val complication = slot?.renderer
-        val data = complication?.getData() as? ShortTextComplicationData
-        val text = try {
-            data?.text?.getTextAt(appContext.resources, zdt.toInstant())
+    /** 걸음수 컴플리케이션에서 오늘 걸음수를 읽는다. 없으면 기본값. */
+    private fun stepsFromComplication(zdt: ZonedDateTime): Int {
+        val text = shortTextOf(PokeWatchFaceService.STEP_SLOT_ID, zdt)
+        return TextComposer.parseSteps(text) ?: DEFAULT_STEPS
+    }
+
+    /** 날씨 컴플리케이션에서 온도를 읽는다. 연동하지 않았거나 숫자가 없으면 null. */
+    private fun weatherFromComplication(zdt: ZonedDateTime): Int? {
+        val text = shortTextOf(PokeWatchFaceService.WEATHER_SLOT_ID, zdt) ?: return null
+        return TextComposer.parseTemperature(text)
+    }
+
+    private fun shortTextOf(slotId: Int, zdt: ZonedDateTime): CharSequence? {
+        val slot = complicationSlotsManager.complicationSlots[slotId] ?: return null
+        val data = slot.renderer.getData() as? ShortTextComplicationData ?: return null
+        return try {
+            data.text.getTextAt(appContext.resources, zdt.toInstant())
         } catch (t: Throwable) {
             null
         }
-        return TextComposer.parseSteps(text) ?: DEFAULT_STEPS
+    }
+
+    /** 꾸미기에서 고른 '시간 숫자 색상'이 알록달록인지. */
+    private fun isMulticolorTime(): Boolean {
+        val option = currentUserStyleRepository.userStyle.value[TIME_COLOR_SETTING_ID]
+        // 옵션 id는 ByteArray라서 내용으로 비교한다 (매 프레임 할당 없음)
+        return option != null && !option.id.value.contentEquals(WHITE_ID_BYTES)
     }
 
     companion object {
         const val DEFAULT_STEPS = 4520
         const val AMBIENT_ALPHA = 120
+
+        /** 날씨·배터리 줄에서 이 잔량 이하이면 코랄색으로 알린다 */
+        private const val LOW_BATTERY = 20
+
+        /** 스프라이트 캐시 상한 — 15마리 × 2프레임 + 교대 대기분까지 넉넉히 */
+        private const val SPRITE_CACHE_ENTRIES = 72
 
         /** 글자 뒤 어두운 테 — 포켓몬 위에서도 크레파스 글자가 또렷하게 */
         private const val SHADOW_ALPHA = 0.62f
@@ -435,5 +622,54 @@ class PokeRenderer(
             0xFFA7B4C6.toInt(), 0xFFF7ECCC.toInt(),
         )
         private val METAL_POSITIONS = floatArrayOf(0f, 0.22f, 0.50f, 0.74f, 1f)
+
+        /** AOD 링 밝기 — drawDialRings와 같은 값이라 색 배열을 미리 만들어 둔다. */
+        private const val AMBIENT_LIGHT = 0.20f
+        private val METAL_FULL = metalColorsAt(METAL_BASE, 1f)
+        private val METAL_INNER = metalColorsAt(METAL_BASE, 0.38f)
+        private val METAL_AMBIENT = metalColorsAt(METAL_BASE, AMBIENT_LIGHT)
+        private val METAL_AMBIENT_DIM = metalColorsAt(METAL_BASE, AMBIENT_LIGHT * 0.38f)
+
+        private fun metalColorsAt(base: IntArray, light: Float): IntArray = IntArray(base.size) { i ->
+            val c = base[i]
+            Color.argb(
+                (Color.alpha(c) * light).toInt().coerceIn(0, 255),
+                Color.red(c), Color.green(c), Color.blue(c),
+            )
+        }
+
+        private val TIME_COLOR_SETTING_ID =
+            UserStyleSetting.Id(PokeWatchFaceService.TIME_COLOR_SETTING_ID_STR)
+
+        /** '화이트' 옵션 id (ByteArray) — 꾸미기 선택을 비교할 때 쓴다 */
+        private val WHITE_ID_BYTES = PokeWatchFaceService.TIME_COLOR_WHITE.toByteArray()
+
+        /** 시간 숫자 알록달록 팔레트 — OLED 검정 위에서 선명하고 서로 조화로운 크레파스 색. */
+        private val TIME_PALETTE = intArrayOf(
+            0xFFFF8A65.toInt(), // 코랄
+            0xFF6FD3FF.toInt(), // 하늘
+            0xFFFFD75E.toInt(), // 노랑
+            0xFF7FE8B6.toInt(), // 민트
+            0xFFB69CFF.toInt(), // 연보라
+        )
+        private val timePalette: Array<PorterDuffColorFilter> =
+            Array(TIME_PALETTE.size) { PorterDuffColorFilter(TIME_PALETTE[it], PorterDuff.Mode.SRC_IN) }
+
+        private val FILTER_CREAM = PorterDuffColorFilter(0xFFFFF6E0.toInt(), PorterDuff.Mode.SRC_IN)
+        private val FILTER_CORAL = PorterDuffColorFilter(0xFFFF8A65.toInt(), PorterDuff.Mode.SRC_IN)
+        private val FILTER_SKY = PorterDuffColorFilter(0xFF6FD3FF.toInt(), PorterDuff.Mode.SRC_IN)
+        private val FILTER_MINT = PorterDuffColorFilter(0xFF7FE8B6.toInt(), PorterDuff.Mode.SRC_IN)
+        private val FILTER_YELLOW = PorterDuffColorFilter(0xFFFFD75E.toInt(), PorterDuff.Mode.SRC_IN)
+
+        /** 온도에 따라 날씨 글자 색을 고른다 — 추우면 하늘, 선선하면 민트, 따뜻하면 코랄. */
+        private fun weatherFilter(temp: Int): PorterDuffColorFilter = when {
+            temp <= 0 -> FILTER_SKY
+            temp <= 10 -> FILTER_MINT
+            temp <= 20 -> FILTER_YELLOW
+            else -> FILTER_CORAL
+        }
+
+        /** y 값이 작은(뒤쪽) 포켓몬부터 그린다 — 프레임마다 비교기를 새로 만들지 않는다. */
+        private val Y_ORDER = Comparator<Runner> { a, b -> a.y.compareTo(b.y) }
     }
 }

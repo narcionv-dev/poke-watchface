@@ -13,7 +13,8 @@ import javax.imageio.ImageIO
  *
  *   ./gradlew :preview:run --args="/path/to/poke-watchface"
  *
- * 결과: preview-out/face-interactive.png, face-ambient.png, poke-watchface-preview.png
+ * 결과: preview-out/face-interactive.png(알록달록), face-white.png, face-ambient.png,
+ *       face-396.png, poke-watchface-preview.png, preview-contact.png
  */
 fun main(args: Array<String>) {
     System.setProperty("java.awt.headless", "true")
@@ -26,12 +27,19 @@ fun main(args: Array<String>) {
     settle(scene)
 
     val zdt = ZonedDateTime.of(2026, 12, 10, 12, 35, 0, 0, ZoneId.of("Asia/Seoul"))
-    val interactive = PreviewCanvas.renderFace(assets, layout, scene, zdt, steps = 4520, ambient = false)
+    // 미리보기 샘플: 날씨 8°, 배터리 85% (실제 워치에서는 컴플리케이션·BatteryManager 값)
+    val multicolor = PreviewCanvas.renderFace(
+        assets, layout, scene, zdt, steps = 4520, ambient = false, multicolor = true,
+    )
+    val white = PreviewCanvas.renderFace(
+        assets, layout, scene, zdt, steps = 4520, ambient = false, multicolor = false,
+    )
     val ambient = PreviewCanvas.renderFace(assets, layout, scene, zdt, steps = 4520, ambient = true)
 
-    ImageIO.write(interactive, "png", File(out, "face-interactive.png"))
+    ImageIO.write(multicolor, "png", File(out, "face-interactive.png"))
+    ImageIO.write(white, "png", File(out, "face-white.png"))
     ImageIO.write(ambient, "png", File(out, "face-ambient.png"))
-    val sheet = PreviewCanvas.compose(interactive, ambient)
+    val sheet = PreviewCanvas.compose(multicolor, ambient)
     ImageIO.write(sheet, "png", File(out, "poke-watchface-preview.png"))
 
     // 반복 숫자 검수용
@@ -41,20 +49,31 @@ fun main(args: Array<String>) {
         ImageIO.write(img, "png", File(out, "repeat-$h$m.png"))
     }
 
-    // 396x396 (갤럭시워치5 40mm)에서도 배치가 무너지지 않는지 확인
+    // 396x396 (갤럭시워치5 40mm)에서도 12마리·글자 배치가 무너지지 않는지 확인
     val small = Layout(396f, 396f)
     val smallScene = Scene(small, seed = 77L)
     settle(smallScene)
-    ImageIO.write(
-        PreviewCanvas.renderFace(assets, small, smallScene, zdt, steps = 4520, ambient = false),
-        "png",
-        File(out, "face-396.png"),
+    val smallImg = PreviewCanvas.renderFace(
+        assets, small, smallScene, zdt, steps = 4520, ambient = false, multicolor = true,
+        weather = -3, battery = 18,
     )
+    ImageIO.write(smallImg, "png", File(out, "face-396.png"))
 
-    println("layout: dateEm=${layout.dateEm} timeEm=${layout.timeEm} stepsEm=${layout.stepsEm}")
-    println("date ids=" + com.kkabi.pokewatchface.core.TextComposer.dateGlyphs(12, 10, 3, 344 * 17))
+    val contact = PreviewCanvas.contactSheet(
+        listOf(
+            "450 · 알록달록 (8° 85%)" to multicolor,
+            "450 · 화이트 (단색)" to white,
+            "450 · AOD" to ambient,
+            "396 · 알록달록 (영하 -3°, 배터리 18%)" to smallImg,
+        ),
+    )
+    ImageIO.write(contact, "png", File(out, "preview-contact.png"))
+
+    println("layout: dateEm=${layout.dateEm} timeEm=${layout.timeEm} statusEm=${layout.statusEm} stepsEm=${layout.stepsEm}")
+    println("herd(450)=${layout.herdCount()} herd(396)=${small.herdCount()} herd(466)=${Layout(466f, 466f).herdCount()}")
+    println("sprites loaded=${assets.sprites.size} (전체 48장 중 무대분만)")
     println("preview written: ${out.absolutePath}")
-    println("canvas 450: ${interactive.width}x${interactive.height}, sheet: ${sheet.width}x${sheet.height}")
+    println("canvas 450: ${multicolor.width}x${multicolor.height}, sheet: ${sheet.width}x${sheet.height}")
     println("herd: ${scene.herd.summary()}")
 }
 

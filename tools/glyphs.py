@@ -31,6 +31,9 @@ CANVAS = {
     "paren": (22, 60, 52),
     "colon": (24, 60, 52),
     "foot": (46, 50, 46),
+    "pct": (44, 62, 56),
+    "deg": (26, 46, 46),
+    "minus": (32, 34, 30),
 }
 
 
@@ -100,10 +103,12 @@ def _digit_skeletons():
 # 작게 줄여도 ㅁ 과 ㄱ, ㅗ 의 막대가 붙어 버리지 않게 그린다.
 def _hangul_skeletons():
     s = {}
-    # 월 : ㅇ + ㅓ + ㄹ  (ㅇ 위, ㅓ 오른쪽 세로획+왼쪽 삐침, ㄹ 받침)
-    s["월"] = [_arc(18, 24, 9.5, 9.5, 20, 380),
-              [(50, 8), (50, 42)], [(40, 26), (50, 26)],
-              [(8, 50), (62, 50), (62, 63), (8, 63), (8, 76), (62, 76)]]
+    # 월 : ㅇ + ㅜ + ㅓ + ㄹ  (ㅇ 왼쪽 위, ㅜ 가운데 아래, ㅓ 오른쪽, ㄹ 받침)
+    #      ㅜ 의 가로획과 아래로 내려오는 짧은 기둥이 있어야 '얼'이 아니라 '월'로 읽힌다.
+    s["월"] = [_arc(24, 20, 9.5, 9.5, 0, 360),
+              [(6, 40), (44, 40)], [(25, 40), (25, 48)],
+              [(62, 8), (62, 46)], [(52, 26), (62, 26)],
+              [(10, 58), (54, 58), (54, 68), (10, 68), (10, 78), (54, 78)]]
     # 화 : ㅎ + ㅗ + ㅏ  (ㅎ 위, ㅗ 아래, ㅏ 오른쪽 세로획+오른쪽 삐침)
     s["화"] = [[(12, 10), (32, 10)], [(8, 18), (36, 18)], _arc(22, 29, 8.0, 8.0, 0, 360),
               [(22, 46), (22, 72)], [(6, 72), (52, 72)],
@@ -111,10 +116,12 @@ def _hangul_skeletons():
     # 수 : ㅅ + ㅜ  (ㅅ 위, ㅜ 아래)
     s["수"] = [[(12, 10), (38, 46), (62, 10)],
               [(6, 58), (70, 58)], [(38, 58), (38, 76)]]
-    # 목 : ㅁ + ㄱ + ㅗ  (ㅁ 왼쪽 위, ㄱ 오른쪽 위, ㅗ 아래)
-    s["목"] = [[(8, 8), (36, 8), (36, 40), (8, 40), (8, 5)],
-              [(44, 8), (66, 8), (66, 42)],
-              [(22, 50), (22, 72)], [(12, 72), (64, 72)]]
+    # 목 : ㅁ + ㅗ + ㄱ  (ㅁ 위, ㅗ 가운데, ㄱ 받침)
+    #      ㅁ·ㄱ 을 위에 나란히 두면 '모ㄱ'으로 읽히므로 정석 세로 조합으로 내린다.
+    #      ㅗ 의 가로획과 ㄱ 사이는 넉넉히 띄워 작게 줄여도 붙어 보이지 않게 한다.
+    s["목"] = [[(18, 6), (56, 6), (56, 32), (18, 32), (18, 4)],
+              [(37, 42), (37, 30)], [(8, 42), (66, 42)],
+              [(24, 56), (58, 56), (58, 76)]]
     # 금 : ㄱ + ㅡ + ㅁ  (ㄱ 위, ㅡ 가운데, ㅁ 받침)
     s["금"] = [[(10, 8), (38, 8), (38, 26)],
               [(8, 36), (68, 36)],
@@ -123,9 +130,11 @@ def _hangul_skeletons():
     s["토"] = [[(10, 8), (10, 44)], [(10, 8), (46, 8)], [(10, 26), (38, 26)], [(10, 44), (46, 44)],
               [(28, 54), (28, 74)], [(6, 74), (70, 74)]]
     # 일 : ㅇ + ㅣ + ㄹ  (ㅇ 왼쪽 위, ㅣ 오른쪽 세로획, ㄹ 받침)
-    s["일"] = [_arc(18, 24, 9.5, 9.5, 0, 360),
-              [(64, 8), (64, 72)],
-              [(8, 46), (52, 46), (52, 59), (8, 59), (8, 72), (52, 72)]]
+    #      ㄹ 이 ㅇ 아래에만 치우치지 않도록 ㅇ+ㅣ 전체 폭 아래에 고르게 놓는다.
+    #      ㅣ 는 ㄹ 위에서 끝나 ㄹ 과 세로로 붙지 않는다.
+    s["일"] = [_arc(24, 22, 10.0, 10.0, 0, 360),
+              [(62, 8), (62, 44)],
+              [(8, 54), (62, 54), (62, 65), (8, 65), (8, 76), (62, 76)]]
     return s
 
 
@@ -351,6 +360,48 @@ def _foot(variant):
 GLYPHS = {}  # name -> image
 
 
+def _pct(variant):
+    """퍼센트(%) — 기울어진 빗금과 동그란 두 점(배터리 잔량용)."""
+    kind = "pct"
+    w, h, baseline = CANVAS[kind]
+    rnd = random.Random(1500 + variant)
+    big = Image.new("L", (w * SS, h * SS), 0)
+    # 왼쪽 위·오른쪽 아래 동그라미
+    for cx, cy, rr, th in ((12, 14, 4.6, 4.6), (32, 42, 4.6, 5.2)):
+        pts = _arc((cx + rnd.uniform(-0.6, 0.6)) * SS, (cy + rnd.uniform(-0.6, 0.6)) * SS,
+                   rr * SS, rr * SS, 0, 360, 22)
+        _crayon_stroke(big, pts, th * SS, rnd)
+    # 빗금
+    _crayon_stroke(big, [(35 * SS, 11 * SS), (27 * SS, 29 * SS), (18 * SS, 45 * SS), (9 * SS, 50 * SS)],
+                   4.8 * SS, rnd)
+    big = _grain(big, rnd, 0.12)
+    return _finish(big, kind, -2 if variant % 2 == 0 else 3, rnd, (255, 232, 180))
+
+
+def _deg(variant):
+    """도(°) — 온도 뒤에 오는 작은 동그라미. 위쪽에 뜽다."""
+    kind = "deg"
+    w, h, baseline = CANVAS[kind]
+    rnd = random.Random(1700 + variant)
+    big = Image.new("L", (w * SS, h * SS), 0)
+    pts = _arc((w / 2 + rnd.uniform(-0.5, 0.5)) * SS, 12 * SS, 5.6 * SS, 5.6 * SS, 0, 360, 20)
+    _crayon_stroke(big, pts, 5.0 * SS, rnd)
+    big = _grain(big, rnd, 0.10)
+    return _finish(big, kind, -3 if variant % 2 == 0 else 2, rnd, (255, 238, 200))
+
+
+def _minus(variant):
+    """영하 온도(-) — 숫자 가운데 높이의 짧은 가로획."""
+    kind = "minus"
+    w, h, baseline = CANVAS[kind]
+    rnd = random.Random(1900 + variant)
+    big = Image.new("L", (w * SS, h * SS), 0)
+    y = 16 + rnd.uniform(-0.8, 0.8)
+    _crayon_stroke(big, [(8 * SS, y * SS), (24 * SS, (y + rnd.uniform(-0.4, 0.4)) * SS)], 5.2 * SS, rnd)
+    big = _grain(big, rnd, 0.10)
+    return _finish(big, kind, -2 if variant % 2 == 0 else 2, rnd, (255, 236, 196))
+
+
 def build_all():
     out = {}
     for d in range(10):
@@ -365,6 +416,20 @@ def build_all():
         out[f"comma_v{v}"] = _comma(v)
         out[f"lparen_v{v}"] = _paren(True, v)
         out[f"rparen_v{v}"] = _paren(False, v)
+        out[f"foot_v{v}"] = _foot(v)
+        out[f"pct_v{v}"] = _pct(v)
+        out[f"deg_v{v}"] = _deg(v)
+        out[f"minus_v{v}"] = _minus(v)
+    return _crop_all(out)
+
+
+def build_signs():
+    """새로 추가된 기호(%, 도, 영하)와 발자국만 만든다 — 숫자는 건드리지 않는다."""
+    out = {}
+    for v in range(2):
+        out[f"pct_v{v}"] = _pct(v)
+        out[f"deg_v{v}"] = _deg(v)
+        out[f"minus_v{v}"] = _minus(v)
         out[f"foot_v{v}"] = _foot(v)
     return _crop_all(out)
 
@@ -383,7 +448,11 @@ def _crop_all(items):
 
 # 글리프 종류별 '글자 크기'(em) — 이 값을 기준으로 줄마다 같은 크기로 맞춘다.
 # em = 같은 글줄에서 눈에 보이는 글자 크기(디자인 폰트 크기).
-EM = {"digit": 84, "hangul": 80, "dot": 52, "comma": 52, "paren": 52, "foot": 36, "colon": 52}
+EM = {
+    "digit": 84, "hangul": 80, "dot": 52, "comma": 52, "paren": 52, "foot": 36, "colon": 52,
+    # 잔량·온도는 숫자보다 한 급 작게 그려야 한 줄에서 눈에 거슬리지 않는다
+    "pct": 62, "deg": 46, "minus": 56,
+}
 
 
 def manifest(glyphs, kind_lookup):

@@ -89,8 +89,7 @@ object TextComposer {
         return out
     }
 
-    /** 걸음수: 👣 4,520 */
-    fun stepsGlyphs(steps: Int, seed: Int): List<String> {
+    /** 걸음수: 👣 4,520 */    fun stepsGlyphs(steps: Int, seed: Int): List<String> {
         val text = formatSteps(steps)
         val digits = text.filter { it.isDigit() }.map { it - '0' }
         val variants = pickVariants(digits, seed)
@@ -112,6 +111,52 @@ object TextComposer {
         if (digits.isEmpty()) return null
         return digits.toString().toLongOrNull()?.coerceAtMost(Int.MAX_VALUE.toLong())?.toInt()
     }
+
+    /**
+     * 날씨 온도: `8°` · `-3°`.
+     * 컴플리케이션 텍스트에서 숫자만 뽑아 크레파스 숫자 + 도(°) 기호로 조판한다.
+     */
+    fun weatherGlyphs(temp: Int, seed: Int): List<String> {
+        val digits = kotlin.math.abs(temp).toString().map { it - '0' }
+        val variants = pickVariants(digits, seed)
+        val out = mutableListOf<String>()
+        if (temp < 0) out += "minus_v" + (seed and 1)
+        digits.forEachIndexed { i, d -> out += Glyphs.digit(d, variants[i]) }
+        out += "deg_v" + ((seed shr 3) and 1)
+        return out
+    }
+
+    /** 배터리 잔량: `85%` */
+    fun batteryGlyphs(percent: Int, seed: Int): List<String> {
+        val p = percent.coerceIn(0, 100)
+        val digits = p.toString().map { it - '0' }
+        val variants = pickVariants(digits, seed)
+        val out = mutableListOf<String>()
+        digits.forEachIndexed { i, d -> out += Glyphs.digit(d, variants[i]) }
+        out += "pct_v" + ((seed shr 5) and 1)
+        return out
+    }
+
+    /** 날씨·배터리를 한 줄로 — `8° 85%`. 둘 다 없으면 빈 목록. */
+    fun statusGlyphs(weather: Int?, battery: Int?, seed: Int): List<String> {
+        if (weather == null && battery == null) return emptyList()
+        val out = mutableListOf<String>()
+        if (weather != null) out += weatherGlyphs(weather, seed)
+        if (weather != null && battery != null) out += "space"
+        if (battery != null) out += batteryGlyphs(battery, seed + 13)
+        return out
+    }
+
+    /** 컴플리케이션 텍스트("8°", "-3°C", "맑음 8°")에서 온도만 뽑는다. */
+    fun parseTemperature(raw: CharSequence?): Int? {
+        if (raw == null) return null
+        val text = raw.toString()
+        val m = TEMP_RE.find(text) ?: return null
+        return m.groupValues[1].toIntOrNull()?.coerceIn(-99, 99)
+    }
+
+    /** 영하 기호까지 포함한 첫 정수 (예: "-3°" → -3, "8°C" → 8) */
+    private val TEMP_RE = Regex("(-?\\d{1,2})")
 
     fun formatSteps(steps: Int): String {
         val s = steps.coerceAtLeast(0).toString()
