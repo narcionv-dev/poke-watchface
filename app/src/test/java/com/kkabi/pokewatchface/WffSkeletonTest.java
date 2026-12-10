@@ -689,15 +689,19 @@ public class WffSkeletonTest {
         Document doc = parse(WATCHFACE);
         String ink = "#99103312";
 
-        // 시간 — 자리 다섯(콜론 포함) 모두 shadow0..3 파트가 본 글자와 같은 tint 로 있어야 한다
+        // 오전/오후 배지만 작은 글씨라 조금 더 진한 진초록(#e6103312)을 쓴다 — 같은 계열의 테두리
+        String ampmInk = "#e6103312";
+
+        // 시간·오전오후 — 자리 모두 shadow0..3 파트가 본 글자와 같은 tint 로 있어야 한다
         for (String slot : new String[]{"digit_h1", "digit_h2", "colon", "digit_m1", "digit_m2",
                 "ampm"}) {
             Element main = partByName(doc, slot);
             assertNotNull("시간 파트가 없다: " + slot, main);
+            String want = "ampm".equals(slot) ? ampmInk : ink;
             for (int i = 0; i < 4; i++) {
                 Element shadow = partByName(doc, "shadow" + i + "_" + slot);
                 assertNotNull("테두리 파트가 없다: shadow" + i + "_" + slot, shadow);
-                assertEquals("테두리는 진초록: " + slot, ink, shadow.getAttribute("tintColor"));
+                assertEquals("테두리는 진초록: " + slot, want, shadow.getAttribute("tintColor"));
                 assertEquals("테두리는 본 글자와 같은 상자: " + slot,
                         main.getAttribute("height"), shadow.getAttribute("height"));
             }
@@ -798,7 +802,7 @@ public class WffSkeletonTest {
         for (int i = 0; i < 4; i++) {
             Element shadow = partByName(doc, "shadow" + i + "_ampm");
             assertNotNull("오전/오후 테두리 파트가 없다: shadow" + i + "_ampm", shadow);
-            assertEquals("테두리는 진초록", "#99103312", shadow.getAttribute("tintColor"));
+            assertEquals("테두리는 진한 진초록", "#e6103312", shadow.getAttribute("tintColor"));
             assertTrue("테두리도 본 글자와 같은 자리: " + transform(shadow, "x"),
                     transform(shadow, "x").startsWith(x));
         }
