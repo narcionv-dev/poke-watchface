@@ -69,6 +69,32 @@ def cmd_glyphs():
     print(f"glyphs={len(glyph_imgs)}")
 
 
+def cmd_weekday():
+    """요일 한글 7자 + 발자국만 다시 만든다.
+
+    숫자·기호·콜론은 그대로 두고, 요일 받침이 뭉개지는 문제만 고칠 때 쓴다.
+    """
+    os.makedirs(GLYPH_DIR, exist_ok=True)
+    fresh = {}
+    for ch in "월화수목금토일":
+        for v in range(3):
+            fresh[f"{ch}_v{v}"] = glyphs._hangul(ch, v)
+    for v in range(2):
+        fresh[f"foot_v{v}"] = glyphs._foot(v)
+    fresh = glyphs._crop_all(fresh)
+    for name, img in fresh.items():
+        img.save(os.path.join(GLYPH_DIR, f"{name}.png"))
+
+    # 기존 메타데이터는 그대로 두고 이번에 다시 만든 항목만 갈아끼운다
+    path = os.path.join(ASSETS, "glyphs.json")
+    with open(path, encoding="utf-8") as fp:
+        doc = json.load(fp)
+    doc["glyphs"].update(glyphs.manifest(fresh, kind_of))
+    with open(path, "w", encoding="utf-8") as fp:
+        json.dump(doc, fp, ensure_ascii=False, indent=1)
+    print(f"weekday glyphs={len(fresh)}")
+
+
 def _checker(w: int, h: int, cell: int) -> Image.Image:
     """사용자가 보낸 참고 이미지처럼 회색 체크 판 — 투명 배경 검수용."""
     im = Image.new("RGB", (w, h), (255, 255, 255))
@@ -131,6 +157,7 @@ if __name__ == "__main__":
     {
         "sprites": cmd_sprites,
         "glyphs": cmd_glyphs,
+        "weekday": cmd_weekday,
         "contact": cmd_contact,
         "digits": cmd_digits,
     }[cmd]()

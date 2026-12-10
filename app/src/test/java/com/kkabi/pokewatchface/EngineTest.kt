@@ -131,21 +131,23 @@ class HerdTest {
     private val layout = Layout(450f, 450f)
 
     @Test
-    fun spawnsSixToEightMixedGenerations() {
+    fun spawnsNineToTwelveMixedGenerations() {
+        assertEquals(11, layout.herdCount())
         for (seed in 1L..12L) {
-            val herd = Herd(layout.stage, layout.herdCount(), seed, layout.spriteHalf)
-            assertEquals(7, herd.runners.size)
+            val herd = Herd(layout.stage, layout.herdCount(), seed, layout.spriteHalf, layout.spriteScale)
+            assertEquals(11, herd.runners.size)
             val gens = herd.runners.map { it.species.gen }
             assertTrue("1세대와 2세대가 함께 있어야 함", gens.contains(1) && gens.contains(2))
             assertTrue("한 세대가 2마리 미만이면 안 됨", gens.count { it == 1 } >= 2 && gens.count { it == 2 } >= 2)
             assertEquals("같은 포켓몬이 두 번 나오면 안 됨", herd.runners.size, herd.runners.map { it.species.id }.toSet().size)
-            val c1 = herd.composition(); val c2 = herd.composition(); assertEquals("count=${herd.targetCount} c1=$c1 c2=$c2", 7, c1.first + c1.second)
+            val c1 = herd.composition(); val c2 = herd.composition()
+            assertEquals("count=${herd.targetCount} c1=$c1 c2=$c2", 11, c1.first + c1.second)
         }
     }
 
     @Test
     fun neverCrossesSafeZoneOrCircle() {
-        val herd = Herd(layout.stage, layout.herdCount(), 42L, layout.spriteHalf)
+        val herd = Herd(layout.stage, layout.herdCount(), 42L, layout.spriteHalf, layout.spriteScale)
         val dt = 1f / 30f
         repeat(30 * 60) { // 60초
             herd.update(dt)
@@ -160,20 +162,20 @@ class HerdTest {
 
     @Test
     fun herdRotatesAndStaysFull() {
-        val herd = Herd(layout.stage, layout.herdCount(), 7L, layout.spriteHalf)
+        val herd = Herd(layout.stage, layout.herdCount(), 7L, layout.spriteHalf, layout.spriteScale)
         val before = herd.runners.map { it.species.id }.toSet()
         val dt = 1f / 30f
         repeat(30 * 45) { herd.update(dt) } // 45초
         val after = herd.runners.map { it.species.id }.toSet()
         assertTrue("그룹이 자연스럽게 교체돼야 함", herd.transitions >= 1)
         assertTrue("무리 구성이 바뀌어야 함", (after - before).isNotEmpty())
-        assertTrue("무리는 6~8마리로 유지", herd.runners.size in 5..8)
+        assertTrue("무리는 9~12마리로 유지", herd.runners.size in 8..12)
         assertTrue("교체 후에도 1·2세대 혼합", herd.runners.any { it.species.gen == 1 } && herd.runners.any { it.species.gen == 2 })
     }
 
     @Test
     fun transitionLeavesGraduallyAndJoinsOneByOne() {
-        val herd = Herd(layout.stage, layout.herdCount(), 9L, layout.spriteHalf)
+        val herd = Herd(layout.stage, layout.herdCount(), 9L, layout.spriteHalf, layout.spriteScale)
         val dt = 1f / 30f
         repeat(30 * 10) { herd.update(dt) }
         herd.startTransition()
@@ -197,13 +199,90 @@ class HerdTest {
 
     @Test
     fun runnersMoveDifferently() {
-        val herd = Herd(layout.stage, layout.herdCount(), 11L, layout.spriteHalf)
+        val herd = Herd(layout.stage, layout.herdCount(), 11L, layout.spriteHalf, layout.spriteScale)
         val dt = 1f / 30f
         repeat(30 * 6) { herd.update(dt) }
         val speeds = herd.runners.map { Math.hypot(it.vx.toDouble(), it.vy.toDouble()) }
         assertTrue("각자 다른 속도로 움직인다", speeds.toSet().size >= 3)
         val frames = herd.runners.map { it.frame }.toSet()
         assertTrue("2프레임 달리기가 동작한다", frames.isNotEmpty())
+    }
+}
+
+class HerdSpreadTest {
+
+    private val layout = Layout(450f, 450f)
+
+    private fun herd(seed: Long) =
+        Herd(layout.stage, layout.herdCount(), seed, layout.spriteHalf, layout.spriteScale)
+
+    /** 켜자마자 11마리가 무대 둘레 8칸에 골고루 퍼져 있어야 한다. */
+    @Test
+    fun openingSpreadCoversWholeStage() {
+        for (seed in 1L..10L) {
+            assertEquals("seed=$seed", 8, herd(seed).occupiedSectors())
+        }
+    }
+
+    /** 한쪽으로 몰리지 않도록 구역(각도)이 겹치지 않게 나뉜다. */
+    @Test
+    fun everyRunnerOwnsOwnSector() {
+        val h = herd(3L)
+        val span = 2.0 * Math.PI / h.targetCount
+        val sorted = h.runners.map { it.slotAngle.toDouble() }.sorted()
+        sorted.indices.forEach { i ->
+            val a = sorted[i]
+            val b = if (i + 1 < sorted.size) sorted[i + 1] else sorted[0] + 2 * Math.PI
+            assertEquals("구역 간격", Math.toDegrees(span), Math.toDegrees(b - a), 1.0)
+        }
+    }
+
+    /** 몇 초 지나도 둘레 전체를 채운 채로 뛴다. */
+    @Test
+    fun staysSpreadWhileRunning() {
+        val h = herd(5L)
+        val dt = 1f / 30f
+        var worst = 8
+        repeat(30 * 40) {
+            h.update(dt)
+            if (it % 15 == 0 && h.pendingCount == 0 && h.runners.size >= 10) {
+                worst = minOf(worst, h.occupiedSectors())
+            }
+        }
+        assertTrue("40초 동안 8칸 중 7칸 이상 유지 (실제 $worst)", worst >= 7)
+    }
+
+    /** 서로 겹치지 않는다 — 몸 반지름보다 넉넉히 떨어진다. */
+    @Test
+    fun keepsMinimumSpacing() {
+        val h = herd(42L)
+        val dt = 1f / 30f
+        var closest = Float.MAX_VALUE
+        repeat(30 * 30) {
+            h.update(dt)
+            if (h.pendingCount == 0 && h.runners.size >= 10) {
+                closest = minOf(closest, h.closestPairDistance())
+            }
+        }
+        assertTrue(
+            "가장 가까운 두 마리 ${closest}px (몸 반지름 ${layout.spriteHalf})",
+            closest > layout.spriteHalf * 1.1f,
+        )
+    }
+
+    /** 키 큰 포켓몬은 위쪽 좁은 구역에 세우지 않는다 (머리가 화면 밖으로 나가므로). */
+    @Test
+    fun tallSpritesGetRoomierSectors() {
+        for (seed in 1L..8L) {
+            val h = herd(seed)
+            h.runners.forEach { r ->
+                val cap = layout.stage.headCapacity(r.slotAngle, layout.spriteHalf + 2f)
+                assertTrue(
+                    "seed=$seed ${r.species.id} 머리 ${r.headRoom}px > 구역 여유 ${cap}px",
+                    r.headRoom <= cap + 10f,
+                )
+            }
+        }
     }
 }
 
@@ -335,13 +414,13 @@ class LayoutFitTest {
     fun sizesScaleWithWatch() {
         listOf(396f, 450f, 466f).forEach { s ->
             val l = Layout(s, s)
-            assertTrue(l.herdCount() in 6..8)
+            assertTrue(l.herdCount() in 9..12)
             assertEquals(s / 2f, l.cx, 0.01f)
             assertTrue(l.stage.radius < s / 2f)
         }
-        assertEquals(6, Layout(396f, 396f).herdCount())
-        assertEquals(7, Layout(450f, 450f).herdCount())
-        assertEquals(8, Layout(466f, 466f).herdCount())
+        assertEquals(10, Layout(396f, 396f).herdCount())
+        assertEquals(11, Layout(450f, 450f).herdCount())
+        assertEquals(12, Layout(466f, 466f).herdCount())
     }
 }
 

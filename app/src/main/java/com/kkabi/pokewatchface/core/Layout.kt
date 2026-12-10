@@ -30,9 +30,9 @@ class Layout(val w: Float, val h: Float) {
     val timeTracking = -0.035f
 
     /** 날짜·요일 */
-    val dateEm = side * 0.078f
+    val dateEm = side * 0.083f
     val dateBaseline = cy - side * 0.170f
-    val dateTracking = 0.01f
+    val dateTracking = 0.02f
 
     /** 걸음수 */
     val stepsEm = side * 0.062f
@@ -54,8 +54,9 @@ class Layout(val w: Float, val h: Float) {
     }
 
     fun herdCount(): Int = when {
-        side <= 400f -> 6
-        side <= 460f -> 7
-        else -> 8
+        side <= 384f -> 9
+        side <= 424f -> 10
+        side <= 456f -> 11
+        else -> 12
     }
 }
