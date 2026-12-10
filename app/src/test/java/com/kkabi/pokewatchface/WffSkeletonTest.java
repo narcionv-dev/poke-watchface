@@ -1,12 +1,16 @@
 package com.kkabi.pokewatchface;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -105,6 +109,300 @@ public class WffSkeletonTest {
         File[] files = new File(RES, "drawable-nodpi").listFiles((dir, name) -> name.startsWith("spr_"));
         assertTrue("포켓몬 스프라이트가 108장보다 적다: " + (files == null ? 0 : files.length),
                 files != null && files.length >= 108);
+    }
+
+
+    // ------------------------------------------------------------------
+    // 2.0 — 무대(54종 · 네 무리), 시간 숫자 자리별 색, 요일, AOD
+    // ------------------------------------------------------------------
+
+    @Test
+    public void stageHasFourHerdsOfTwelveToFourteen() throws Exception {
+        Document doc = parse(WATCHFACE);
+        Element stage = group(doc, "pokemon_stage");
+        assertNotNull("pokemon_stage 묶음이 있어야 한다", stage);
+        List<Element> conditions = children(stage, "Condition");
+        assertEquals(1, conditions.size());
+        List<Element> compares = children(conditions.get(0), "Compare");
+        assertEquals("무리 네 개(20초씩 교대)를 기대한다", 4, compares.size());
+
+        Set<String> all = new TreeSet<>();
+        for (Element compare : compares) {
+            Element herd = children(compare, "Group").get(0);
+            List<Element> parts = children(herd, "PartAnimatedImage");
+            assertTrue("무리마다 12~14마리여야 한다: " + parts.size(),
+                    parts.size() >= 12 && parts.size() <= 14);
+            for (Element part : parts) {
+                assertTrue("같은 종이 두 무리에 나오면 안 된다: " + part.getAttribute("name"),
+                        all.add(part.getAttribute("name")));
+            }
+        }
+        assertEquals("1·2세대 54종이 모두 무대에 있어야 한다", 54, all.size());
+    }
+
+    @Test
+    public void herdSwitchIsDrivenByMinuteAndSecond() throws Exception {
+        Document doc = parse(WATCHFACE);
+        Element stage = group(doc, "pokemon_stage");
+        Element condition = children(stage, "Condition").get(0);
+        List<Element> expressions = children(children(condition, "Expressions").get(0), "Expression");
+        assertEquals(4, expressions.size());
+        for (Element expression : expressions) {
+            String text = expression.getTextContent();
+            assertTrue("시간 기반이어야 한다: " + text,
+                    text.contains("[MINUTE]") && text.contains("[SECOND]") && text.contains("% 4 =="));
+        }
+    }
+
+    @Test
+    public void everySpriteIsATwoFrameSequenceAtFourFps() throws Exception {
+        Document doc = parse(WATCHFACE);
+        NodeList parts = doc.getElementsByTagName("PartAnimatedImage");
+        assertEquals(54, parts.getLength());
+        for (int i = 0; i < parts.getLength(); i++) {
+            Element part = (Element) parts.item(i);
+            String name = part.getAttribute("name");
+            assertEquals("스프라이트는 82×82", "82", part.getAttribute("width"));
+            assertEquals("82", part.getAttribute("height"));
+            List<Element> controllers = children(part, "AnimationController");
+            assertEquals(1, controllers.size());
+            assertEquals("ON_VISIBLE", controllers.get(0).getAttribute("play"));
+            assertEquals("TRUE", controllers.get(0).getAttribute("repeat"));
+            List<Element> sequences = children(part, "SequenceImages");
+            assertEquals(1, sequences.size());
+            assertEquals("4fps", "4", sequences.get(0).getAttribute("frameRate"));
+            List<Element> images = children(sequences.get(0), "Image");
+            assertEquals(2, images.size());
+            assertTrue(images.get(0).getAttribute("resource").endsWith("_0"));
+            assertTrue(images.get(1).getAttribute("resource").endsWith("_1"));
+        }
+    }
+
+    @Test
+    public void everySpriteOrbitsFlipsAndHops() throws Exception {
+        Document doc = parse(WATCHFACE);
+        NodeList parts = doc.getElementsByTagName("PartAnimatedImage");
+        for (int i = 0; i < parts.getLength(); i++) {
+            Element part = (Element) parts.item(i);
+            String where = part.getAttribute("name");
+            String x = transform(part, "x");
+            String y = transform(part, "y");
+            String scaleX = transform(part, "scaleX");
+            assertTrue(where + " x 는 궤도(사인) 여야 한다", x.contains("* sin(rad("));
+            assertTrue(where + " y 는 궤도(코사인) 여야 한다", y.contains("* cos(rad("));
+            assertTrue(where + " y 에 홉(바운스)이 있어야 한다", y.contains("0.5 + 0.5 * sin("));
+            assertTrue(where + " scaleX 로 좌우 반전", scaleX.contains("floor(cos("));
+            assertTrue(where + " 2프레임 애니메이션은 초 단위로 움직인다",
+                    x.contains("[SECOND_MILLISECOND]"));
+        }
+    }
+
+    @Test
+    public void orbitRadiusStaysInsideDesignRange() throws Exception {
+        Document doc = parse(WATCHFACE);
+        NodeList parts = doc.getElementsByTagName("PartAnimatedImage");
+        Pattern radius = Pattern.compile("225 \\+ (\\d+(?:\\.\\d+)?) \\* sin");
+        for (int i = 0; i < parts.getLength(); i++) {
+            Element part = (Element) parts.item(i);
+            Matcher m = radius.matcher(transform(part, "x"));
+            assertTrue("궤도 반지름을 읽지 못했다: " + part.getAttribute("name"), m.find());
+            double r = Double.parseDouble(m.group(1));
+            assertTrue("궤도 반지름은 155~170px: " + r, r >= 155 && r <= 170);
+        }
+    }
+
+    @Test
+    public void stageAndTextAreHiddenInAmbient() throws Exception {
+        Document doc = parse(WATCHFACE);
+        for (String name : new String[]{"pokemon_stage", "text_layer", "time_layer"}) {
+            Element group = group(doc, name);
+            assertNotNull(name + " 묶음", group);
+            List<Element> variants = children(group, "Variant");
+            assertEquals(1, variants.size());
+            assertEquals("AMBIENT", variants.get(0).getAttribute("mode"));
+            assertEquals("alpha", variants.get(0).getAttribute("target"));
+            assertEquals("0", variants.get(0).getAttribute("value"));
+        }
+    }
+
+    @Test
+    public void timeIsDrawnDigitByDigitWithThemeColors() throws Exception {
+        Document doc = parse(WATCHFACE);
+        String[][] expected = {
+                {"digit_h1", "[CONFIGURATION.timeColor.0]"},
+                {"digit_h2", "[CONFIGURATION.timeColor.1]"},
+                {"colon", "[CONFIGURATION.timeColor.4]"},
+                {"digit_m1", "[CONFIGURATION.timeColor.2]"},
+                {"digit_m2", "[CONFIGURATION.timeColor.3]"},
+        };
+        for (String[] pair : expected) {
+            Element part = partByName(doc, pair[0]);
+            assertNotNull(pair[0], part);
+            String color = part.getAttribute("tintColor");
+            if (color.isEmpty()) {
+                color = children(part, "Text").get(0).getElementsByTagName("BitmapFont")
+                        .item(0).getAttributes().getNamedItem("color").getNodeValue();
+            }
+            assertEquals(pair[0] + " 색", pair[1], color);
+        }
+        // 네 자리가 [HOUR_0_23]/[MINUTE] 을 십의 자리·일의 자리로 나눠 그린다
+        String all = read(WATCHFACE);
+        for (String piece : new String[]{"floor([HOUR_0_23] / 10)", "[HOUR_0_23] % 10",
+                "floor([MINUTE] / 10)", "[MINUTE] % 10"}) {
+            assertTrue("자리 식이 없다: " + piece, all.contains(piece));
+        }
+    }
+
+    @Test
+    public void colorConfigurationOffersCrayonAndWhite() throws Exception {
+        Document doc = parse(WATCHFACE);
+        NodeList list = doc.getElementsByTagName("ColorConfiguration");
+        assertEquals(1, list.getLength());
+        Element config = (Element) list.item(0);
+        assertEquals("timeColor", config.getAttribute("id"));
+        assertEquals("crayon", config.getAttribute("defaultValue"));
+        List<Element> options = children(config, "ColorOption");
+        assertEquals(2, options.size());
+        for (Element option : options) {
+            String[] colors = option.getAttribute("colors").trim().split("\\s+");
+            assertEquals("자리 다섯 개(시·분 네 자리 + 콜론)만큼 색이 필요하다", 5, colors.length);
+            if ("white".equals(option.getAttribute("id"))) {
+                for (String c : colors) {
+                    assertEquals("화이트는 크림 단색", "#fffff6e0", c);
+                }
+            }
+        }
+    }
+
+    @Test
+    public void interactiveTimeWobblesButAmbientTimeDoesNot() throws Exception {
+        Document doc = parse(WATCHFACE);
+        for (String name : new String[]{"digit_h1", "digit_h2", "colon", "digit_m1", "digit_m2"}) {
+            Element part = partByName(doc, name);
+            for (String target : new String[]{"x", "y", "angle"}) {
+                String value = transform(part, target);
+                assertTrue(name + " " + target + " 흔들림이 없다", value.contains("sin(rad("));
+                assertTrue(name + " " + target + " 은 초 단위로 움직인다",
+                        value.contains("[SECOND_MILLISECOND]"));
+            }
+        }
+        // AOD 시간은 흔들림 없는 한 벌 — Transform 이 없고 AMBIENT 에서만 alpha 255
+        Element clock = (Element) doc.getElementsByTagName("DigitalClock").item(0);
+        NodeList timeTexts = clock.getElementsByTagName("TimeText");
+        assertEquals(1, timeTexts.getLength());
+        Element timeText = (Element) timeTexts.item(0);
+        assertEquals("Transform 이 없어야 한다", 0, children(timeText, "Transform").size());
+        assertEquals("0", timeText.getAttribute("alpha"));
+        Element variant = children(timeText, "Variant").get(0);
+        assertEquals("AMBIENT", variant.getAttribute("mode"));
+        assertEquals("255", variant.getAttribute("value"));
+        assertFalse("AOD 시간은 흔들리지 않는다", timeText.getTextContent().contains("SECOND"));
+    }
+
+    @Test
+    public void weekdayIsPickedByDayOfWeekNumber() throws Exception {
+        String text = read(WATCHFACE);
+        assertFalse("기기 언어에 따라 달라지는 [DAY_OF_WEEK_S] 는 쓰지 않는다",
+                text.replaceAll("(?s)<!--.*?-->", "").contains("[DAY_OF_WEEK_S]"));
+
+        Document doc = parse(WATCHFACE);
+        List<Element> compares = new ArrayList<>();
+        NodeList conditions = doc.getElementsByTagName("Condition");
+        for (int i = 0; i < conditions.getLength(); i++) {
+            Element condition = (Element) conditions.item(i);
+            for (Element compare : children(condition, "Compare")) {
+                String expr = compare.getAttribute("expression");
+                if (expr.startsWith("wd_")) {
+                    compares.add(compare);
+                }
+            }
+        }
+        assertEquals("일~토 일곱 갈래", 7, compares.size());
+        Set<String> weekdays = new TreeSet<>();
+        Set<String> numbers = new TreeSet<>();
+        for (Element compare : compares) {
+            String body = compare.getTextContent();
+            Matcher m = Pattern.compile("\\((.)\\)").matcher(body);
+            assertTrue("요일 글자가 없다", m.find());
+            weekdays.add(m.group(1));
+        }
+        for (Element condition : iterable(conditions)) {
+            for (Element expression : children(children(condition, "Expressions").get(0), "Expression")) {
+                Matcher m = Pattern.compile("\\[DAY_OF_WEEK\\] == ([1-7])").matcher(expression.getTextContent());
+                if (m.find()) {
+                    numbers.add(m.group(1));
+                }
+            }
+        }
+        assertEquals("월화수목금토일 모두", "금목수월일토화", String.join("", weekdays));
+        assertEquals("1~7 모두", "1234567", String.join("", numbers));
+    }
+
+    @Test
+    public void watchFaceIsEditableForTheColorOption() throws Exception {
+        String info = read(new File(RES, "xml/watch_face_info.xml"));
+        assertTrue("<Editable value=\"true\"/> 가 있어야 꾸미기에서 색을 고를 수 있다",
+                info.contains("<Editable value=\"true\"/>"));
+        String strings = read(new File(RES, "values/strings.xml"));
+        for (String key : new String[]{"config_time_color", "config_time_color_crayon",
+                "config_time_color_white"}) {
+            assertTrue("문자열 리소스가 없다: " + key, strings.contains("name=\"" + key + "\""));
+        }
+    }
+
+    // ---------------------------------------------------------------- 도우미
+
+    private static Element group(Document doc, String name) {
+        NodeList groups = doc.getElementsByTagName("Group");
+        for (int i = 0; i < groups.getLength(); i++) {
+            Element el = (Element) groups.item(i);
+            if (name.equals(el.getAttribute("name"))) {
+                return el;
+            }
+        }
+        return null;
+    }
+
+    private static Element partByName(Document doc, String name) {
+        NodeList all = doc.getElementsByTagNameNS("*", "*");
+        for (int i = 0; i < all.getLength(); i++) {
+            Element el = (Element) all.item(i);
+            if (name.equals(el.getAttribute("name"))) {
+                return el;
+            }
+        }
+        return null;
+    }
+
+    private static List<Element> children(Element parent, String tag) {
+        List<Element> out = new ArrayList<>();
+        if (parent == null) {
+            return out;
+        }
+        NodeList nodes = parent.getChildNodes();
+        for (int i = 0; i < nodes.getLength(); i++) {
+            if (nodes.item(i) instanceof Element && tag.equals(nodes.item(i).getNodeName())) {
+                out.add((Element) nodes.item(i));
+            }
+        }
+        return out;
+    }
+
+    private static List<Element> iterable(NodeList nodes) {
+        List<Element> out = new ArrayList<>();
+        for (int i = 0; i < nodes.getLength(); i++) {
+            out.add((Element) nodes.item(i));
+        }
+        return out;
+    }
+
+    private static String transform(Element part, String target) {
+        for (Element transform : children(part, "Transform")) {
+            if (target.equals(transform.getAttribute("target"))) {
+                return transform.getAttribute("value");
+            }
+        }
+        return "";
     }
 
     private static void collect(Element el, List<String> missing) {

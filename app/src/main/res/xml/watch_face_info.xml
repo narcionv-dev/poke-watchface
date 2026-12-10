@@ -2,10 +2,12 @@
 <!--
   WFF 워치페이스 메타데이터 (Wear OS 시계 화면 목록·미리보기에 쓰인다)
   · Preview: 시계 화면 고르는 화면에 보이는 미리보기 그림 (450×450)
-  · Editable / MultipleInstancesAllowed 는 기본값(false)을 그대로 쓴다.
+  · Editable: true — 워치페이스 편집(꾸미기)에서 시간 숫자 색상을 고를 수 있다.
+    watchface.xml 의 <UserConfigurations><ColorConfiguration id="timeColor"> 와 짝이다.
+  · MultipleInstancesAllowed 는 기본값(false)을 그대로 쓴다.
 -->
 <WatchFaceInfo>
   <Preview value="@drawable/preview"/>
   <MultipleInstancesAllowed value="false"/>
-  <Editable value="false"/>
+  <Editable value="true"/>
 </WatchFaceInfo>

@@ -10,18 +10,18 @@
 
 ```
 ┌──────── 원형 무대 ────────┐
-     12.10 (목)   ← 크레파스 손글씨 날짜·요일
-       12:35      ← 크레파스 손글씨 큰 시간 (24시간)
+     12.10 (목)   ← 크레파스 손글씨 날짜·요일 ([DAY_OF_WEEK] 1~7 + Condition)
+       12:35      ← 자리마다 색이 다른 큰 시간, 살랑살랑 흔들린다
       ☀ 8°  85%   ← 날씨([WEATHER.TEMPERATURE]) · 배터리 잔량
       👣 4,520    ← 크레파스 발자국 + 오늘 걸음수([STEP_COUNT])
-   포켓몬 2프레임 도트가 무대 둘레를 달린다 (지금은 예시 4마리)
+   54종이 20초마다 무리를 바꿔 무대 둘레를 달린다 (동시 14마리)
 └──────────────────────────┘
 ```
 
-> **이 커밋은 1단계 골격이다.** 예전 `WatchFaceService` 방식(v1.3)을 WFF 로 옮기는 첫 단계로,
-> 시계·날짜·상태줄·걸음수·다이얼·포켓몬 4마리 예시까지 들어 있다.
-> 12~15마리 무리 이동·시간대 교체·색상 스타일·조판 다듬기는 까바(`@narcion-spec`) 쪽 PR 로 이어진다.
-> 구조와 확장 방법은 **[docs/WFF-SKELETON.md](docs/WFF-SKELETON.md)** 에 정리했다.
+> **2.0 완성본.** 예전 `WatchFaceService` 방식(v1.3)의 화면을 WFF 로 다 옮겼다 —
+> 1·2세대 54종 전체가 네 무리로 20초씩 교대하고, 시간 숫자는 자리마다 색을 달리하며,
+> 꾸미기에서 **알록달록 / 화이트**를 고를 수 있다.
+> 구조·좌표·확장 방법은 **[docs/WFF-SKELETON.md](docs/WFF-SKELETON.md)** 에 정리했다.
 
 ## 왜 WFF 로 바꿨나
 
@@ -31,19 +31,21 @@ WFF 는 구글·삼성이 정한 XML 규격으로, APK 안에 `res/raw/watchface
 `android:hasCode="false"` 여야 한다. 그래서 v1.3 의 Kotlin 렌더러·WallpaperService·안내 Activity 는
 APK 에서 빠지고 `legacy/v1-engine/` 에 참고용으로만 남아 있다.
 
-## 지금 들어 있는 것 (v2.0-wff-base, versionCode 5)
+## 지금 들어 있는 것 (2.0, versionCode 6)
 
 | 항목 | 내용 |
 |---|---|
 | 포맷 | `com.google.wear.watchface.format.version = 2` · `minSdk 33` · `targetSdk 34` |
 | 다이얼 | OLED 다크(#04060B) + 가운데 딥 네이비 방사형 그라데이션, 금·은 스윕 그라데이션 베젤 링 2줄, 60칸 눈금 |
-| 시계 | 크레파스 `<BitmapFont>` 큰 숫자 `hh:mm` (24시간). AOD 는 같은 자리에 낮은 휘도 |
-| 날짜 | `12.10 (목)` — `[MONTH].[DAY] ([DAY_OF_WEEK_S])` |
+| 시계 | 크레파스 큰 숫자 `hh:mm` (24시간) — **시·분 네 자리와 콜론을 따로 그려 자리마다 색**을 준다. 알록달록(코랄·하늘·노랑·민트·연보라) / 화이트(단색) 선택 |
+| 시간 애니메이션 | 자리마다 `x`·`y`·`angle` 을 미세하게 흔든다(그림책처럼). **AOD 에서는 완전히 멈춘다** |
+| 날짜 | `12.10 (목)` — `[MONTH].[DAY]` + `[DAY_OF_WEEK]`(1=일~7=토) 일곱 갈래 `Condition` |
 | 상태줄 | `8°  85%` — `[WEATHER.TEMPERATURE]`+`[BATTERY_PERCENT]`, 날씨가 없으면 배터리만(`Condition`) |
 | 걸음수 | 발자국 아이콘 + `[STEP_COUNT]` (`numberFormat("#,###")` → `4,520`) |
-| 포켓몬 | 2프레임 `SequenceImages` 4마리(피카츄·이상해씨·파이리·이브이)가 `[SECOND_MILLISECOND]` 식으로 원 궤도 이동. **예시** |
+| 포켓몬 | **54종 전부** — 14·14·13·13마리 네 무리가 20초마다 교대(80초에 한 바퀴). 2프레임 `SequenceImages` 4fps + 궤도 이동 + 좌우 반전 + 홉 |
+| 겹침 방지 | 잉크 폭만큼 자리를 나눠 갖는 배치(kerning) + 바깥 170/안쪽 166 두 궤도 → 계산상 겹침 0px |
 | 리소스 | 1·2세대 54종 × 2프레임 = 108장, 크레파스 글리프 80장(숫자 4변형·요일 3변형 포함) |
-| AOD | 글자·포켓몬·눈금은 숨기고 시간만 저휘도 (번인 방지) |
+| AOD | 포켓몬·글자·흔들리는 시간을 모두 숨기고 저휘도 단색 시간만 (번인·배터리) |
 
 ## 저장소 구조
 
@@ -60,7 +62,8 @@ preview/                   # JVM(Java2D) 미리보기 — legacy 엔진 그대�
 tools/
   assets-src/              # 원본 그림(스프라이트·글리프 PNG + glyphs.json) — 이제 앱에 안 들어간다
   wff_pack.py              # assets-src → res/drawable-nodpi (글리프를 97px 상자로 정규화)
-  wff_preview.py           # watchface.xml 과 같은 좌표로 미리보기 PNG 생성
+  wff_gen.py               # ★ 포켓몬 54마리 무대 · 시간 숫자 5칸을 watchface.xml 에 채운다
+  wff_preview.py           # watchface.xml 과 같은 계산으로 미리보기 PNG 생성
   gen_assets.py, sprites.py, glyphs.py, glyph_check.py   # 그림 생성기
 docs/WFF-SKELETON.md       # ★ 까바 쪽 확장 안내
 ```
@@ -71,6 +74,7 @@ docs/WFF-SKELETON.md       # ★ 까바 쪽 확장 안내
 ./gradlew testDebugUnitTest     # WFF 패키지 검사(리소스 참조·이름 규칙·글리프 상자·manifest)
 ./gradlew assembleDebug         # app/build/outputs/apk/debug/app-debug.apk
 python3 tools/wff_pack.py       # 그림 원본을 res/drawable-nodpi 로 다시 패킹
+python3 tools/wff_gen.py        # watchface.xml 의 GENERATED 구역(무대·시간 숫자) 다시 채우기
 python3 tools/wff_preview.py    # res/drawable/preview.png · docs/preview.png 다시 그리기
 ```
 
@@ -141,9 +145,9 @@ python3 tools/wff_pack.py             # ★ res/drawable-nodpi 로 패킹 (이�
 
 | v1.3 (WallpaperService) | v2.0 WFF |
 |---|---|
-| 12~15마리 실시간 물리(충돌·반발·홉) | WFF 에 물리 루프가 없다 → 시간 식 기반 궤도·애니메이션으로 대체 (지금 예시 4마리) |
+| 12~15마리 실시간 물리(충돌·반발·홉) | WFF 에 물리 루프가 없다 → 미리 계산한 궤도·위상 + 시간 식(궤도 이동·좌우 반전·홉)으로 대체 |
 | 매 프레임 캔버스 렌더 | 1초/프레임 단위 식 평가, 선언형 레이아웃 |
-| 꾸미기에서 시간 색·날씨 슬롯 선택 | `UserConfiguration`·`ComplicationSlot` 으로 다시 구현해야 함 (미포함) |
+| 꾸미기에서 시간 색 선택 | `<ColorConfiguration id="timeColor">` + `<Editable value="true"/>` 로 구현 (알록달록/화이트) |
 | 앱 안내 화면(MainActivity) | 없음 — 설치하면 시계 화면 목록에 바로 뜬다 |
 | assets/ 에서 PNG 로드 | `res/drawable-nodpi/` 리소스만 읽는다 |
 
