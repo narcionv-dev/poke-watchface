@@ -112,11 +112,13 @@ def draw_dial(img: Image.Image) -> None:
 
 
 def draw_stage(img: Image.Image, seconds_in_hour: float, frame: int = 0) -> None:
-    for name, cx, cy, scale_x in gen.stage_positions(seconds_in_hour):
+    for name, cx, cy, scale_x, angle in gen.stage_positions(seconds_in_hour):
         sp = Image.open(os.path.join(DRAW, f"spr_{name}_{frame}.png")).convert("RGBA")
         sp = sp.resize((gen.SPRITE, gen.SPRITE), Image.NEAREST)
         if scale_x < 0:
             sp = sp.transpose(Image.FLIP_LEFT_RIGHT)
+        if abs(angle) > 0.05:
+            sp = sp.rotate(-angle, resample=Image.BICUBIC, expand=False)
         img.alpha_composite(sp, (round(cx - gen.HALF), round(cy - gen.HALF)))
 
 
@@ -200,17 +202,26 @@ def main() -> None:
     render(os.path.join(OUT_DIR, "face-morning.png"), hour=8, minute=5, seconds=12,
            status="85%", steps="812", day=3)
 
-    # 네 무리가 20초씩 교대하는 모습 — 12:00 의 5·25·45·65초
-    sheet = Image.new("RGB", (SIDE * 4, SIDE), (4, 6, 11))
-    for i in range(4):
-        minute, sec = (0 if 5 + 20 * i < 60 else 1), (5 + 20 * i) % 60
+    # 다섯 무리가 16초씩 교대하는 모습 — 12:00 의 8·24·40·56·72초
+    sheet = Image.new("RGB", (SIDE * gen.HERD_COUNT, SIDE), (4, 6, 11))
+    for i in range(gen.HERD_COUNT):
+        t = 8 + gen.HERD_SECONDS * i
         frame = render(os.path.join(OUT_DIR, f"herd-{i}.png"),
-                       hour=12, minute=minute, seconds=float(sec), colors=CRAYON)
+                       hour=12, minute=t // 60, seconds=float(t % 60), colors=CRAYON)
         sheet.paste(frame, (SIDE * i, 0))
     sheet.save(os.path.join(OUT_DIR, "herds.png"))
 
+    # 한 무리가 2초 간격으로 움직이는 모습 — 같은 무리 안에서 자리가 바뀐다
+    sheet = Image.new("RGB", (SIDE * 4, SIDE * 2), (4, 6, 11))
+    for i in range(8):
+        t = 2.0 + 2.0 * i
+        frame = render(os.path.join(OUT_DIR, f"motion-{i}.png"), hour=12, minute=0,
+                       seconds=t, colors=CRAYON)
+        sheet.paste(frame, (SIDE * (i % 4), SIDE * (i // 4)))
+    sheet.save(os.path.join(OUT_DIR, "motion.png"))
+
     os.makedirs(OUT_DOWNLOADS, exist_ok=True)
-    crayon.save(os.path.join(OUT_DOWNLOADS, "poke-watchface-v2.0-preview.png"))
+    crayon.save(os.path.join(OUT_DOWNLOADS, "poke-watchface-v2.1-preview.png"))
     print("saved:", os.path.relpath(OUT_RES, ROOT))
 
 

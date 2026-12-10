@@ -1,0 +1,410 @@
+#!/usr/bin/env python3
+"""watchface.xml 의 포켓몬 무대를 실제 식 그대로 계산해 검사한다.
+
+`tools/wff_gen.py` 가 만든 x·y·scaleX 문자열을 **WFF 산술식 파서**로 읽어 시간을 흘려 보내며
+다음을 확인한다. 미리보기 그림이 아니라 기기에서 평가될 그 식을 그대로 계산하는 것이 요점이다.
+
+  1) 반지름이 152~174 (지시 안전 범위) 안에 있는가
+  2) 스프라이트 잉크가 중앙 글자(안전 타원)를 침범하지 않는가
+  3) 60초·분·시 경계에서 순간이동하지 않는가 (연속성)
+  4) scaleX 가 실제 진행 방향(dx/dt 부호)과 맞는가 — 그림은 왼쪽을 보므로 오른쪽 진행이 −1
+  5) 이웃과 잉크가 겹치는 시간 (참고 통계)
+
+무대 움직임은 60초 주기(모든 주파수가 6°/s 의 배수, 모든 주기·홉이 60의 약수)이고 무리 교대가
+20초라, 서로 다른 장면은 240초 안에 모두 나온다 → 0~240초를 훑는다.
+
+사용: python3 tools/wff_check.py
+종료 코드 1 이면 위반이 있다.
+"""
+from __future__ import annotations
+
+import math
+import os
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WATCHFACE = os.path.join(ROOT, "app", "src", "main", "res", "raw", "watchface.xml")
+DRAWABLE = os.path.join(ROOT, "app", "src", "main", "res", "drawable-nodpi")
+
+C = 225.0
+SAFE_MIN, SAFE_MAX = 152.0, 174.0
+SAFE_A = 63.0 + 2.0          # 중앙 글자 안전 타원 가로 반지름 + 여유
+SAFE_B = 58.0 + 2.0          # 세로
+STEP = 0.1                   # 검사 시간 간격(초)
+
+
+# ------------------------------------------------------------------ 식 파서
+class ExprError(Exception):
+    pass
+
+
+_TOKEN = re.compile(r"""
+      \s+
+    | (?P<num>\d+\.\d*|\.\d+|\d+)
+    | (?P<src>\[[A-Z_0-9.]+\])
+    | (?P<name>[A-Za-z_][A-Za-z_0-9]*)
+    | (?P<op><=|>=|==|!=|&&|\|\||[+\-*/%()?:,<>!])
+""", re.X)
+
+
+def tokenize(text: str):
+    text = (text.replace("&gt;", ">").replace("&lt;", "<").replace("&amp;", "&")
+            .replace("&quot;", '"').replace("&apos;", "'"))
+    out, pos = [], 0
+    while pos < len(text):
+        m = _TOKEN.match(text, pos)
+        if not m:
+            raise ExprError(f"해석할 수 없는 문자: {text[pos:pos + 12]!r}")
+        pos = m.end()
+        if m.lastgroup:
+            out.append((m.lastgroup, m.group()))
+    return out
+
+
+FUNCS = {
+    "sin": (1, math.sin), "cos": (1, math.cos), "tan": (1, math.tan),
+    "asin": (1, math.asin), "acos": (1, math.acos), "atan": (1, math.atan),
+    "abs": (1, abs), "floor": (1, math.floor), "ceil": (1, math.ceil),
+    "fract": (1, lambda x: x - math.floor(x)),
+    "round": (1, round), "sqrt": (1, math.sqrt), "pow": (2, math.pow),
+    "rad": (1, math.radians), "deg": (1, math.degrees),
+    "clamp": (3, lambda x, lo, hi: max(lo, min(hi, x))),
+    "min": (2, min), "max": (2, max),
+}
+
+
+class Parser:
+    """WFF 산술식 부분집합 → 파이썬 클로저 (한 번만 파싱하고 여러 번 계산).
+
+    숫자 · [DATA_SOURCE] · 함수 · + - * / % · 비교 · ?: 를 지원한다.
+    """
+
+    def __init__(self, text: str):
+        self.tokens = tokenize(text)
+        self.i = 0
+
+    def peek(self):
+        return self.tokens[self.i] if self.i < len(self.tokens) else (None, None)
+
+    def take(self, value=None):
+        kind, tok = self.peek()
+        if tok is None or (value is not None and tok != value):
+            raise ExprError(f"'{value}' 를 기대했다: {tok!r}")
+        self.i += 1
+        return tok
+
+    def parse(self):
+        fn = self.ternary()
+        if self.i != len(self.tokens):
+            raise ExprError(f"남은 토큰: {self.tokens[self.i:]}")
+        return fn
+
+    def ternary(self):
+        cond = self.logical()
+        if self.peek()[1] == "?":
+            self.take("?")
+            a = self.ternary()
+            self.take(":")
+            b = self.ternary()
+            return lambda t, m: (a(t, m) if cond(t, m) else b(t, m))
+        return cond
+
+    def logical(self):
+        left = self.compare()
+        while self.peek()[1] in ("&&", "||"):
+            op = self.take()
+            right = self.compare()
+            if op == "&&":
+                left = (lambda l, r: lambda t, m: bool(l(t, m)) and bool(r(t, m)))(left, right)
+            else:
+                left = (lambda l, r: lambda t, m: bool(l(t, m)) or bool(r(t, m)))(left, right)
+        return left
+
+    def compare(self):
+        left = self.additive()
+        kind, tok = self.peek()
+        if tok in ("<", "<=", ">", ">=", "==", "!="):
+            self.take()
+            right = self.additive()
+            ops = {
+                "<": lambda a, b: a < b, "<=": lambda a, b: a <= b,
+                ">": lambda a, b: a > b, ">=": lambda a, b: a >= b,
+                "==": lambda a, b: a == b, "!=": lambda a, b: a != b,
+            }
+            op = ops[tok]
+            return lambda t, m, l=left, r=right, o=op: o(l(t, m), r(t, m))
+        return left
+
+    def additive(self):
+        value = self.multiplicative()
+        while self.peek()[1] in ("+", "-"):
+            op = self.take()
+            rhs = self.multiplicative()
+            if op == "+":
+                value = (lambda l, r: lambda t, m: l(t, m) + r(t, m))(value, rhs)
+            else:
+                value = (lambda l, r: lambda t, m: l(t, m) - r(t, m))(value, rhs)
+        return value
+
+    def multiplicative(self):
+        value = self.unary()
+        while self.peek()[1] in ("*", "/", "%"):
+            op = self.take()
+            rhs = self.unary()
+            if op == "*":
+                value = (lambda l, r: lambda t, m: l(t, m) * r(t, m))(value, rhs)
+            elif op == "/":
+                value = (lambda l, r: lambda t, m: l(t, m) / r(t, m) if r(t, m) else 0.0)(value, rhs)
+            else:
+                value = (lambda l, r: lambda t, m: math.fmod(l(t, m), r(t, m)))(value, rhs)
+        return value
+
+    def unary(self):
+        if self.peek()[1] in ("-", "+", "!"):
+            op = self.take()
+            value = self.unary()
+            if op == "-":
+                return lambda t, m: -value(t, m)
+            if op == "!":
+                return lambda t, m: not value(t, m)
+            return value
+        return self.atom()
+
+    def atom(self):
+        kind, tok = self.peek()
+        if kind == "num":
+            self.take()
+            number = float(tok)
+            return lambda t, m: number
+        if kind == "src":
+            self.take()
+            if tok == "[SECOND_MILLISECOND]":
+                return lambda t, m: t
+            if tok == "[MINUTE]":
+                return lambda t, m: float(m)
+            raise ExprError(f"이 검사기가 모르는 데이터 소스: {tok}")
+        if kind == "name":
+            self.take()
+            if self.peek()[1] != "(":
+                raise ExprError(f"모르는 이름: {tok}")
+            if tok not in FUNCS:
+                raise ExprError(f"모르는 함수: {tok}")
+            arity, fn = FUNCS[tok]
+            self.take("(")
+            args = [self.ternary()]
+            while self.peek()[1] == ",":
+                self.take(",")
+                args.append(self.ternary())
+            self.take(")")
+            if len(args) != arity:
+                raise ExprError(f"{tok} 인자 {len(args)}개 (기대 {arity})")
+            if arity == 1:
+                return lambda t, m: fn(args[0](t, m))
+            if arity == 2:
+                return lambda t, m: fn(args[0](t, m), args[1](t, m))
+            return lambda t, m: fn(args[0](t, m), args[1](t, m), args[2](t, m))
+        if tok == "(":
+            self.take("(")
+            value = self.ternary()
+            self.take(")")
+            return value
+        raise ExprError(f"예상치 못한 토큰: {tok!r}")
+
+
+def compile_expr(text: str):
+    return Parser(text).parse()
+
+
+# ------------------------------------------------------------------ 잉크 상자
+_INK: dict[str, tuple[float, float, float, float]] = {}
+
+
+def ink(name: str):
+    """(좌, 위, 폭, 높이) — 82px 상자 안에서의 잉크 경계."""
+    if name not in _INK:
+        from PIL import Image
+        im = Image.open(os.path.join(DRAWABLE, f"spr_{name}_0.png")).convert("RGBA")
+        left, top, right, bottom = im.getchannel("A").getbbox()
+        s = 82.0 / im.width
+        _INK[name] = (left * s, top * s, (right - left) * s, (bottom - top) * s)
+    return _INK[name]
+
+
+def ink_rect(x: float, y: float, name: str):
+    dx, dy, w, h = ink(name)
+    return x + dx, y + dy, w, h
+
+
+def overlap_area(a, b) -> float:
+    w = min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0])
+    h = min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1])
+    return w * h if w > 0 and h > 0 else 0.0
+
+
+# ------------------------------------------------------------------ 검사
+def expected() -> tuple[int, tuple[int, ...]]:
+    """wff_gen 이 만들 무리 수·무리 크기 (같은 저장소의 생성기 설정)."""
+    import wff_gen
+
+    return wff_gen.HERD_COUNT, tuple(wff_gen.HERD_SIZES)
+
+
+def load_parts():
+    tree = ET.parse(WATCHFACE)
+    groups = {}
+    for group in tree.iter("Group"):
+        name = group.get("name") or ""
+        if not name.startswith("herd_"):
+            continue
+        parts = []
+        for part in group.findall("PartAnimatedImage"):
+            tr = {t.get("target"): t.get("value") for t in part.findall("Transform")}
+            parts.append({
+                "xml": part.get("name"),
+                "species": part.get("name")[len("poke_"):],
+                "x": compile_expr(tr["x"]),
+                "y": compile_expr(tr["y"]),
+                "scale": compile_expr(tr["scaleX"]),
+            })
+        groups[int(name.split("_")[1])] = parts
+    return groups
+
+
+def clock(t: float):
+    """실제 시각(초) → (분, 분 안의 초) — 식의 [MINUTE], [SECOND_MILLISECOND]."""
+    minute = int(t // 60) % 60
+    local = t - math.floor(t / 60) * 60
+    return minute, min(local, 59.999)
+
+
+def check() -> int:
+    groups = load_parts()
+    problems: list[str] = []
+    count, sizes = expected()
+    if sorted(groups) != list(range(count)):
+        problems.append(f"무리 묶음이 {count}개가 아니다: {sorted(groups)}")
+    got_sizes = tuple(len(groups[h]) for h in sorted(groups))
+    if got_sizes != sizes:
+        problems.append(f"무리 크기가 {sizes} 가 아니다: {got_sizes}")
+    names = [p["xml"] for parts in groups.values() for p in parts]
+    if len(set(names)) != 54:
+        problems.append(f"포켓몬이 54마리가 아니다: {len(set(names))}")
+
+    max_radius = (0.0, "")
+    min_text_gap = (1e9, "")
+    max_step = (0.0, "")
+
+    # 0~240초를 훑는다 (움직임 60초 주기 × 무리 교대 20초 → 240초에 모든 장면)
+    overlap = {h: {"touch": 0, "n": 0, "worst": 0.0, "longest": 0.0, "runs": {}}
+               for h in groups}
+    steps = int(round(240 / STEP))
+    for k in range(steps):
+        t = round(k * STEP, 4)
+        minute, local = clock(t)
+        for h, parts in groups.items():
+            rects = []
+            for p in parts:
+                x, y = p["x"](local, minute), p["y"](local, minute)
+                cx, cy = x + 41.0, y + 41.0
+                r = math.hypot(cx - C, cy - C)
+                if r > max_radius[0]:
+                    max_radius = (r, f"{p['species']}@{t:.1f}s")
+                if r < SAFE_MIN - 0.5 or r > SAFE_MAX + 0.5:
+                    problems.append(f"반지름 {r:.2f}px 가 152~174 밖: {p['species']} @{t:.1f}s")
+                rect = ink_rect(x, y, p["species"])
+                rects.append((p["species"], rect))
+                for px in (rect[0], rect[0] + rect[2]):
+                    for py in (rect[1], rect[1] + rect[3]):
+                        nx, ny = (px - C) / SAFE_A, (py - C) / SAFE_B
+                        if nx * nx + ny * ny < 1.0:
+                            problems.append(
+                                f"중앙 글자 침범: {p['species']} @{t:.1f}s ({px:.1f},{py:.1f})")
+                        d = math.hypot(px - C, py - C)
+                        if d < min_text_gap[0]:
+                            min_text_gap = (d, p["species"])
+                # 연속성 — 0.1초에 5px 넘게 튀면 순간이동
+                x2 = p["x"](min(local + STEP, 59.999), minute)
+                y2 = p["y"](min(local + STEP, 59.999), minute)
+                jump = math.hypot(x2 - x, y2 - y)
+                if jump > max_step[0]:
+                    max_step = (jump, f"{p['species']}@{t:.1f}s")
+                # 설계상 가장 빠른 로밍(18°/s, r≈158)도 0.1초에 5px 남짓 — 그 두 배를 넘으면 튄 것
+                if jump > 12.0:
+                    problems.append(f"순간이동 {jump:.1f}px: {p['species']} @{t:.1f}s")
+            # 겹침 통계 — 한 쌍이 얼마나 오래 스치는지까지
+            stat = overlap[h]
+            stat["n"] += 1
+            hit = False
+            for i in range(len(rects)):
+                for j in range(i + 1, len(rects)):
+                    area = overlap_area(rects[i][1], rects[j][1])
+                    key = (rects[i][0], rects[j][0])
+                    if area > 40:
+                        hit = True
+                        stat["worst"] = max(stat["worst"], area)
+                        prev = stat["runs"].get(key, (0.0, 0.0))
+                        stat["runs"][key] = (prev[0] + STEP, max(prev[1], prev[0] + STEP))
+                    else:
+                        prev = stat["runs"].get(key)
+                        if prev:
+                            stat["runs"][key] = (0.0, prev[1])
+            if hit:
+                stat["touch"] += 1
+
+    # scaleX ↔ dx/dt (조밀하게 따로 훑는다). 삼각파 꼭짓점에서는 도함수가 존재하지 않아
+    # 한 샘플만 어긋난다 → 연속 3샘플 이상 어긋날 때만 문제로 센다.
+    mismatches = 0
+    streak: dict[str, int] = {}
+    for k in range(0, int(round(60 / 0.02))):
+        t = round(k * 0.02, 4)
+        minute, local = clock(t)
+        for parts in groups.values():
+            for p in parts:
+                eps = 0.002
+                dx = (p["x"](min(local + eps, 59.999), minute)
+                      - p["x"](max(local - eps, 0.0), minute))
+                if abs(dx) < 1e-3:
+                    continue
+                want = -1.0 if dx > 0 else 1.0
+                got = p["scale"](local, minute)
+                if abs(got - want) > 1e-6:
+                    streak[p['species']] = streak.get(p['species'], 0) + 1
+                    if streak[p['species']] == 3:
+                        mismatches += 1
+                        if mismatches <= 5:
+                            problems.append(
+                                f"scaleX 불일치: {p['species']} @{t:.2f}s scale={got} dx={dx:.4f}")
+                else:
+                    streak[p['species']] = 0
+    if mismatches > 5:
+        problems.append(f"scaleX 불일치 {mismatches}건 (연속 3샘플 이상)")
+
+    # 분·시 경계 연속성 — 59.999초와 다음 분 0초의 위치가 이어지는가
+    for m in range(60):
+        for parts in groups.values():
+            for p in parts:
+                a = p["x"](59.999, m)
+                b = p["x"](0.0, (m + 1) % 60)
+                if abs(a - b) > 3.0:
+                    problems.append(f"분 경계에서 끊김: {p['species']} {m}분 {a:.1f}→{b:.1f}")
+
+    print(f"반지름 최대 {max_radius[0]:.2f}px ({max_radius[1]}) · "
+          f"안전 타원까지 최소 {min_text_gap[0]:.1f}px · 한 걸음 최대 {max_step[0]:.2f}px")
+    for h in sorted(overlap):
+        s = overlap[h]
+        longest = max((v[1] for v in s["runs"].values()), default=0.0)
+        print(f"  herd {h}: {len(groups[h])}마리 · 잉크 겹침 {s['touch'] / s['n'] * 100:5.1f}% · "
+              f"최대 {s['worst']:5.0f}px² · 한 쌍이 가장 오래 스친 시간 {longest:.1f}s")
+    if problems:
+        print(f"❌ 문제 {len(problems)}건")
+        for p in problems[:20]:
+            print("   -", p)
+        return 1
+    print("✅ 무대 검사 통과 — 반지름·안전 타원·연속성·scaleX")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(check())
