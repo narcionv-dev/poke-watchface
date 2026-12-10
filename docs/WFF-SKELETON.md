@@ -49,7 +49,7 @@
 | `<Group>` | 묶어서 alpha/이동/회전 | `text_layer` 에 `Variant AMBIENT alpha=0` |
 | `<Variant mode="AMBIENT" target="…" value="…"/>` | AOD 에서 속성 바꾸기 | `alpha=0` 으로 숨기기 |
 | `<Transform target="x|y|angle|scaleX|…" value="식"/>` | 식 기반 이동/회전 | `225 + 170 * sin(rad(6 * [SECOND_MILLISECOND]))` |
-| `<PartAnimatedImage>` + `<AnimationController>` + `<SequenceImages>` | 2프레임 도트 | `play="ON_VISIBLE" repeat="TRUE" frameRate="4"` |
+| `<PartAnimatedImage>` + `<AnimationController>` + `<SequenceImages>` | 2프레임 도트 | `play="ON_VISIBLE" repeat="TRUE" frameRate="4"` (※ `<AnimatedImages>` 는 AGIF·WEBP 한 덩어리용이고, 우리처럼 PNG 2장을 번갈아 쓰는 경우는 같은 슬롯의 `<SequenceImages>` 가 맞다) |
 | `<PartImage>` | 낱장 그림 | 발자국 `glyph_foot_0` |
 | `<PartText><Text><BitmapFont>` | 글자 | `Template`+`Parameter` 로 값 삽입 |
 | `<DigitalClock><TimeText>` | 시간 | `format="hh:mm"`(소문자만!) `hourFormat="24"` |
