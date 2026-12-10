@@ -4,8 +4,10 @@
 `tools/wff_gen.py` 가 만든 x·y·scaleX 문자열을 **WFF 산술식 파서**로 읽어 시간을 흘려 보내며
 다음을 확인한다. 미리보기 그림이 아니라 기기에서 평가될 그 식을 그대로 계산하는 것이 요점이다.
 
-  1) 반지름이 152~174 (지시 안전 범위) 안에 있는가
-  2) 스프라이트 잉크가 중앙 글자(안전 타원)를 침범하지 않는가
+  1) 반지름이 125~173 (지시 하한·상한) 안에 있고 원형 가장자리(225)를 넘지 않는가 —
+     상한은 스프라이트 상자(84px)까지 따져 R + 42 <= 215 (R <= 173) 를 본다
+  2) 스프라이트 잉크가 중앙 글자와 얼마나 가까이 오는가 (참고 — 2.2+ 는 숫자 코앞까지
+     들어오는 것을 허용하고, 글자는 앞 레이어라 가려지지 않는다)
   3) 60초·분·시 경계에서 순간이동하지 않는가 (연속성)
   4) scaleX 가 실제 진행 방향(dx/dt 부호)과 맞는가 — 그림은 왼쪽을 보므로 오른쪽 진행이 −1
   5) 이웃과 잉크가 겹치는 시간 (참고 통계)
@@ -28,10 +30,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WATCHFACE = os.path.join(ROOT, "app", "src", "main", "res", "raw", "watchface.xml")
 DRAWABLE = os.path.join(ROOT, "app", "src", "main", "res", "drawable-nodpi")
 
-C = 225.0
-SAFE_MIN, SAFE_MAX = 152.0, 174.0
-SAFE_A = 63.0 + 2.0          # 중앙 글자 안전 타원 가로 반지름 + 여유
-SAFE_B = 58.0 + 2.0          # 세로
+import wff_gen as GEN  # noqa: E402 — 무대 기하·글자 자리는 생성기와 같은 값을 쓴다
+
+C = GEN.C
+HALF = GEN.HALF               # 42 — 84px 스프라이트 상자의 반지름
+SAFE_MIN, SAFE_MAX = GEN.SAFE_MIN, GEN.SAFE_MAX      # 지시 밴드 128~170
+HARD_MIN, HARD_MAX = 125.0, 173.0                    # 검사 허용 범위 (홉 포함 실측) · 173 + 42 = 215
+EDGE_LIMIT = 225.0 - 10.0                             # R + 42 <= 215 → 원형 가장자리 여유 10px
 STEP = 0.1                   # 검사 시간 간격(초)
 
 
@@ -222,12 +227,12 @@ _INK: dict[str, tuple[float, float, float, float]] = {}
 
 
 def ink(name: str):
-    """(좌, 위, 폭, 높이) — 82px 상자 안에서의 잉크 경계."""
+    """(좌, 위, 폭, 높이) — 스프라이트 상자 안에서의 잉크 경계."""
     if name not in _INK:
         from PIL import Image
         im = Image.open(os.path.join(DRAWABLE, f"spr_{name}_0.png")).convert("RGBA")
         left, top, right, bottom = im.getchannel("A").getbbox()
-        s = 82.0 / im.width
+        s = GEN.SPRITE / im.width
         _INK[name] = (left * s, top * s, (right - left) * s, (bottom - top) * s)
     return _INK[name]
 
@@ -235,6 +240,15 @@ def ink(name: str):
 def ink_rect(x: float, y: float, name: str):
     dx, dy, w, h = ink(name)
     return x + dx, y + dy, w, h
+
+
+def rect_gap(a, b) -> float:
+    """두 네모의 여유(px) — 떨어져 있으면 >0, 겹치면 <0(겹친 깊이)."""
+    dx = max(b[0] - (a[0] + a[2]), a[0] - (b[0] + b[2]))
+    dy = max(b[1] - (a[1] + a[3]), a[1] - (b[1] + b[3]))
+    if dx >= 0 or dy >= 0:
+        return max(dx, 0.0) + max(dy, 0.0) if dx >= 0 and dy >= 0 else max(dx, dy)
+    return max(dx, dy)
 
 
 def overlap_area(a, b) -> float:
@@ -293,8 +307,12 @@ def check() -> int:
         problems.append(f"포켓몬이 54마리가 아니다: {len(set(names))}")
 
     max_radius = (0.0, "")
-    min_text_gap = (1e9, "")
+    min_radius = (1e9, "")
+    min_text_gap = (1e9, "", "")
     max_step = (0.0, "")
+
+    # 가운데 글자가 차지하는 네모 — 생성기(wff_gen)와 같은 값. 시간은 가장 넓은 00:00 기준.
+    texts = GEN.text_rects()
 
     # 0~240초를 훑는다 (움직임 60초 주기 × 무리 교대 20초 → 240초에 모든 장면)
     overlap = {h: {"touch": 0, "n": 0, "worst": 0.0, "longest": 0.0, "runs": {}}
@@ -307,23 +325,26 @@ def check() -> int:
             rects = []
             for p in parts:
                 x, y = p["x"](local, minute), p["y"](local, minute)
-                cx, cy = x + 41.0, y + 41.0
+                cx, cy = x + HALF, y + HALF
                 r = math.hypot(cx - C, cy - C)
                 if r > max_radius[0]:
                     max_radius = (r, f"{p['species']}@{t:.1f}s")
-                if r < SAFE_MIN - 0.5 or r > SAFE_MAX + 0.5:
-                    problems.append(f"반지름 {r:.2f}px 가 152~174 밖: {p['species']} @{t:.1f}s")
+                if r < min_radius[0]:
+                    min_radius = (r, f"{p['species']}@{t:.1f}s")
+                if r < HARD_MIN or r > HARD_MAX:
+                    problems.append(
+                        f"반지름 {r:.2f}px 가 {HARD_MIN:g}~{HARD_MAX:g} 밖: {p['species']} @{t:.1f}s")
+                if r + HALF > EDGE_LIMIT + 0.01:
+                    problems.append(
+                        f"원형 가장자리 침범: {p['species']} @{t:.1f}s "
+                        f"(R {r:.1f} + {HALF:g} > {EDGE_LIMIT:g})")
                 rect = ink_rect(x, y, p["species"])
                 rects.append((p["species"], rect))
-                for px in (rect[0], rect[0] + rect[2]):
-                    for py in (rect[1], rect[1] + rect[3]):
-                        nx, ny = (px - C) / SAFE_A, (py - C) / SAFE_B
-                        if nx * nx + ny * ny < 1.0:
-                            problems.append(
-                                f"중앙 글자 침범: {p['species']} @{t:.1f}s ({px:.1f},{py:.1f})")
-                        d = math.hypot(px - C, py - C)
-                        if d < min_text_gap[0]:
-                            min_text_gap = (d, p["species"])
+                for name, tx, ty, tw, th in texts:
+                    # 2.2+ 는 글자 코앞까지 들어오는 것을 허용한다 — 침범은 문제가 아니라 참고값.
+                    gap = rect_gap(rect, (tx, ty, tw, th))
+                    if gap < min_text_gap[0]:
+                        min_text_gap = (gap, p["species"], name)
                 # 연속성 — 0.1초에 5px 넘게 튀면 순간이동
                 x2 = p["x"](min(local + STEP, 59.999), minute)
                 y2 = p["y"](min(local + STEP, 59.999), minute)
@@ -390,8 +411,10 @@ def check() -> int:
                 if abs(a - b) > 3.0:
                     problems.append(f"분 경계에서 끊김: {p['species']} {m}분 {a:.1f}→{b:.1f}")
 
-    print(f"반지름 최대 {max_radius[0]:.2f}px ({max_radius[1]}) · "
-          f"안전 타원까지 최소 {min_text_gap[0]:.1f}px · 한 걸음 최대 {max_step[0]:.2f}px")
+    print(f"반지름 {min_radius[0]:.2f}~{max_radius[0]:.2f}px "
+          f"(최소 {min_radius[1]} · 최대 {max_radius[1]}) · "
+          f"글자까지 최소 {min_text_gap[0]:.1f}px ({min_text_gap[1]} ↔ {min_text_gap[2]}) · "
+          f"한 걸음 최대 {max_step[0]:.2f}px · 가장자리 여유 {225 - max_radius[0] - HALF:.1f}px")
     for h in sorted(overlap):
         s = overlap[h]
         longest = max((v[1] for v in s["runs"].values()), default=0.0)
@@ -402,7 +425,7 @@ def check() -> int:
         for p in problems[:20]:
             print("   -", p)
         return 1
-    print("✅ 무대 검사 통과 — 반지름·안전 타원·연속성·scaleX")
+    print("✅ 무대 검사 통과 — 반지름·가장자리·연속성·scaleX")
     return 0
 
 

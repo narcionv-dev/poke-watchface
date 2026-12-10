@@ -1,8 +1,9 @@
-"""크레파스 손글씨 글리프 생성 (숫자 · 한글 요일 · 기호 · 발자국).
+"""크레파스 손글씨 글리프 생성 (숫자 · 한글 요일 · 알파벳 AM/PM · 기호 · 발자국).
 
 초등학교 1~3학년이 크레파스로 종이에 직접 쓴 것처럼:
   - 숫자 0~9 각 4가지 변형 (모양·기울기·비율·획 굵기가 다르다)
   - 요일 한글 월화수목금토일 각 3가지 변형
+  - 오전·오후 표시용 알파벳 A · M · P 각 2가지 변형 (2.2.2 AM/PM)
   - 마침표 · 쉼표 · 괄호 · 발자국 아이콘
   - 한 획 안에서도 굵기가 들쭉날쭉하고 겹획 자국·종이 결이 남는다
 
@@ -26,6 +27,7 @@ SS = 3  # 슈퍼샘플링 배율
 CANVAS = {
     "digit": (62, 92, 84),
     "hangul": (76, 88, 80),
+    "letter": (76, 88, 80),
     "dot": (18, 20, 18),
     "comma": (18, 26, 20),
     "paren": (22, 60, 52),
@@ -74,27 +76,74 @@ def _arc(cx, cy, rx, ry, a0, a1, n=30):
              cy + math.sin(math.radians(_lerp(a0, a1, i / n))) * ry) for i in range(n + 1)]
 
 
+def _smooth(points, per=10):
+    """점들을 Catmull-Rom 으로 이어 둥근 곡선으로 만든다.
+
+    손으로 잡은 몇 개의 뼈대 점을 그대로 직선으로 이으면 각이 서고, 굵은 크레파스 획에서는
+    그 각이 뭉개져 다른 숫자로 읽힌다(예: 3 이 2 처럼). 곡선으로 이어 두면 굵어도 실루엣이 남는다.
+    """
+    if len(points) < 3:
+        return list(points)
+    p = [points[0]] + list(points) + [points[-1]]
+    out = []
+    for i in range(len(p) - 3):
+        p0, p1, p2, p3 = p[i], p[i + 1], p[i + 2], p[i + 3]
+        for k in range(per):
+            t = k / per
+            t2, t3 = t * t, t * t * t
+            out.append((
+                0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t
+                       + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2
+                       + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+                0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t
+                       + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2
+                       + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3),
+            ))
+    out.append(points[-1])
+    return out
+
+
 # --------------------------------------------------------------- 숫자 뼈대
+# 2.2 — 모던 큐트 손글씨: 뼈대를 직선 몇 개가 아니라 **둥근 호**로 잡는다.
+#   · 0·2·5·6·8·9 의 굽은 곳은 모두 원호(_arc)로 그어 손으로 그린 듯 둥글게
+#   · 3 은 뼈대 점을 곡선(_smooth)으로 이어, 굵은 획에서도 두 배의 실루엣이 남게 한다
+#   · 1·4·7 은 획을 최소로 줄여 요즘 감성(굵은 마커로 한 번에 그은 선)
+#   · 획 굵기는 6~7(62x92 캔버스) — 예전 7.6 보다 가볍게, 대신 흔들림·요철은 줄인다
 def _digit_skeletons():
     s = {}
-    s["0"] = [[(34, 8), (24, 12), (17, 28), (16, 52), (20, 74), (31, 83), (43, 74),
-               (47, 48), (44, 22), (36, 9)]]
-    s["1"] = [[(26, 22), (33, 10), (34, 40), (34, 72), (33, 83)]]
-    s["2"] = [[(17, 24), (22, 12), (33, 8), (43, 13), (44, 26), (38, 38), (24, 56),
-               (16, 70), (16, 82), (46, 82)]]
-    s["3"] = [[(17, 17), (27, 8), (40, 10), (45, 22), (38, 36), (28, 44)],
-              [(28, 44), (40, 48), (47, 62), (44, 76), (31, 84), (18, 77)]]
-    s["4"] = [[(38, 8), (36, 30), (20, 52), (14, 60), (47, 58)],
-              [(39, 8), (39, 40), (39, 66), (39, 84)]]
-    s["5"] = [[(45, 9), (21, 8), (19, 38), (33, 33), (45, 40), (48, 56), (44, 74),
-               (30, 84), (17, 79)]]
-    s["6"] = [[(42, 9), (27, 14), (18, 34), (16, 58), (22, 78), (34, 84), (46, 74),
-               (46, 56), (36, 46), (22, 52), (17, 64)]]
-    s["7"] = [[(15, 10), (47, 10), (36, 36), (26, 62), (23, 84)]]
-    s["8"] = [[(33, 44), (22, 36), (20, 22), (29, 9), (41, 13), (44, 26), (34, 42),
-               (22, 52), (17, 68), (24, 82), (38, 83), (47, 70), (43, 54), (33, 44)]]
-    s["9"] = [[(46, 34), (38, 45), (24, 47), (16, 36), (19, 19), (31, 9), (43, 14),
-               (47, 28), (44, 50), (38, 70), (28, 83)]]
+    # 0 — 한 붓으로 닫은 둥근 타원 (살짝 겹쳐 시작점을 감춘다)
+    s["0"] = [_arc(31, 46, 16.0, 38.5, -105, 262, 46)]
+    # 1 — 짧은 삐침 + 곧은 기둥
+    s["1"] = [[(30.5, 15.5), (21, 24)],
+              [(30.5, 15.5), (31, 42), (31, 66), (30.5, 84)]]
+    # 2 — 위는 둥근 갈고리, 아래는 비스듬한 내리획과 반듯한 발
+    s["2"] = [_arc(31, 23, 15, 16, 182, 368, 30)
+              + [(44, 32), (35, 46), (24, 62), (16, 74), (13.5, 80), (34, 79.5), (47, 79.5)]]
+    # 3 — 위·아래 두 개의 반원이 오른쪽으로 부풀고 왼쪽으로 입을 벌린다.
+    #     두 배는 왼쪽 가운데(28,46)에서 만나 뾰족한 허리를 만든다 — 이 허리가 없으면
+    #     굵은 획에서 2 나 ㅅ 처럼 읽힌다(2.2 초판이 그랬다). 각 점은 곡선으로 잇는다.
+    s["3"] = [_smooth([(14, 22), (17, 12), (26, 7), (39, 8), (47, 16), (48, 28),
+                       (43, 37), (34, 43), (28, 46)]),
+              _smooth([(28, 46), (37, 48), (45, 52), (48, 62), (45, 75), (36, 83),
+                       (25, 84), (16, 80)])]
+    # 4 — 비스듬한 내리획 + 반듯한 가로획 + 세로기둥
+    s["4"] = [[(37, 7), (36, 24), (30, 40), (20, 56), (12.5, 64), (46, 62)],
+              [(38.5, 7), (38.5, 32), (39, 60), (38.5, 84)]]
+    # 5 — 반듯한 윗변 + 곧은 기둥 + 오른쪽으로 부푼 둥근 배
+    s["5"] = [[(46, 11), (33, 10.5), (22, 10), (18, 11), (17.2, 24), (17, 36),
+               (29, 33), (41, 40), (46, 50), (45, 62), (40, 72), (32, 80),
+               (23, 83), (16, 79)]]
+    # 6 — 위에서 비스듬히 내려와 아래에 동그란 배
+    s["6"] = [[(41, 10), (32, 14), (23, 24), (17.5, 39)]
+              + _arc(31, 63, 15.5, 19, 195, 520, 40)]
+    # 7 — 살짝 처진 윗변에서 한 번에 내려오는 획
+    s["7"] = [[(13.5, 11), (30, 9), (46.5, 10), (40, 32), (32, 56), (26, 76), (23.5, 84)]]
+    # 8 — 위아래 두 개의 둥근 고리 (한 붓으로 이어 그린다)
+    s["8"] = [_arc(31, 26, 14.5, 17.5, 95, 450, 40)
+              + _arc(31, 64, 16.0, 19.5, 270, 630, 40)]
+    # 9 — 위 고리에서 오른쪽으로 이어지는 꼬리
+    s["9"] = [_arc(31, 29, 15, 17.5, 90, 450, 40)
+              + [(44, 47), (43, 62), (37, 76), (29, 83), (21, 85)]]
     return s
 
 
@@ -138,23 +187,46 @@ def _hangul_skeletons():
     return s
 
 
+# --------------------------------------------------------------- 알파벳 뼈대
+# 2.2.2 — 12시간제의 오전·오후 표시(AM / PM)에 쓰는 A · M · P.
+# 요일 한글과 같은 76x88 캔버스(baseline 80)에 굵은 크레파스 획으로 그린다.
+# 12px 남짓으로 줄어드는 자리(시간 옆 작은 표시)에서도 세 글자가 서로 구분되도록
+# A 는 다리 사이를 벌리고 가로획을 낮게, M 은 가운데 V 를 깊게, P 는 배를 크게 둔다.
+def _letter_skeletons():
+    s = {}
+    # A — 두 다리가 위에서 만나고, 가로획이 가운데 아래를 지난다
+    s["A"] = [[(11, 80), (37, 9)], [(62, 80), (37, 9)], [(22, 55), (50, 55)]]
+    # M — 두 기둥과 가운데로 내려오는 V (한 획으로 이어 그린다)
+    s["M"] = [[(13, 80), (13, 10), (38, 60), (63, 10), (63, 80)]]
+    # P — 곧은 기둥 + 위쪽에 붙은 둥근 배
+    s["P"] = [[(15, 80), (15, 8)] + _arc(33, 26, 18, 18, -90, 90) + [(15, 45)]]
+    return s
+
+
 # --------------------------------------------------------------- 손버릇
 # 숫자 변형: (기울기, 가로비, 세로비, 굵기, 흔들림, 주기, 겹획확률, 삐침)
+# 2.2 — 기울기 ±3°, 흔들림 0.5~0.7, 겹획은 드물게. "삐뚤빼뚤하지만 가지런한" 요즘 손글씨.
 DIGIT_STYLE = [
-    (-5.0, 1.00, 1.00, 7.6, 1.05, 0.10, 0.0, 0.0),
-    (4.0, 0.90, 0.97, 6.5, 1.45, 0.16, 0.55, 1.0),
-    (-1.0, 1.07, 1.02, 8.2, 0.80, 0.07, 0.0, 0.0),
-    (7.0, 0.96, 1.05, 6.9, 1.20, 0.22, 0.85, 0.7),
+    (-2.8, 1.00, 1.00, 8.3, 0.55, 0.10, 0.0, 0.5),
+    (2.4, 0.95, 0.98, 7.6, 0.70, 0.14, 0.30, 0.8),
+    (-0.8, 1.04, 1.01, 8.7, 0.45, 0.08, 0.0, 0.4),
+    (3.6, 0.98, 1.02, 7.9, 0.62, 0.16, 0.45, 0.6),
 ]
 HANGUL_STYLE = [
-    (-3.0, 1.00, 1.00, 5.9, 0.42, 0.09),
-    (3.5, 0.95, 1.02, 5.3, 0.58, 0.13),
-    (-1.0, 1.04, 0.98, 6.4, 0.48, 0.11),
+    (-2.5, 1.00, 1.00, 5.6, 0.35, 0.09),
+    (2.6, 0.96, 1.01, 5.1, 0.48, 0.13),
+    (-0.8, 1.03, 0.99, 6.0, 0.40, 0.11),
+]
+# 알파벳은 날짜(35px)보다 작은 자리에 들어가므로 획을 조금 더 굵고 단순하게 —
+# 줄여도 A·M·P 가 서로 헷갈리지 않게 한다.
+LETTER_STYLE = [
+    (-1.8, 1.00, 1.00, 7.4, 0.30, 0.09),
+    (1.6, 0.97, 1.00, 7.0, 0.38, 0.11),
 ]
 
 
 def _crayon_stroke(mask, points, width, rnd):
-    """왁스 질감의 굵은 획. 한 획 안에서도 굵기가 들쭉날쭉하다."""
+    """왁스 질감의 둥근 획. 한 획 안에서도 굵기가 조금씩 달라지되 끝은 둥글게."""
     d = ImageDraw.Draw(mask)
     pts = _resample(points, 0.45)
     n = len(pts)
@@ -162,10 +234,10 @@ def _crayon_stroke(mask, points, width, rnd):
     for i, (x, y) in enumerate(pts):
         t = i / max(1, n - 1)
         mod = (1.0
-               + 0.20 * math.sin(i * 0.37 + ph)
-               + 0.13 * math.sin(i * 0.11 + ph2)
-               + 0.08 * rnd.uniform(-1, 1))
-        taper = 0.72 + 0.28 * min(1.0, min(t, 1 - t) * 6.0)
+               + 0.11 * math.sin(i * 0.37 + ph)
+               + 0.07 * math.sin(i * 0.11 + ph2)
+               + 0.04 * rnd.uniform(-1, 1))
+        taper = 0.90 + 0.10 * min(1.0, min(t, 1 - t) * 5.0)
         w = max(1.2, width * mod * taper)
         r = w / 2
         d.ellipse([x - r * 1.06, y - r * 0.94, x + r * 1.06, y + r * 0.94], fill=255)
@@ -192,6 +264,7 @@ def _grain(mask, rnd, strength=0.30):
 
 
 def _wax_color(mask, rnd, tint, base=(255, 246, 224)):
+    """왁스 알알이 — 2.2 는 알갱이를 옅게만 남긴다(멀리서 보면 매끈한 파스텔)."""
     img = Image.new("RGBA", mask.size, (0, 0, 0, 0))
     blot = Image.new("L", (8, 8), 0)
     bpx = blot.load()
@@ -206,12 +279,12 @@ def _wax_color(mask, rnd, tint, base=(255, 246, 224)):
             a = mpx[x, y]
             if a < 6:
                 continue
-            t = lpx[x, y] / 255 * 0.55
+            t = lpx[x, y] / 255 * 0.38
             r = int(_lerp(base[0], tint[0], t))
             g = int(_lerp(base[1], tint[1], t))
             b = int(_lerp(base[2], tint[2], t))
-            img.putpixel((x, y), (min(255, r + int(a * 0.05)), min(255, g + int(a * 0.04)),
-                                  min(255, b + int(a * 0.02)), a))
+            img.putpixel((x, y), (min(255, r + int(a * 0.03)), min(255, g + int(a * 0.02)),
+                                  min(255, b + int(a * 0.01)), a))
     return img
 
 
@@ -260,7 +333,7 @@ def _draw_polys(key, kind, polys, style, tint, grain=None):
             off = rnd.uniform(0.7, 1.7) * SS
             _crayon_stroke(big, [(x + rnd.uniform(-off, off), y + rnd.uniform(-off, off)) for x, y in pts],
                            thick * SS * rnd.uniform(0.55, 0.8), rnd)
-    big = _grain(big, rnd, strength=(0.24 + 0.04 * (style[0] % 3)) if grain is None else grain)
+    big = _grain(big, rnd, strength=(0.14 + 0.03 * (style[0] % 3)) if grain is None else grain)
     return _finish(big, kind, tilt, rnd, tint)
 
 
@@ -268,7 +341,9 @@ def _draw_polys(key, kind, polys, style, tint, grain=None):
 def _digit(key, variant):
     style = DIGIT_STYLE[variant % len(DIGIT_STYLE)]
     tint = [(255, 226, 160), (255, 238, 200), (255, 250, 235), (255, 232, 176)][variant % 4]
-    return _draw_polys(("d", key, variant), "digit", _digit_skeletons()[key], style, tint)
+    # 2.2 — 시간 숫자가 110px 로 커지면서 종이 결이 눈에 띄지 않도록 아주 옅게만 남긴다
+    return _draw_polys(("d", key, variant), "digit", _digit_skeletons()[key], style, tint,
+                       grain=0.09)
 
 
 def _hangul(key, variant):
@@ -276,6 +351,14 @@ def _hangul(key, variant):
     tint = [(255, 232, 180), (255, 244, 214), (255, 222, 150)][variant % 3]
     # 글자가 작게 줄어들기 때문에 종이 결(입자)을 조금만 남긴다 — 획에 구멍이 뚫려 깨져 보이지 않게
     return _draw_polys(("h", key, variant), "hangul", _hangul_skeletons()[key], style, tint, grain=0.10)
+
+
+def _letter(key, variant):
+    """A · M · P — 12시간제 오전·오후 표시용 알파벳."""
+    style = LETTER_STYLE[variant % len(LETTER_STYLE)]
+    tint = [(255, 234, 186), (255, 244, 214)][variant % 2]
+    return _draw_polys(("l", key, variant), "letter", _letter_skeletons()[key], style, tint,
+                       grain=0.10)
 
 
 def _dot(variant):
@@ -402,6 +485,98 @@ def _minus(variant):
     return _finish(big, kind, -2 if variant % 2 == 0 else 2, rnd, (255, 236, 196))
 
 
+# --------------------------------------------------------------- 픽셀 아이콘
+# 2.2 — 하단 정보(온도·배터리·걸음수) 앞에 붙는 작은 픽셀 아이콘.
+#   11x11(또는 12x7) 도트로 찍고 **2배 최근접 확대**해 22x22 · 24x14 px 로 만든다.
+#   도트 하나가 정확히 2x2 픽셀이라 기기에서도 또렷하고, 색은 아이콘마다 파스텔로 굽는다.
+PIXEL = 2                      # 도트 → 픽셀 배율
+ICON_TONE = {
+    "sun": ((246, 218, 150), (255, 245, 214)),      # 버터 옐로 + 크림 하이라이트
+    "battery": ((160, 224, 190), (219, 244, 228)),  # 세이지 민트
+    "paw": ((243, 172, 156), (255, 221, 210)),      # 소프트 코랄
+}
+
+
+def _icon_image(name, w, h, dots):
+    """도트 집합 → (w*2, h*2) 픽셀 아이콘. 도트마다 2x2 픽셀을 꽉 채운다."""
+    main, light = ICON_TONE[name]
+    img = Image.new("RGBA", (w * PIXEL, h * PIXEL), (0, 0, 0, 0))
+    px = img.load()
+    for (x, y), tone in dots.items():
+        col = light if tone == "light" else main
+        for dy in range(PIXEL):
+            for dx in range(PIXEL):
+                px[x * PIXEL + dx, y * PIXEL + dy] = (*col, 255)
+    return img
+
+
+def _icon_sun(variant):
+    """온도 — 동그란 해와 여덟 갈래 빛. 가운데만 크림색으로 밝힌다."""
+    w = h = 11
+    dots = {}
+    cx = cy = 5.0
+    for y in range(h):
+        for x in range(w):
+            d = math.hypot(x - cx, y - cy)
+            if d <= 2.15:
+                dots[(x, y)] = "light" if d <= 1.2 else "main"
+    for k in range(8):
+        a = math.radians(45 * k)
+        for t in (3.2, 4.1, 5.0):
+            x, y = round(cx + math.cos(a) * t), round(cy + math.sin(a) * t)
+            if 0 <= x < w and 0 <= y < h:
+                dots[(x, y)] = "main"
+    return _icon_image("sun", w, h, dots)
+
+
+def _icon_battery(variant):
+    """배터리 — 둥근 네모 몸통 + 오른쪽 돌기 + 안쪽에 찬 알갱이."""
+    w, h = 12, 7
+    dots = {}
+    for x in range(1, 8):
+        dots[(x, 0)] = "main"
+        dots[(x, 6)] = "main"
+    for y in range(1, 6):
+        dots[(0, y)] = "main"
+        dots[(8, y)] = "main"
+    dots[(1, 0)] = dots[(7, 0)] = dots[(0, 1)] = dots[(0, 5)] = "light"
+    for x in range(9, 11):
+        dots[(x, 2)] = dots[(x, 3)] = dots[(x, 4)] = "main"
+    for y in range(2, 5):
+        for x in range(2, 7):
+            dots[(x, y)] = "light"
+    return _icon_image("battery", w, h, dots)
+
+
+def _icon_paw(variant):
+    """걸음수 — 발도장(발바닥 + 발가락 세 개). 발자국 글리프보다 더 작고 단순하게."""
+    w = h = 11
+    dots = {}
+    for y in range(h):
+        for x in range(w):
+            if ((x - 5.5) / 3.1) ** 2 + ((y - 7.6) / 2.3) ** 2 <= 1.0:
+                dots[(x, y)] = "main"
+    for (tx, ty, tr) in ((2.5, 3.9, 1.25), (5.5, 2.5, 1.35), (8.5, 3.9, 1.25)):
+        for y in range(h):
+            for x in range(w):
+                if math.hypot(x - tx, y - ty) <= tr:
+                    dots[(x, y)] = "main"
+    for p in ((4, 7), (5, 7), (6, 7)):
+        if p in dots:
+            dots[p] = "light"
+    return _icon_image("paw", w, h, dots)
+
+
+def build_icons():
+    """하단 정보용 픽셀 아이콘만 만든다 — 숫자·요일 글리프는 건드리지 않는다."""
+    out = {}
+    for v in range(2):
+        out[f"icon_sun_v{v}"] = _icon_sun(v)
+        out[f"icon_battery_v{v}"] = _icon_battery(v)
+        out[f"icon_paw_v{v}"] = _icon_paw(v)
+    return out
+
+
 def build_all():
     out = {}
     for d in range(10):
@@ -423,6 +598,15 @@ def build_all():
     return _crop_all(out)
 
 
+def build_letters():
+    """오전·오후 표시(AM / PM)용 알파벳 A·M·P 만 만든다 — 숫자·요일은 건드리지 않는다."""
+    out = {}
+    for ch in "AMP":
+        for v in range(2):
+            out[f"{ch}_v{v}"] = _letter(ch, v)
+    return _crop_all(out)
+
+
 def build_signs():
     """새로 추가된 기호(%, 도, 영하)와 발자국만 만든다 — 숫자는 건드리지 않는다."""
     out = {}
@@ -435,13 +619,18 @@ def build_signs():
 
 
 def _crop_all(items):
-    """세로는 baseline 기준 그대로, 가로는 내용에 맞춰 여백만 남긴다."""
+    """세로는 baseline 기준 그대로, 가로는 내용에 맞춰 여백만 남긴다.
+
+    2.2 — 좌우 여백을 3px 에서 1px 로 줄였다. 글리프 사이 간격(advance)이 좁아져
+    110px 시간 숫자가 훨씬 자연스럽게 붙고(손글씨처럼), 가운데 글자가 차지하는 폭도 줄어
+    포켓몬 궤도(162~178px)와 확실히 떨어진다.
+    """
     out = {}
     for name, img in items.items():
         bbox = img.getchannel("A").getbbox()
         if bbox:
             x0, _y0, x1, _y1 = bbox
-            img = img.crop((max(0, x0 - 3), 0, min(img.width, x1 + 3), img.height))
+            img = img.crop((max(0, x0 - 1), 0, min(img.width, x1 + 1), img.height))
         out[name] = img
     return out
 
@@ -449,9 +638,12 @@ def _crop_all(items):
 # 글리프 종류별 '글자 크기'(em) — 이 값을 기준으로 줄마다 같은 크기로 맞춘다.
 # em = 같은 글줄에서 눈에 보이는 글자 크기(디자인 폰트 크기).
 EM = {
-    "digit": 84, "hangul": 80, "dot": 52, "comma": 52, "paren": 52, "foot": 36, "colon": 52,
+    "digit": 84, "hangul": 80, "letter": 80, "dot": 52, "comma": 52, "paren": 52, "foot": 36,
+    "colon": 52,
     # 잔량·온도는 숫자보다 한 급 작게 그려야 한 줄에서 눈에 거슬리지 않는다
     "pct": 62, "deg": 46, "minus": 56,
+    # 픽셀 아이콘은 글자가 아니라 아이콘이라 em 은 제 크기(px)를 그대로 쓴다
+    "icon": 22,
 }
 
 
@@ -460,6 +652,11 @@ def manifest(glyphs, kind_lookup):
     entries = {}
     for name, img in glyphs.items():
         kind = kind_lookup(name)
+        if kind == "icon":
+            # 아이콘은 글자 상자(97)에 앉히지 않는다 — 제 픽셀 크기 그대로 쓴다
+            entries[name] = {"w": img.width, "h": img.height, "baseline": img.height,
+                             "em": EM[kind]}
+            continue
         _w, _h, baseline = CANVAS[kind]
         entries[name] = {"w": img.width, "h": img.height, "baseline": baseline, "em": EM[kind]}
     return entries

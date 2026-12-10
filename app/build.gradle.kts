@@ -12,12 +12,26 @@ android {
         // WFF v2 의 최소 사양은 Wear OS 4(API 33). 갤럭시 워치5(Wear OS 5)는 그 위에서 돈다.
         minSdk = 33
         targetSdk = 34
-        versionCode = 7
-        versionName = "2.1"
+        versionCode = 10
+        versionName = "2.2.2"
+    }
+
+    // 저장소에 함께 두는 고정 debug 키. CI(GitHub Actions)는 러너마다 ~/.android/debug.keystore
+    // 를 새로 만들어 서명하기 때문에, 그대로 두면 매번 서명이 달라져 새 APK 가 예전 것을
+    // 덮어쓰지 못한다(설치가 거부된다). 로컬과 CI 가 늘 같은 키로 빌드하도록 여기서 고정한다.
+    // debug 키는 공개된 테스트용 서명이라 저장소에 두어도 되지만, release 서명에는 쓰지 않는다.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
         debug {
+            signingConfig = signingConfigs.getByName("debug")
             // WFF 번들은 코드가 없어야 한다. R8(축소)을 켜면 남는 클래스(R)가 지워져
             // classes.dex 자체가 만들어지지 않는다 — WFF 샘플들도 같은 이유로 켜 둔다.
             isMinifyEnabled = true
