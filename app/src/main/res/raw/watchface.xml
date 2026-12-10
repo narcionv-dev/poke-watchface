@@ -452,8 +452,8 @@
                 <Image resource="spr_charizard_0"/>
                 <Image resource="spr_charizard_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 21.3102))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 21.3102)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 0)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 21.3102))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 21.3102)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 0)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 21.3102)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_ampharos">
@@ -462,8 +462,8 @@
                 <Image resource="spr_ampharos_0"/>
                 <Image resource="spr_ampharos_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 53.5003))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 53.5003)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 47)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 53.5003))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 53.5003)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 47)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 53.5003)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_arcanine">
@@ -472,8 +472,8 @@
                 <Image resource="spr_arcanine_0"/>
                 <Image resource="spr_arcanine_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 81.6121))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 81.6121)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 94)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 81.6121))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 81.6121)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 94)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 81.6121)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_bulbasaur">
@@ -482,8 +482,8 @@
                 <Image resource="spr_bulbasaur_0"/>
                 <Image resource="spr_bulbasaur_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 109.724))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 109.724)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 141)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 109.724))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 109.724)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 141)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 109.724)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_dragonite">
@@ -492,8 +492,8 @@
                 <Image resource="spr_dragonite_0"/>
                 <Image resource="spr_dragonite_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 137.253))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 137.253)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 188)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 137.253))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 137.253)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 188)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 137.253)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_cyndaquil">
@@ -502,8 +502,8 @@
                 <Image resource="spr_cyndaquil_0"/>
                 <Image resource="spr_cyndaquil_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 164.782))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 164.782)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 235)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 164.782))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 164.782)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 235)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 164.782)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_espeon">
@@ -512,8 +512,8 @@
                 <Image resource="spr_espeon_0"/>
                 <Image resource="spr_espeon_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 191.729))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 191.729)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 282)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 191.729))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 191.729)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 282)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 191.729)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_eevee">
@@ -522,8 +522,8 @@
                 <Image resource="spr_eevee_0"/>
                 <Image resource="spr_eevee_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 217.801))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 217.801)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 329)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 217.801))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 217.801)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 329)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 217.801)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_blastoise">
@@ -532,8 +532,8 @@
                 <Image resource="spr_blastoise_0"/>
                 <Image resource="spr_blastoise_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 243.291))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 243.291)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 16)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 243.291))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 243.291)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 16)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 243.291)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_ditto">
@@ -542,8 +542,8 @@
                 <Image resource="spr_ditto_0"/>
                 <Image resource="spr_ditto_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 268.49))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 268.49)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 63)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 268.49))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 268.49)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 63)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 268.49)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_charmander">
@@ -552,8 +552,8 @@
                 <Image resource="spr_charmander_0"/>
                 <Image resource="spr_charmander_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 289.376))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 289.376)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 110)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 289.376))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 289.376)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 110)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 289.376)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_chikorita">
@@ -562,8 +562,8 @@
                 <Image resource="spr_chikorita_0"/>
                 <Image resource="spr_chikorita_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 309.97))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 309.97)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 157)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 309.97))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 309.97)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 157)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 309.97)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_corsola">
@@ -572,8 +572,8 @@
                 <Image resource="spr_corsola_0"/>
                 <Image resource="spr_corsola_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 330.565))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 330.565)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 204)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 330.565))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 330.565)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 204)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 330.565)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_celebi">
@@ -582,8 +582,8 @@
                 <Image resource="spr_celebi_0"/>
                 <Image resource="spr_celebi_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 350.868))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 350.868)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 251)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 350.868))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 350.868)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 251)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 350.868)) + 1) - 1"/>
             </PartAnimatedImage>
           </Group>
@@ -596,8 +596,8 @@
                 <Image resource="spr_lugia_0"/>
                 <Image resource="spr_lugia_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 20.3866))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 20.3866)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 137)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 20.3866))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 20.3866)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 137)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 20.3866)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_jolteon">
@@ -606,8 +606,8 @@
                 <Image resource="spr_jolteon_0"/>
                 <Image resource="spr_jolteon_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 52.4772))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 52.4772)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 184)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 52.4772))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 52.4772)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 184)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 52.4772)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_heracross">
@@ -616,8 +616,8 @@
                 <Image resource="spr_heracross_0"/>
                 <Image resource="spr_heracross_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 83.9852))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 83.9852)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 231)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 83.9852))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 83.9852)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 231)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 83.9852)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_farfetchd">
@@ -626,8 +626,8 @@
                 <Image resource="spr_farfetchd_0"/>
                 <Image resource="spr_farfetchd_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 114.911))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 114.911)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 278)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 114.911))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 114.911)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 278)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 114.911)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_gyarados">
@@ -636,8 +636,8 @@
                 <Image resource="spr_gyarados_0"/>
                 <Image resource="spr_gyarados_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 142.34))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 142.34)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 325)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 142.34))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 142.34)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 325)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 142.34)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_koffing">
@@ -646,8 +646,8 @@
                 <Image resource="spr_koffing_0"/>
                 <Image resource="spr_koffing_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 169.479))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 169.479)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 12)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 169.479))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 169.479)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 12)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 169.479)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_gengar">
@@ -656,8 +656,8 @@
                 <Image resource="spr_gengar_0"/>
                 <Image resource="spr_gengar_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 193.178))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 193.178)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 59)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 193.178))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 193.178)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 59)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 193.178)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_furret">
@@ -666,8 +666,8 @@
                 <Image resource="spr_furret_0"/>
                 <Image resource="spr_furret_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 216.295))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 216.295)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 106)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 216.295))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 216.295)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 106)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 216.295)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_lapras">
@@ -676,8 +676,8 @@
                 <Image resource="spr_lapras_0"/>
                 <Image resource="spr_lapras_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 239.412))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 239.412)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 153)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 239.412))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 239.412)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 153)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 239.412)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_gastly">
@@ -686,8 +686,8 @@
                 <Image resource="spr_gastly_0"/>
                 <Image resource="spr_gastly_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 262.529))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 262.529)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 200)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 262.529))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 262.529)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 200)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 262.529)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_feraligatr">
@@ -696,8 +696,8 @@
                 <Image resource="spr_feraligatr_0"/>
                 <Image resource="spr_feraligatr_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 285.354))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 285.354)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 247)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 285.354))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 285.354)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 247)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 285.354)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_magikarp">
@@ -706,8 +706,8 @@
                 <Image resource="spr_magikarp_0"/>
                 <Image resource="spr_magikarp_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 307.888))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 307.888)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 294)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 307.888))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 307.888)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 294)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 307.888)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_flareon">
@@ -716,8 +716,8 @@
                 <Image resource="spr_flareon_0"/>
                 <Image resource="spr_flareon_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 330.131))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 330.131)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 341)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 330.131))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 330.131)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 341)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 330.131)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_jigglypuff">
@@ -726,8 +726,8 @@
                 <Image resource="spr_jigglypuff_0"/>
                 <Image resource="spr_jigglypuff_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 351.209))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 351.209)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 28)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 351.209))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 351.209)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 28)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 351.209)) + 1) - 1"/>
             </PartAnimatedImage>
           </Group>
@@ -740,8 +740,8 @@
                 <Image resource="spr_quagsire_0"/>
                 <Image resource="spr_quagsire_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 17.3566))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 17.3566)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 274)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 17.3566))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 17.3566)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 274)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 17.3566)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_mareep">
@@ -750,8 +750,8 @@
                 <Image resource="spr_mareep_0"/>
                 <Image resource="spr_mareep_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 48.0484))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 48.0484)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 321)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 48.0484))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 48.0484)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 321)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 48.0484)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_mewtwo">
@@ -760,8 +760,8 @@
                 <Image resource="spr_mewtwo_0"/>
                 <Image resource="spr_mewtwo_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 77.6318))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 77.6318)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 8)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 77.6318))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 77.6318)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 8)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 77.6318)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_meowth">
@@ -770,8 +770,8 @@
                 <Image resource="spr_meowth_0"/>
                 <Image resource="spr_meowth_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 106.924))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 106.924)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 55)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 106.924))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 106.924)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 55)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 106.924)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_scizor">
@@ -780,8 +780,8 @@
                 <Image resource="spr_scizor_0"/>
                 <Image resource="spr_scizor_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 135.633))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 135.633)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 102)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 135.633))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 135.633)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 102)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 135.633)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_pikachu">
@@ -790,8 +790,8 @@
                 <Image resource="spr_pikachu_0"/>
                 <Image resource="spr_pikachu_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 164.343))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 164.343)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 149)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 164.343))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 164.343)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 149)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 164.343)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_porygon2">
@@ -800,8 +800,8 @@
                 <Image resource="spr_porygon2_0"/>
                 <Image resource="spr_porygon2_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 192.178))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 192.178)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 196)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 192.178))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 192.178)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 196)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 192.178)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_pidgey">
@@ -810,8 +810,8 @@
                 <Image resource="spr_pidgey_0"/>
                 <Image resource="spr_pidgey_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 219.14))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 219.14)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 243)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 219.14))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 219.14)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 243)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 219.14)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_marill">
@@ -820,8 +820,8 @@
                 <Image resource="spr_marill_0"/>
                 <Image resource="spr_marill_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 244.936))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 244.936)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 290)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 244.936))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 244.936)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 290)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 244.936)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_psyduck">
@@ -830,8 +830,8 @@
                 <Image resource="spr_psyduck_0"/>
                 <Image resource="spr_psyduck_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 270.732))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 270.732)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 337)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 270.732))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 270.732)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 337)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 270.732)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_meganium">
@@ -840,8 +840,8 @@
                 <Image resource="spr_meganium_0"/>
                 <Image resource="spr_meganium_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 296.529))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 296.529)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 24)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 296.529))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 296.529)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 24)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 296.529)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_pichu">
@@ -850,8 +850,8 @@
                 <Image resource="spr_pichu_0"/>
                 <Image resource="spr_pichu_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 321.451))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 321.451)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 71)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 321.451))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 321.451)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 71)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 321.451)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_mew">
@@ -860,8 +860,8 @@
                 <Image resource="spr_mew_0"/>
                 <Image resource="spr_mew_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 346.374))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 346.374)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 118)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 346.374))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 346.374)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 118)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 346.374)) + 1) - 1"/>
             </PartAnimatedImage>
           </Group>
@@ -874,8 +874,8 @@
                 <Image resource="spr_venusaur_0"/>
                 <Image resource="spr_venusaur_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 20.825))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 20.825)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 51)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 20.825))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 20.825)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 51)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 20.825)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_slowpoke">
@@ -884,8 +884,8 @@
                 <Image resource="spr_slowpoke_0"/>
                 <Image resource="spr_slowpoke_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 52.9187))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 52.9187)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 98)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 52.9187))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 52.9187)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 98)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 52.9187)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_vaporeon">
@@ -894,8 +894,8 @@
                 <Image resource="spr_vaporeon_0"/>
                 <Image resource="spr_vaporeon_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 82.6819))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 82.6819)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 145)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 82.6819))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 82.6819)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 145)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 82.6819)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_squirtle">
@@ -904,8 +904,8 @@
                 <Image resource="spr_squirtle_0"/>
                 <Image resource="spr_squirtle_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 112.445))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 112.445)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 192)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 112.445))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 112.445)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 192)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 112.445)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_snorlax">
@@ -914,8 +914,8 @@
                 <Image resource="spr_snorlax_0"/>
                 <Image resource="spr_snorlax_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 141.626))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 141.626)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 239)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 141.626))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 141.626)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 239)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 141.626)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_vulpix">
@@ -924,8 +924,8 @@
                 <Image resource="spr_vulpix_0"/>
                 <Image resource="spr_vulpix_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 170.515))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 170.515)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 286)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 170.515))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 170.515)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 286)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 170.515)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_skarmory">
@@ -934,8 +934,8 @@
                 <Image resource="spr_skarmory_0"/>
                 <Image resource="spr_skarmory_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 198.821))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 198.821)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 333)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 198.821))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 198.821)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 333)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 198.821)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_wooper">
@@ -944,8 +944,8 @@
                 <Image resource="spr_wooper_0"/>
                 <Image resource="spr_wooper_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 227.128))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 227.128)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 20)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 227.128))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 227.128)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 20)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 227.128)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_tyranitar">
@@ -954,8 +954,8 @@
                 <Image resource="spr_tyranitar_0"/>
                 <Image resource="spr_tyranitar_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 254.27))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 254.27)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 67)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 254.27))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 254.27)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 67)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 254.27)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_totodile">
@@ -964,8 +964,8 @@
                 <Image resource="spr_totodile_0"/>
                 <Image resource="spr_totodile_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 280.828))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 280.828)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 114)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 280.828))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 280.828)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 114)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 280.828)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_umbreon">
@@ -974,8 +974,8 @@
                 <Image resource="spr_umbreon_0"/>
                 <Image resource="spr_umbreon_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 303.948))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 303.948)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 161)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 303.948))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 303.948)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 161)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 303.948)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_togepi">
@@ -984,8 +984,8 @@
                 <Image resource="spr_togepi_0"/>
                 <Image resource="spr_togepi_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 326.485))"/>
-              <Transform target="y" value="225 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 326.485)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 208)))"/>
+              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 326.485))"/>
+              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 326.485)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 208)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 326.485)) + 1) - 1"/>
             </PartAnimatedImage>
             <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_typhlosion">
@@ -994,8 +994,8 @@
                 <Image resource="spr_typhlosion_0"/>
                 <Image resource="spr_typhlosion_1"/>
               </SequenceImages>
-              <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 348.149))"/>
-              <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 348.149)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 255)))"/>
+              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 348.149))"/>
+              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 348.149)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 255)))"/>
               <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 348.149)) + 1) - 1"/>
             </PartAnimatedImage>
           </Group>

@@ -201,12 +201,15 @@ public class WffSkeletonTest {
     public void orbitRadiusStaysInsideDesignRange() throws Exception {
         Document doc = parse(WATCHFACE);
         NodeList parts = doc.getElementsByTagName("PartAnimatedImage");
-        Pattern radius = Pattern.compile("225 \\+ (\\d+(?:\\.\\d+)?) \\* sin");
+        Pattern radius = Pattern.compile("([0-9.]+) \\+ (\\d+(?:\\.\\d+)?) \\* sin");
         for (int i = 0; i < parts.getLength(); i++) {
             Element part = (Element) parts.item(i);
             Matcher m = radius.matcher(transform(part, "x"));
             assertTrue("궤도 반지름을 읽지 못했다: " + part.getAttribute("name"), m.find());
-            double r = Double.parseDouble(m.group(1));
+            // WFF 의 x·y 는 상자의 좌상단이다 — 82px 상자이므로 중심(225)에서 반지름 41 을 뺀 184 여야
+            // 스프라이트 중심이 궤도 위에 온다(빼먹으면 무대 전체가 오른쪽·아래로 41px 밀리고 원형 클립에 잘린다).
+            assertEquals(part.getAttribute("name") + " x 는 상자 좌상단(184 = 225 - 41)", "184", m.group(1));
+            double r = Double.parseDouble(m.group(2));
             assertTrue("궤도 반지름은 155~170px: " + r, r >= 155 && r <= 170);
         }
     }

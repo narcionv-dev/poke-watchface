@@ -58,13 +58,16 @@
     <SequenceImages frameRate="4">            <!-- PNG 2장은 SequenceImages (AnimatedImages 는 AGIF/WEBP 용) -->
       <Image resource="spr_pikachu_0"/><Image resource="spr_pikachu_1"/>
     </SequenceImages>
-    <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 0))"/>
-    <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 0))
+    <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 0))"/>
+    <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 0))
                                     - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 137)))"/>
     <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 0)) + 1) - 1"/>
   </PartAnimatedImage>
   ```
   - `x/y` = 원 궤도(6°/s → 60초에 한 바퀴), `y` 의 두 번째 항 = 홉(2.4초 주기, 0~4.5px)
+  - **`x/y` 는 상자의 좌상단**이다(WFF 규격). 82px 상자라 중심(225)에서 반지름 41 을 뺀 **184** 가
+    기준값이다 — 빼먹으면 스프라이트 중심이 궤도보다 41px 오른쪽·아래에 놓여 무대가 치우치고
+    원형 클립에 잘린다(단위 테스트가 184 인지 검사한다). 시간 숫자도 같은 이유로 상자 폭/2 를 뺐다.
   - `scaleX` = 진행 방향이 오른쪽이면 +1, 왼쪽이면 −1 (좌우 반전)
 - **겹치지 않게 하는 방법**: WFF 에는 충돌 계산이 없다. 그래서 자리를 미리 정한다.
   - 한 바퀴 둘레(2πR)에서 각 아이의 **잉크 폭**을 빼고 남은 것을 똑같이 나눠 `gap` 으로 쓰고,

@@ -16,6 +16,8 @@ watchface.xml 안의 표시 구역만 다시 채운다:
 
 무대 기하 (450 기준, 중심 225,225)
   · 스프라이트 82×82 (48도트 × 1.7) → 상자 반지름 41
+    WFF 의 x·y 는 상자의 **좌상단**이다(중심이 아니다) → 중심 좌표에서 반지름 41 을 뺀 값을 쓴다.
+    (같은 이유로 시간 숫자도 중심에서 상자 폭/2 를 뺀다.)
   · 궤도 두 줄: 바깥 170 · 안쪽 166 (지시 범위 155~170). 한 바퀴 60초(6°/s) 같은 방향·
     같은 속도라 무리끼리 상대 위치가 변하지 않는다 → 겹침은 배치로만 정해진다.
   · 자리는 '글자 폭만큼 자리를 나눠 갖는' 방식(kerning): 잉크가 넓은 아이는 각도를 더
@@ -189,8 +191,8 @@ def pokemon_xml(name: str, radius: float, phase: float, hop_phase: float, indent
         f'{indent}    <Image resource="spr_{name}_0"/>\n'
         f'{indent}    <Image resource="spr_{name}_1"/>\n'
         f'{indent}  </SequenceImages>\n'
-        f'{indent}  <Transform target="x" value="{C:g} + {_num(radius)} * sin({ang})"/>\n'
-        f'{indent}  <Transform target="y" value="{C:g} - {_num(radius)} * cos({ang})'
+        f'{indent}  <Transform target="x" value="{C - HALF:g} + {_num(radius)} * sin({ang})"/>\n'
+        f'{indent}  <Transform target="y" value="{C - HALF:g} - {_num(radius)} * cos({ang})'
         f' - {_num(HOP_AMP)} * (0.5 + 0.5 * sin(rad({_num(HOP_RATE)} * {t} + {_num(hop_phase)})))"/>\n'
         f'{indent}  <Transform target="scaleX" value="2 * floor(cos({ang}) + 1) - 1"/>\n'
         f'{indent}</PartAnimatedImage>\n'
