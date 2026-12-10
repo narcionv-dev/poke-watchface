@@ -1,7 +1,9 @@
 # WFF 무대·시계 안내 — 까바(`@narcion-spec`) 이어서 손볼 때
 
 `app/src/main/res/raw/watchface.xml` 하나가 시계 화면 전부다.
-기준: **2.1 (versionCode 7)** — WFF v2, 코드 없는 리소스 전용 APK.
+기준: **2.2 (versionCode 8)** — WFF v2, 코드 없는 리소스 전용 APK.
+2.2 는 2.1 의 움직임을 그대로 두고 **비율·글자·색**만 다듬은 리디자인이다
+(64px 포켓몬 · 110px 시간 · 35px 날짜 · 하단 정보의 픽셀 아이콘).
 
 ---
 
@@ -16,8 +18,8 @@
 | 코드 | **없음** — `android:hasCode="false"`, Kotlin/Java 금지, `classes.dex` 0바이트 |
 | 검증 | `java -jar wff-validator.jar 2 app/src/main/res/raw/watchface.xml` |
 | 꾸미기 | `watch_face_info.xml` 의 `<Editable value="true"/>` + `watchface.xml` 의 `<UserConfigurations>` |
-| 생성기 | `tools/wff_gen.py` — 포켓몬 무대(54마리)와 시간 숫자 5칸은 이 스크립트가 채운다 |
-| 검사기 | `tools/wff_check.py` — watchface.xml 의 식을 파이썬으로 계산해 반지름·연속성·scaleX·겹침 확인 |
+| 생성기 | `tools/wff_gen.py` — 포켓몬 무대(54마리) · 시간 숫자 5칸 · 하단 정보 줄은 이 스크립트가 채운다 |
+| 검사기 | `tools/wff_check.py` — watchface.xml 의 식을 파이썬으로 계산해 반지름·글자 겹침·연속성·scaleX 확인 |
 
 미리보기 그림은 `app/src/main/res/drawable/preview.png` (450×450) 이고 `res/xml/watch_face_info.xml` 이 가리킨다.
 `tools/wff_preview.py` 가 watchface.xml 과 **같은 계산**(`tools/wff_gen.py` 를 import)으로 그린 근사본이다 —
@@ -37,7 +39,7 @@
   <Scene backgroundColor="#ff04060b">
     PartDraw …                                    다이얼(방사형 그라데이션)
     Group pokemon_stage   [AMBIENT alpha 0]       54마리 · 네 무리 (GENERATED)
-    Group text_layer      [AMBIENT alpha 0]       날짜(요일 7갈래) · 날씨/배터리 · 걸음수
+    Group text_layer      [AMBIENT alpha 0]       날짜(요일 7갈래) + info_row (GENERATED: 날씨·배터리·걸음수)
     Group time_layer      [AMBIENT alpha 0]       시간 숫자 5칸 (GENERATED)
     DigitalClock                                  AOD 용 정지 TimeText 한 벌
   </Scene>
@@ -47,19 +49,19 @@
 `<!-- BEGIN GENERATED: … -->` 와 `<!-- END GENERATED: … -->` 사이는 **손으로 고치지 않는다**.
 `python3 tools/wff_gen.py` 가 그 구역만 다시 채운다(나머지 구역은 그대로 둔다).
 
-## 2. 포켓몬 무대 (54종 · 16초마다 무리 교대 · 마리마다 다른 움직임)
+## 2. 포켓몬 무대 (64px · 54종 · 16초마다 무리 교대 · 마리마다 다른 움직임)
 
 - 54종을 **11 · 11 · 11 · 11 · 10마리** 다섯 무리로 나눈다. `floor(([MINUTE]*60 + [SECOND]) / 16) % 5` 가
   0→1→2→3→4 를 돌아 **16초마다 다음 무리**, 80초에 54종이 한 바퀴.
 - 한 마리 = `PartAnimatedImage` 한 덩어리:
   ```xml
-  <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_chikorita">
+  <PartAnimatedImage x="193" y="193" width="64" height="64" name="poke_chikorita">
     <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
     <SequenceImages frameRate="4">            <!-- PNG 2장은 SequenceImages (AnimatedImages 는 AGIF/WEBP 용) -->
       <Image resource="spr_chikorita_0"/><Image resource="spr_chikorita_1"/>
     </SequenceImages>
-    <Transform target="x" value="184 + (157.8763 + 0.6196 * sin(rad(30 * T + 203.191))) * sin(rad(24 * T + 261.2114))"/>
-    <Transform target="y" value="184 - (…) * cos(rad(24 * T + 261.2114)) - (홉)"/>
+    <Transform target="x" value="193 + (167.4821 + 0.6196 * sin(rad(30 * T + 203.191))) * sin(rad(24 * T + 261.2114))"/>
+    <Transform target="y" value="193 - (…) * cos(rad(24 * T + 261.2114)) - (홉)"/>
     <Transform target="scaleX" value="((A·wr·cos… ·sin θ + R·θ′·cos θ) &gt; 0 ? -1.0 : 1.0)"/>
     <Transform target="angle" value="1.7896 * sin(rad(24 * T + 91.6246))"/>
   </PartAnimatedImage>
@@ -74,7 +76,8 @@
     절반은 잔떨림 성분을 하나 더 갖는다. 진폭은 **이웃 잉크와의 여유 안에서만** 정해진다(겹침 방지).
   - **꼼지락**: 산책 진폭이 3.4° 미만인 아이. 반지름 파동과 홉이 커서 제자리에서 들썩인다.
 - **반지름 파동**: 모든 아이가 `R = R0 + A·sin(rad(wr·T + pr))` 로 안팎을 꼬물거린다.
-  실제 중심 반지름은 홉까지 더해져도 **152~174px** 안이고, 중앙 글자(안전 타원)를 침범하지 않는다.
+  실제 중심 반지름은 홉까지 더해져도 **162~178px** 안이고, 중앙 글자를 침범하지 않는다.
+  원(반지름 225) 가장자리에서도 **15px** 여유가 남아 어떤 아이도 잘리지 않는다(64px 상자 기준).
 - **홉**: `y` 에 `−A·(0.5 + 0.5·sin(rad(w·T + p)))` — 부드러운 홉 / `|sin|` 로 딱 내려앉는 홉 /
   두 성분을 곱해 두 번 튀는 홉. 높이·주기·위상이 아이마다 다르다.
 - **scaleX = 실제 진행 방향**: x 의 해석적 도함수
@@ -88,9 +91,11 @@
   폭의 절반씩을 차지하며 한 바퀴를 채운다. 넓은 아이 옆에는 자동으로 넓은 각도가 간다.
   그 `gap` 의 45% 안에서만 흔들리므로 **산책하는 아이끼리는 겹치지 않는다**. 겹침은 로밍이
   지나갈 때뿐이다(`wff_check.py` 가 무리마다 겹침 비율을 보고한다).
-- 스프라이트 82×82 (48도트 × 1.7), `x`·`y` 는 **상자의 좌상단**이다 — 82px 상자라 중심(225)에서
-  반지름 41 을 뺀 **184** 가 기준값이다. 빼먹으면 스프라이트 중심이 궤도보다 41px 오른쪽·아래에
-  놓여 무대가 치우치고 원형 클립에 잘린다(단위 테스트가 184 인지 검사한다).
+- 스프라이트 **64×64** (48도트를 최근접 확대로 1:1), `x`·`y` 는 **상자의 좌상단**이다 — 64px 상자라
+  중심(225)에서 반지름 32 를 뺀 **193** 이 기준값이다. 빼먹으면 스프라이트 중심이 궤도보다 32px
+  오른쪽·아래에 놓여 무대가 치우치고 원형 클립에 잘린다(단위 테스트가 193 인지 검사한다).
+- **겹침 검사**: `wff_check.py` 는 스프라이트 잉크 네모를 **날짜·시간·날씨·걸음수 네모**와 맞대어
+  겹침이 0 인지 본다(2.1 의 '안전 타원' 대신 실제 글자 상자). 시간은 가장 넓은 조합(`00:00`)으로 잡는다.
 
 ## 3. 시간 숫자 (자리별 색 + 그림책 흔들림)
 
@@ -100,7 +105,8 @@
   - 콜론은 `PartImage` + `renderMode="MASK"` + `tintColor` (Template 은 Parameter 가 하나는
     있어야 해서 — XSD — 글리프 그림을 마스크로 써서 색만 입힌다).
 - 색은 `[CONFIGURATION.timeColor.0..4]`. `ColorOption` 하나에 색을 다섯 개 두면 `N` 으로 N번째 색을 꺼낸다.
-  - `crayon`(기본): 코랄 `#f28a7a` · 하늘 `#82ccff` · 노랑 `#ffe07d` · 민트 `#8ff0c4` · 연보라 `#c9a6ff`
+  - `crayon`(기본, 2.2 파스텔): 소프트 코랄 `#ff9a8b` · 파스텔 스카이 `#8fc7ff` · 버터 옐로 `#ffe9a3` ·
+    세이지 민트 `#a8e0c0` · 소프트 라벤더 `#cbb6f5`
   - `white`: 다섯 자리 모두 크림 화이트 `#fffff6e0`
   - 자리 순서: 시 십(0) · 시 일(1) · 콜론(4) · 분 십(2) · 분 일(3)
 - 글자 폭이 자리마다 달라서(1은 24px, 2는 53px …) `x` 를 **폭 계산식**으로 잡는다. 그래서 `12:35` 가
@@ -116,17 +122,21 @@
 - 날짜 `12.10 (목)` — `%s.%s (요일)` 에 `[MONTH]` · `[DAY]`.
 - **요일은 `[DAY_OF_WEEK_S]` 를 쓰지 않는다.** 기기 언어에 따라 `목`·`목요일`·`Thu` 로 달라지기 때문.
   대신 `[DAY_OF_WEEK]`(1=일 … 7=토) + `Condition` 일곱 갈래로 우리 크레파스 글리프만 쓴다.
-- 상태줄 `8°  85%` — 날씨가 있으면 온도+배터리, 없으면 배터리만(`[WEATHER.IS_AVAILABLE]`).
-- 걸음수 `👣 4,520` — 발자국은 아이콘이라 `PartImage`, 숫자는 `numberFormat("#,###")`.
+- 상태줄 `☀ 8°  🔋 85%` — 픽셀 아이콘(`PartImage`) + 온도·잔량. 날씨가 없으면 배터리만
+  (`[WEATHER.IS_AVAILABLE]` 로 갈라 `Compare`/`Default` 두 벌).
+- 걸음수 `🐾 4,520` — 발도장 아이콘 + `numberFormat("#,###")`.
+- 두 줄 모두 **아이콘+숫자 묶음이 통째로 가운데(225)** 오도록 `x` 를 계산해 둔다(wff_gen.status_layout).
+  숫자는 글자 상자 안에서 `align="CENTER"` 라, 온도가 `-12°` 가 되거나 잔량이 `100%` 가 되어도
+  좌우 균형이 유지된다. 폭이 가장 큰 조합을 넣어도 포켓몬 잉크와 4px 이상 떨어진다.
 
 ## 5. 글자 크기·자리 (450 기준)
 
 | 줄 | size | baseline | 비고 |
 |---|---|---|---|
-| 날짜 | 43 | 148.5 | `y=111` |
-| 시간 | 95 | 249.3 | `y=167`, 자리별 조각 |
-| 상태줄 | 26 | 291.6 | `y=269` |
-| 걸음수 | 32 | 332.1 | 발자국 아이콘 `x=171 y=297 28×39` |
+| 날짜 | 35 | 152 | `y=122` |
+| 시간 | 110 | 267 | `y=172`, 자리별 조각 (잉크 가운데 = 225) |
+| 날씨·배터리 | 26 | 308 | `y=285`, 해 아이콘 `x=144 y=287 22×22` · 배터리 `x=226 y=291 24×14` |
+| 걸음수 | 26 | 340 | `y=317`, 발도장 아이콘 `x=172 y=319 22×22` |
 
 `size` 는 **글자 상자 높이(px)** 다. 글리프 PNG 는 97px 상자 · baseline 84px 로 정규화되어 있고
 (`tools/wff_pack.py`), 그래서 baseline = `y + size × 84/97`.
@@ -165,6 +175,10 @@
 
 - 이름: **소문자·숫자·밑줄만**, 숫자로 시작 불가. (`glyph_0_v0` O, `0_v0` X, `목_v0` X)
 - 글리프를 새로 넣으려면 `tools/assets-src/glyphs/` 에 원본을 두고 `python3 tools/wff_pack.py`.
+- **픽셀 아이콘**(`icon_sun_v0` · `icon_battery_v0` · `icon_paw_v0`)은 글자가 아니라 `PartImage` 용이다.
+  `tools/glyphs.py` 가 11×11(배터리는 12×7) 도트로 찍어 **2배 최근접 확대**해 22×22 · 24×14 px 로 저장하고,
+  `wff_pack.py` 는 이들을 97px 글자 상자에 넣지 않고 원본 크기 그대로 복사한다.
+  (`python3 tools/gen_assets.py icons` 로 다시 만든다.)
 - `<BitmapFont>` 는 `Character name="글자" resource="그림" width="W" height="97"/>` 로 연결한다.
 - 같은 숫자 다른 손글씨(v1·v2·v3)는 폰트를 더 만들어 쓴다:
   ```xml
@@ -174,7 +188,7 @@
 ## 8. 메모리 (Google Play 검사 기준)
 
 - 활성 화면 이미지 합계 **100MB 이하**, AOD **10MB 이하**.
-  지금 동시에 뜨는 것은 14마리 × 2프레임 × 82×82×4B ≈ 0.75MB + 글리프 → 여유가 크다.
+  지금 동시에 뜨는 것은 11마리 × 2프레임 × 64×64×4B ≈ 0.36MB + 글리프·아이콘 → 여유가 크다.
 - 쓰지 않는 그림은 넣지 않는다. 무리 교대는 같은 그림을 다시 쓰는 방식이라 리소스가 늘지 않는다.
 
 ## 9. 검증 순서 (PR 올리기 전)

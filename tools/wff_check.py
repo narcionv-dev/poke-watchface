@@ -28,10 +28,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WATCHFACE = os.path.join(ROOT, "app", "src", "main", "res", "raw", "watchface.xml")
 DRAWABLE = os.path.join(ROOT, "app", "src", "main", "res", "drawable-nodpi")
 
-C = 225.0
-SAFE_MIN, SAFE_MAX = 152.0, 174.0
-SAFE_A = 63.0 + 2.0          # 중앙 글자 안전 타원 가로 반지름 + 여유
-SAFE_B = 58.0 + 2.0          # 세로
+import wff_gen as GEN  # noqa: E402 — 무대 기하·글자 자리는 생성기와 같은 값을 쓴다
+
+C = GEN.C
+HALF = GEN.HALF               # 32 — 64px 스프라이트 상자의 반지름
+SAFE_MIN, SAFE_MAX = GEN.SAFE_MIN, GEN.SAFE_MAX
 STEP = 0.1                   # 검사 시간 간격(초)
 
 
@@ -227,7 +228,7 @@ def ink(name: str):
         from PIL import Image
         im = Image.open(os.path.join(DRAWABLE, f"spr_{name}_0.png")).convert("RGBA")
         left, top, right, bottom = im.getchannel("A").getbbox()
-        s = 82.0 / im.width
+        s = 64.0 / im.width
         _INK[name] = (left * s, top * s, (right - left) * s, (bottom - top) * s)
     return _INK[name]
 
@@ -235,6 +236,15 @@ def ink(name: str):
 def ink_rect(x: float, y: float, name: str):
     dx, dy, w, h = ink(name)
     return x + dx, y + dy, w, h
+
+
+def rect_gap(a, b) -> float:
+    """두 네모의 여유(px) — 떨어져 있으면 >0, 겹치면 <0(겹친 깊이)."""
+    dx = max(b[0] - (a[0] + a[2]), a[0] - (b[0] + b[2]))
+    dy = max(b[1] - (a[1] + a[3]), a[1] - (b[1] + b[3]))
+    if dx >= 0 or dy >= 0:
+        return max(dx, 0.0) + max(dy, 0.0) if dx >= 0 and dy >= 0 else max(dx, dy)
+    return max(dx, dy)
 
 
 def overlap_area(a, b) -> float:
@@ -293,8 +303,12 @@ def check() -> int:
         problems.append(f"포켓몬이 54마리가 아니다: {len(set(names))}")
 
     max_radius = (0.0, "")
-    min_text_gap = (1e9, "")
+    min_radius = (1e9, "")
+    min_text_gap = (1e9, "", "")
     max_step = (0.0, "")
+
+    # 가운데 글자가 차지하는 네모 — 생성기(wff_gen)와 같은 값. 시간은 가장 넓은 00:00 기준.
+    texts = GEN.text_rects()
 
     # 0~240초를 훑는다 (움직임 60초 주기 × 무리 교대 20초 → 240초에 모든 장면)
     overlap = {h: {"touch": 0, "n": 0, "worst": 0.0, "longest": 0.0, "runs": {}}
@@ -307,23 +321,25 @@ def check() -> int:
             rects = []
             for p in parts:
                 x, y = p["x"](local, minute), p["y"](local, minute)
-                cx, cy = x + 41.0, y + 41.0
+                cx, cy = x + HALF, y + HALF
                 r = math.hypot(cx - C, cy - C)
                 if r > max_radius[0]:
                     max_radius = (r, f"{p['species']}@{t:.1f}s")
+                if r < min_radius[0]:
+                    min_radius = (r, f"{p['species']}@{t:.1f}s")
                 if r < SAFE_MIN - 0.5 or r > SAFE_MAX + 0.5:
-                    problems.append(f"반지름 {r:.2f}px 가 152~174 밖: {p['species']} @{t:.1f}s")
+                    problems.append(
+                        f"반지름 {r:.2f}px 가 {SAFE_MIN:g}~{SAFE_MAX:g} 밖: {p['species']} @{t:.1f}s")
                 rect = ink_rect(x, y, p["species"])
                 rects.append((p["species"], rect))
-                for px in (rect[0], rect[0] + rect[2]):
-                    for py in (rect[1], rect[1] + rect[3]):
-                        nx, ny = (px - C) / SAFE_A, (py - C) / SAFE_B
-                        if nx * nx + ny * ny < 1.0:
-                            problems.append(
-                                f"중앙 글자 침범: {p['species']} @{t:.1f}s ({px:.1f},{py:.1f})")
-                        d = math.hypot(px - C, py - C)
-                        if d < min_text_gap[0]:
-                            min_text_gap = (d, p["species"])
+                for name, tx, ty, tw, th in texts:
+                    gap = rect_gap(rect, (tx, ty, tw, th))
+                    if gap <= 0.0:
+                        problems.append(
+                            f"중앙 글자({name}) 침범: {p['species']} @{t:.1f}s "
+                            f"(겹침 {-gap:.1f}px)")
+                    if gap < min_text_gap[0]:
+                        min_text_gap = (gap, p["species"], name)
                 # 연속성 — 0.1초에 5px 넘게 튀면 순간이동
                 x2 = p["x"](min(local + STEP, 59.999), minute)
                 y2 = p["y"](min(local + STEP, 59.999), minute)
@@ -390,8 +406,10 @@ def check() -> int:
                 if abs(a - b) > 3.0:
                     problems.append(f"분 경계에서 끊김: {p['species']} {m}분 {a:.1f}→{b:.1f}")
 
-    print(f"반지름 최대 {max_radius[0]:.2f}px ({max_radius[1]}) · "
-          f"안전 타원까지 최소 {min_text_gap[0]:.1f}px · 한 걸음 최대 {max_step[0]:.2f}px")
+    print(f"반지름 {min_radius[0]:.2f}~{max_radius[0]:.2f}px "
+          f"(최소 {min_radius[1]} · 최대 {max_radius[1]}) · "
+          f"글자까지 최소 {min_text_gap[0]:.1f}px ({min_text_gap[1]} ↔ {min_text_gap[2]}) · "
+          f"한 걸음 최대 {max_step[0]:.2f}px")
     for h in sorted(overlap):
         s = overlap[h]
         longest = max((v[1] for v in s["runs"].values()), default=0.0)
@@ -402,7 +420,7 @@ def check() -> int:
         for p in problems[:20]:
             print("   -", p)
         return 1
-    print("✅ 무대 검사 통과 — 반지름·안전 타원·연속성·scaleX")
+    print("✅ 무대 검사 통과 — 반지름·글자 겹침·연속성·scaleX")
     return 0
 
 

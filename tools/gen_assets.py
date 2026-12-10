@@ -37,6 +37,8 @@ def _font(size: int) -> ImageFont.FreeTypeFont:
 
 
 def kind_of(name: str) -> str:
+    if name.startswith("icon_"):
+        return "icon"
     if name.startswith("d") and "_v" in name and name[1].isdigit():
         return "digit"
     if name in ("dot_v0", "dot_v1"):
@@ -108,6 +110,20 @@ def cmd_signs():
     _save_glyphs(glyphs.build_signs(), "sign glyphs")
 
 
+def cmd_icons():
+    """하단 정보용 픽셀 아이콘(해·배터리·발도장)만 다시 만든다."""
+    _save_glyphs(glyphs.build_icons(), "pixel icons")
+
+
+def cmd_digits_only():
+    """숫자 0~9 변형만 다시 만든다 — 손글씨 모양을 다듬을 때."""
+    fresh = {}
+    for d in range(10):
+        for v in range(4):
+            fresh[f"d{d}_v{v}"] = glyphs._digit(str(d), v)
+    _save_glyphs(glyphs._crop_all(fresh), "digit glyphs")
+
+
 def _checker(w: int, h: int, cell: int) -> Image.Image:
     """사용자가 보낸 참고 이미지처럼 회색 체크 판 — 투명 배경 검수용."""
     im = Image.new("RGB", (w, h), (255, 255, 255))
@@ -173,6 +189,8 @@ if __name__ == "__main__":
         "glyphs": cmd_glyphs,
         "weekday": cmd_weekday,
         "signs": cmd_signs,
+        "icons": cmd_icons,
+        "digits_only": cmd_digits_only,
         "contact": cmd_contact,
         "digits": cmd_digits,
     }[cmd]()

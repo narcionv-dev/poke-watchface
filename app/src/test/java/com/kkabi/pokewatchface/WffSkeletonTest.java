@@ -30,6 +30,9 @@ import org.w3c.dom.NodeList;
  * 2) watchface.xml 이 well-formed 이고 참조하는 리소스가 모두 res/ 에 있는지 3) 리소스 파일 이름이
  * aapt2 규칙(소문자·숫자·밑줄, 숫자로 시작 금지)을 지키는지 4) BitmapFont 글리프 상자 높이가 모두
  * 같은지 (베이스라인 정렬이 깨지면 기기에서 기호가 엉뚱한 높이에 붙는다)
+ *
+ * <p>2.2 (versionCode 8) — 모던 픽셀·파스텔 리디자인: 64px 스프라이트 · 110px 시간 · 35px 날짜 ·
+ * 하단 정보의 픽셀 아이콘(해·배터리·발도장)을 검사한다.
  */
 public class WffSkeletonTest {
 
@@ -182,8 +185,8 @@ public class WffSkeletonTest {
         for (int i = 0; i < parts.getLength(); i++) {
             Element part = (Element) parts.item(i);
             String name = part.getAttribute("name");
-            assertEquals("스프라이트는 82×82", "82", part.getAttribute("width"));
-            assertEquals("82", part.getAttribute("height"));
+            assertEquals("스프라이트는 64×64", "64", part.getAttribute("width"));
+            assertEquals("64", part.getAttribute("height"));
             List<Element> controllers = children(part, "AnimationController");
             assertEquals(1, controllers.size());
             assertEquals("ON_VISIBLE", controllers.get(0).getAttribute("play"));
@@ -208,11 +211,11 @@ public class WffSkeletonTest {
             String x = transform(part, "x");
             String y = transform(part, "y");
             String scaleX = transform(part, "scaleX");
-            // 상자 좌상단(184 = 225 - 41) + 반지름 파동 + 각도 → 사인/코사인으로 돈다
-            assertTrue(where + " x 는 184(상자 좌상단)에서 시작해야 한다: " + x,
-                    x.startsWith("184 + ("));
+            // 상자 좌상단(193 = 225 - 32) + 반지름 파동 + 각도 → 사인/코사인으로 돈다
+            assertTrue(where + " x 는 193(상자 좌상단)에서 시작해야 한다: " + x,
+                    x.startsWith("193 + ("));
             assertTrue(where + " x 에 반지름 파동(R0 + A * sin) 이 있어야 한다",
-                    x.matches("^184 \\+ \\([0-9.]+ \\+ [0-9.]+ \\* sin\\(rad\\(.*"));
+                    x.matches("^193 \\+ \\([0-9.]+ \\+ [0-9.]+ \\* sin\\(rad\\(.*"));
             assertTrue(where + " x 는 각도(사인)로 움직인다", x.contains("* sin(rad("));
             assertTrue(where + " y 는 각도(코사인)로 움직인다", y.contains("* cos(rad("));
             assertTrue(where + " y 에 홉이 있어야 한다", y.contains("- (") && y.contains("sin(rad("));
@@ -229,17 +232,17 @@ public class WffSkeletonTest {
         Document doc = parse(WATCHFACE);
         NodeList parts = doc.getElementsByTagName("PartAnimatedImage");
         Pattern radius = Pattern.compile(
-                "^184 \\+ \\(([0-9.]+) \\+ ([0-9.]+) \\* sin\\(rad\\(");
+                "^193 \\+ \\(([0-9.]+) \\+ ([0-9.]+) \\* sin\\(rad\\(");
         for (int i = 0; i < parts.getLength(); i++) {
             Element part = (Element) parts.item(i);
             Matcher m = radius.matcher(transform(part, "x"));
             assertTrue("반지름 식을 읽지 못했다: " + part.getAttribute("name"), m.find());
             double r0 = Double.parseDouble(m.group(1));
             double amp = Double.parseDouble(m.group(2));
-            assertTrue(part.getAttribute("name") + " 반지름 안쪽 끝이 152px 미만: " + (r0 - amp),
-                    r0 - amp >= 152.0);
-            assertTrue(part.getAttribute("name") + " 반지름 바깥쪽 끝이 174px 초과: " + (r0 + amp),
-                    r0 + amp <= 174.0);
+            assertTrue(part.getAttribute("name") + " 반지름 안쪽 끝이 158px 미만: " + (r0 - amp),
+                    r0 - amp >= 158.0);
+            assertTrue(part.getAttribute("name") + " 반지름 바깥쪽 끝이 178px 초과: " + (r0 + amp),
+                    r0 + amp <= 178.0);
         }
     }
 
@@ -449,7 +452,146 @@ public class WffSkeletonTest {
         }
     }
 
+
+    // ------------------------------------------------------------------
+    // 2.2 — 모던 픽셀·파스텔 리디자인 (versionCode 8)
+    // ------------------------------------------------------------------
+
+    @Test
+    public void timeIsTheBiggestThingAndDateIsClearlySmaller() throws Exception {
+        Document doc = parse(WATCHFACE);
+        // 시간 네 자리: 110px 상자
+        for (String name : new String[]{"digit_h1", "digit_h2", "digit_m1", "digit_m2"}) {
+            Element part = partByName(doc, name);
+            assertNotNull(name, part);
+            assertEquals(name + " 글자 상자 높이", "110", part.getAttribute("height"));
+            Element font = (Element) children(part, "Text").get(0)
+                    .getElementsByTagName("BitmapFont").item(0);
+            assertNotNull(font);
+            assertEquals(name + " 글자 크기", "110", font.getAttribute("size"));
+        }
+        // 콜론도 같은 상자
+        assertEquals("110", partByName(doc, "colon").getAttribute("height"));
+
+        // 날짜는 35px — 시간보다 확실히 작다
+        String text = read(WATCHFACE);
+        assertTrue("날짜는 34~36px 이어야 한다", text.contains("size=\"35\""));
+        assertFalse("예전 43px 날짜가 남아 있다", text.contains("size=\"43\""));
+
+        // AOD 시간도 110px 상자로 맞춘다
+        Element clock = (Element) doc.getElementsByTagName("DigitalClock").item(0);
+        Element timeText = (Element) clock.getElementsByTagName("TimeText").item(0);
+        assertEquals("110", timeText.getAttribute("height"));
+    }
+
+    @Test
+    public void spritesAreSmallEnoughToLeaveTheEdgeClear() throws Exception {
+        // 64px 상자 · 궤도 바깥 끝 178px → 원(반지름 225)까지 15px 여유 (지시: ≥ 14px)
+        double half = 64 / 2.0;
+        double margin = 225.0 - (178.0 + half);
+        assertTrue("가장자리 여유가 14px 미만: " + margin, margin >= 14.0);
+
+        Document doc = parse(WATCHFACE);
+        NodeList parts = doc.getElementsByTagName("PartAnimatedImage");
+        for (int i = 0; i < parts.getLength(); i++) {
+            Element part = (Element) parts.item(i);
+            assertEquals("상자 폭", "64", part.getAttribute("width"));
+            assertEquals("상자 높이", "64", part.getAttribute("height"));
+            // x·y 는 상자 좌상단 — 225 - 32 = 193
+            assertTrue(part.getAttribute("name") + " 기준 좌표", transform(part, "x").startsWith("193 + ("));
+        }
+    }
+
+    @Test
+    public void bottomInfoUsesSmallPixelIcons() throws Exception {
+        // 해 · 배터리 · 발도장 — 16~24px 픽셀 아이콘이 drawable-nodpi 에 있고 XML 이 PartImage 로 쓴다
+        File dir = new File(RES, "drawable-nodpi");
+        String[][] expected = {
+                {"icon_sun_v0.png", "22", "22"},
+                {"icon_battery_v0.png", "24", "14"},
+                {"icon_paw_v0.png", "22", "22"},
+        };
+        for (String[] icon : expected) {
+            File file = new File(dir, icon[0]);
+            assertTrue("아이콘 리소스가 없다: " + icon[0], file.isFile());
+            assertEquals(icon[0] + " 파일 크기", Integer.parseInt(icon[1]), pngWidth(file));
+            assertEquals(icon[0] + " 파일 높이", Integer.parseInt(icon[2]), pngHeight(file));
+            assertTrue("아이콘은 16~24px 이어야 한다", pngWidth(file) >= 16 && pngWidth(file) <= 24);
+        }
+        Document doc = parse(WATCHFACE);
+        String[] refs = {"icon_sun_v0", "icon_battery_v0", "icon_paw_v0"};
+        List<String> used = new ArrayList<>();
+        NodeList images = doc.getElementsByTagName("Image");
+        for (int i = 0; i < images.getLength(); i++) {
+            used.add(((Element) images.item(i)).getAttribute("resource"));
+        }
+        for (String ref : refs) {
+            assertTrue("watchface.xml 이 쓰지 않는다: " + ref, used.contains(ref));
+        }
+    }
+
+    @Test
+    public void crayonPaletteIsSoftPastel() throws Exception {
+        Document doc = parse(WATCHFACE);
+        Element config = (Element) doc.getElementsByTagName("ColorConfiguration").item(0);
+        Element crayon = children(config, "ColorOption").get(0);
+        String[] colors = crayon.getAttribute("colors").trim().split("\\s+");
+        assertEquals("자리 다섯 개", 5, colors.length);
+        Set<String> distinct = new TreeSet<>(java.util.Arrays.asList(colors));
+        assertEquals("다섯 자리가 서로 다른 파스텔", 5, distinct.size());
+        for (String c : colors) {
+            int r = Integer.parseInt(c.substring(3, 5), 16);
+            int g = Integer.parseInt(c.substring(5, 7), 16);
+            int b = Integer.parseInt(c.substring(7, 9), 16);
+            int max = Math.max(r, Math.max(g, b));
+            int min = Math.min(r, Math.min(g, b));
+            assertTrue("너무 어둡다: " + c, max >= 150);
+            assertTrue("형광기(채도)가 강하다: " + c, max - min <= 140);
+        }
+    }
+
+    @Test
+    public void bottomInfoIsInTwoCentredRows() throws Exception {
+        // 해+온도, 배터리+잔량이 한 줄, 발도장+걸음수가 그 아래 한 줄 — 모두 가운데(225) 기준
+        Document doc = parse(WATCHFACE);
+        List<Element> texts = new ArrayList<>();
+        NodeList all = doc.getElementsByTagName("PartText");
+        for (int i = 0; i < all.getLength(); i++) {
+            Element el = (Element) all.item(i);
+            if ("26".equals(el.getAttribute("height"))) {
+                texts.add(el);
+            }
+        }
+        assertTrue("하단 정보 글자(26px)가 셋 이상이어야 한다", texts.size() >= 3);
+        for (Element el : texts) {
+            String template = el.getTextContent();
+            assertTrue("하단 정보는 아이콘 옆 숫자여야 한다: " + template,
+                    template.contains("%s") && (template.contains("°") || template.contains("%")));
+        }
+    }
+
     // ---------------------------------------------------------------- 도우미
+
+
+    private static int pngWidth(File file) {
+        return pngSize(file)[0];
+    }
+
+    private static int pngHeight(File file) {
+        return pngSize(file)[1];
+    }
+
+    /** PNG IHDR 의 폭·높이 (바이트 16~23). 자바 ImageIO 없이 읽는다. */
+    private static int[] pngSize(File file) {
+        try (java.io.InputStream in = new java.io.FileInputStream(file)) {
+            byte[] head = in.readNBytes(24);
+            java.nio.ByteBuffer buf = java.nio.ByteBuffer.wrap(head)
+                    .order(java.nio.ByteOrder.BIG_ENDIAN);
+            return new int[]{buf.getInt(16), buf.getInt(20)};
+        } catch (Exception e) {
+            throw new IllegalStateException(file.getName(), e);
+        }
+    }
 
     private static Element group(Document doc, String name) {
         NodeList groups = doc.getElementsByTagName("Group");

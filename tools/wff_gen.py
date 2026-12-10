@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""watchface.xml 의 반복 구역을 만든다 — 포켓몬 무대(54종 · 4무리 · 2.1 제각각 움직임)와 시간 숫자 5칸.
+"""watchface.xml 의 반복 구역을 만든다 — 포켓몬 무대(54종 · 5무리 · 2.1 제각각 움직임)와 시간 숫자 5칸,
+하단 정보 줄(픽셀 아이콘 + 숫자).
 
 손으로 54마리 × (2프레임 + Transform 3~4줄)을 쓰면 오타가 나기 쉬워서 이 스크립트가
 watchface.xml 안의 표시 구역만 다시 채운다:
@@ -15,6 +16,7 @@ watchface.xml 안의 표시 구역만 다시 채운다:
 나머지(다이얼·날짜·상태줄·걸음수·AOD 시계)는 watchface.xml 에 직접 쓴다.
 
 2.1 — 회전목마를 걷어내고 마리마다 다른 움직임을 준다
+2.2 — 스프라이트 64px · 궤도 162~178px · 시간 110px · 하단 픽셀 아이콘 (움직임은 2.1 그대로)
 =====================================================
 2.0 은 54마리가 모두 6°/s 로 같은 방향으로 돌아 회전목마처럼 보였다. 2.1 은 세 가지
 역할을 섞어 "무리"가 아니라 "떼"처럼 보이게 한다.
@@ -29,7 +31,7 @@ watchface.xml 안의 표시 구역만 다시 채운다:
 
 모든 아이가 함께 갖는 것
   · 반지름 파동 R = R0 + A·sin(rad(wr·T + pr)) — 원 궤도가 아니라 안팎으로 꼬물거린다.
-    152~174 안전 범위 안, 중앙 글자(안전 타원) 침범 없음.
+    162~178 안전 범위 안(가장자리 여유 15px), 중앙 글자 네모 침범 없음.
   · 홉 — 마리마다 높이·주기·리듬이 다르다(부드러운 홉 / 딱딱 내려앉는 홉 / 두 번 튀는 홉).
   · 기울기(선택) — 걷는 동안 몸을 ±1~3.5° 살랑 기울인다.
 
@@ -50,7 +52,7 @@ watchface.xml 안의 표시 구역만 다시 채운다:
   분이 바뀌는 순간에도 끊기지 않는다 → 순간이동(튐) 없음. (tools/wff_check.py 가 검사한다.)
 
 무대 기하 (450 기준, 중심 225,225)
-  · 스프라이트 82×82 (48도트 × 1.7) → 상자 반지름 41
+  · 스프라이트 64×64 (48도트 최근접 확대) → 상자 반지름 32
     WFF 의 x·y 는 상자의 **좌상단**이다(중심이 아니다) → 중심 좌표에서 반지름 41 을 뺀 값을 쓴다.
   · 자리는 '글자 폭만큼 자리를 나눠 갖는' 방식(kerning): 잉크가 넓은 아이는 각도를 더 차지한다.
   · 16초마다 다음 무리(11·11·11·11·10마리)로 바뀌고 80초에 54종이 한 바퀴 돈다.
@@ -83,16 +85,42 @@ DRAWABLE = os.path.join(ROOT, "app", "src", "main", "res", "drawable-nodpi")
 # ---------------------------------------------------------------- 무대 기하
 SIDE = 450.0
 C = SIDE / 2
-SPRITE = 82
+# 2.2 — 스프라이트를 82px 에서 64px 로 줄인다(아담한 픽셀 캐릭터, 가운데 시간이 넓어진다)
+SPRITE = 64
 HALF = SPRITE / 2
-BOX = C - HALF                 # 184 — WFF x·y 는 상자 좌상단
+BOX = C - HALF                 # 193 — WFF x·y 는 상자 좌상단
 
 # 연속 시간 — 분이 바뀌어도 이어진다 ([SECOND_MILLISECOND] 만 쓰면 60초마다 되감긴다)
 CLOCK = "([MINUTE] * 60 + [SECOND_MILLISECOND])"
 
 # 반지름 안전 범위(지시값) — 이 밖으로 나가면 글자나 베젤을 건드린다
-SAFE_MIN = 152.0
-SAFE_MAX = 174.0
+SAFE_MIN = 162.0
+SAFE_MAX = 178.0
+ORBIT_R_MEAN = 170.0           # 자리(kerning)를 나누는 기준 반지름
+# 원형 가장자리(반지름 225)에서 스프라이트 상자 바깥까지 남는 여유
+EDGE_MARGIN = C - (SAFE_MAX + HALF)   # 15px
+
+# ---------------------------------------------------------------- 글자 배치
+# 위→아래 네 층: 날짜(35) · 시간(110) · 날씨·배터리(25) · 걸음수(25)
+DATE_SIZE = 35
+DATE_BASELINE = 152.0
+TIME_SIZE = 110
+TIME_Y = 172                   # 시간 글자 상자 위 — baseline ≈ 267 (잉크 가운데 = 225)
+INFO_SIZE = 26
+INFO_BASELINE = 308.0
+STEPS_BASELINE = 340.0
+INFO_Y = round(INFO_BASELINE - 84 * INFO_SIZE / 97)     # 283
+STEPS_Y = round(STEPS_BASELINE - 84 * INFO_SIZE / 97)   # 315
+
+# 하단 정보용 픽셀 아이콘 — res/drawable-nodpi 로 꾸러 오는 22x22 · 24x14
+ICON_SUN = (22, 22)
+ICON_BATTERY = (24, 14)
+ICON_PAW = (22, 22)
+ICON_GAP = 4                   # 아이콘 ↔ 숫자
+ICON_ROW_GAP = 8               # 온도 묶음 ↔ 배터리 묶음
+TEMP_BOX = 47                  # "-12°" 가 들어가는 글자 상자
+BATT_BOX = 52                  # "100%" 가 들어가는 글자 상자
+STEPS_BOX = 80                 # "12,345" 가 들어가는 글자 상자
 
 HERD_SECONDS = 16      # 무리 하나가 머무는 시간
 HERD_COUNT = 5
@@ -109,14 +137,27 @@ ROAM_SPEEDS = (
 ROAM_FRACTIONS = (0.5,)  # 무리 안에서 로밍이 서는 자리(비율) — 그 근처에서 가장 홀쭉한 아이
 
 # 시간 숫자
-TIME_SIZE = 95
-COLON_PX = 34 * TIME_SIZE / 97          # 콜론 글리프 폭(95 기준)
-DIGIT_PX = {                            # glyph_<n>_v0.png 잉크 폭(97 상자) × 95/97
-    0: 51, 1: 24, 2: 53, 3: 46, 4: 47, 5: 49, 6: 48, 7: 48, 8: 48, 9: 50,
-}
-DIGIT_PX = {k: round(v * TIME_SIZE / 97, 1) for k, v in DIGIT_PX.items()}
-TIME_Y = 167
-DIGIT_BOX_W = 66
+TIME_COLON_PX = 34 * TIME_SIZE / 97     # 콜론 글리프 폭(110 기준) — 아래에서 실제 PNG 폭으로 대신한다
+COLON_PX = TIME_COLON_PX
+
+
+def _glyph_px(ch: str) -> float:
+    """글리프 PNG 의 가로 폭(px, 97 상자 그대로)."""
+    from PIL import Image
+
+    name = {
+        ":": "glyph_colon_v0", ",": "glyph_comma_v0", ".": "glyph_dot_v0",
+        "%": "glyph_pct_v0", "°": "glyph_deg_v0", "-": "glyph_minus_v0",
+        "(": "glyph_lparen_v0", ")": "glyph_rparen_v0", " ": "glyph_space",
+    }.get(ch, f"glyph_{ch}_v0")
+    return Image.open(os.path.join(DRAWABLE, name + ".png")).width
+
+
+DIGIT_PX = {d: round(_glyph_px(str(d)) * TIME_SIZE / 97, 1) for d in range(10)}
+DEFAULT_DIGIT_PX = round(_glyph_px("8") * TIME_SIZE / 97, 1)   # 보통 폭(3·5·6·7·8)
+COLON_PX = round(_glyph_px(":") * TIME_SIZE / 97, 1)
+TIME_COLON_PX = COLON_PX
+DIGIT_BOX_W = 72
 
 # 자리별 흔들림 (진폭 x·y·각, x주기·y주기 각주기, 위상)
 WOBBLE = [
@@ -149,7 +190,7 @@ def species() -> list[str]:
 
 
 def ink_width(name: str) -> float:
-    """82px 로 그렸을 때 잉크 가로 폭 (알파 기준) — 두 프레임 중 넓은 쪽."""
+    """스프라이트 상자(64px) 안에서의 잉크 가로 폭 — 두 프레임 중 넓은 쪽."""
     from PIL import Image
 
     widest = 0.0
@@ -185,17 +226,16 @@ def herds() -> list[list[str]]:
 
 def stage_slots(herd: list[str]) -> list[float]:
     """무리 → [기본 각도(도)] — 잉크 폭만큼 자리를 나눠 갖고 이웃 빈틈은 같다.
-
     한 바퀴 둘레(2πR)에서 아이들 폭을 빼고 남은 것을 똑같이 나눠 gap 으로 쓰고,
     폭의 절반씩을 차지하며 한 바퀴를 채운다. 그래서 큰 아이 옆에는 자동으로
     넓은 각도가 배정된다. (2.1 에서는 이 각도가 '제자리'이고, 각자 이 근처에서 움직인다.)
     """
     n = len(herd)
-    r_mean = 166.0
+    r_mean = ORBIT_R_MEAN
     widths = [ink_width(name) for name in herd]
-    # 넓은 날개를 가진 아이(lugia 77px 등)는 옆 아이 쪽으로도 뻗어서, 폭이 55px 을 넘는
+    # 넓은 날개를 가진 아이(lugia 60px 등)는 옆 아이 쪽으로도 뻗어서, 폭이 43px 을 넘는
     # 만큼 각도를 더 준다. 그만큼 이웃이 밀려나 잉크가 스치지 않는다(계산으로 확인).
-    shares = [w + max(0.0, w - 55.0) for w in widths]
+    shares = [w + max(0.0, w - 43.0) for w in widths]
     gap = (2 * math.pi * r_mean - sum(shares)) / n
     out, arc = [], shares[0] / 2 + gap / 2
     for i in range(n):
@@ -213,7 +253,7 @@ def slot_clearance(herd: list[str]) -> list[float]:
     gaps = []
     for i in range(n):
         j = (i + 1) % n
-        span = 166.0 * math.radians((angles[j] - angles[i]) % 360.0)
+        span = ORBIT_R_MEAN * math.radians((angles[j] - angles[i]) % 360.0)
         gaps.append(span - (widths[i] + widths[j]) / 2)
     return [min(gaps[i - 1], gaps[i]) for i in range(n)]
 
@@ -389,7 +429,8 @@ def make_member(name: str, role: str, angle0: float, roam_speed: float = 0.0,
         return _unit(name, salt)
 
     hop_kind = _pick(("soft", "snap", "double", "soft"), u("hop-kind"))
-    hop_amp = (1.2 + 1.3 * u("hop-amp")) if role == "roam" else (1.6 + 3.9 * u("hop-amp"))
+    # 스프라이트가 작아진 만큼 홉도 낮춘다(64px 상자에서 3.5px 면 예전 82px 의 5.5px 과 같은 느낌)
+    hop_amp = (0.8 + 1.2 * u("hop-amp")) if role == "roam" else (1.0 + 2.5 * u("hop-amp"))
     hop_rate = _pick(HOP_RATES, u("hop-rate"))
     hop_phase = 360.0 * u("hop-phase")
     hop_rate2 = _pick(HOP_RATES, u("hop-rate2"))
@@ -408,7 +449,7 @@ def make_member(name: str, role: str, angle0: float, roam_speed: float = 0.0,
     if role == "roam":
         return Member(
             name=name, role=role, angle0=angle0, speed=roam_speed, swings=(),
-            r0=156.5 + 1.5 * u("r0"), ra=0.5 + 0.5 * u("ra"),
+            r0=171.0 + 2.0 * u("r0"), ra=0.5 + 0.5 * u("ra"),
             wr=wr, rp=rp,
             hop_amp=hop_amp, hop_rate=hop_rate, hop_phase=hop_phase, hop_kind=hop_kind,
             hop_rate2=hop_rate2, hop_phase2=hop_phase2,
@@ -432,7 +473,7 @@ def make_member(name: str, role: str, angle0: float, roam_speed: float = 0.0,
     return Member(
         name=name, role="fidget" if amp1 < 3.4 else "pace", angle0=angle0, speed=0.0,
         swings=tuple(swings),
-        r0=164.5 + 2.0 * u("r0"), ra=0.8 + 1.0 * u("ra"),
+        r0=167.0 + 3.0 * u("r0"), ra=0.6 + 0.9 * u("ra"),
         wr=wr, rp=rp,
         hop_amp=hop_amp, hop_rate=hop_rate, hop_phase=hop_phase, hop_kind=hop_kind,
         hop_rate2=hop_rate2, hop_phase2=hop_phase2,
@@ -461,7 +502,7 @@ def herd_members() -> list[list[Member]]:
         for slot, name in enumerate(herd):
             if slot in roamers:
                 continue
-            budget = max(1.0, (budgets[slot] - 4.0) * 0.45) * 180.0 / (math.pi * 166.0)
+            budget = max(1.0, (budgets[slot] - 4.0) * 0.45) * 180.0 / (math.pi * ORBIT_R_MEAN)
             members.append(make_member(name, "pace", angles[slot], amp_budget=budget))
         out.append(members)
     return out
@@ -516,7 +557,7 @@ def stage_block() -> str:
         f"      <!-- 시간대별 무리 교대 — {HERD_SECONDS}초마다 다음 무리, "
         f"{HERD_SECONDS * HERD_COUNT}초에 한 바퀴.\n"
         f"           {len(species())}종이 {sizes}마리 {HERD_COUNT}무리로 나뉜다.\n"
-        f"           한 마리마다 속도·방향·호·반지름 파동·홉 리듬이 다르다 (2.1). -->\n"
+        f"           한 마리마다 속도·방향·호·반지름 파동·홉 리듬이 다르다 (2.1 움직임 · 2.2 64px). -->\n"
         "      <Condition>\n"
         "        <Expressions>\n"
     ]
@@ -550,11 +591,186 @@ def stage_positions(seconds_in_hour: float) -> list[tuple[str, float, float, int
 
 # ------------------------------------------------------------ 시간 숫자 5칸
 def _digit_width_expr(digit_expr: str) -> str:
-    """자리 값 → 글리프 폭(px). 1·2만 눈에 띄게 다르고 나머지는 47 안팎."""
+    """자리 값 → 글리프 폭(px). 1·2 만 눈에 띄게 다르고 나머지는 48/97 상자 폭."""
     return (
         f"({digit_expr} == 1 ? {_num(DIGIT_PX[1])} : "
-        f"({digit_expr} == 2 ? {_num(DIGIT_PX[2])} : 47.5))"
+        f"({digit_expr} == 2 ? {_num(DIGIT_PX[2])} : {_num(DEFAULT_DIGIT_PX)}))"
     )
+
+
+# ------------------------------------------------------- 하단 정보(아이콘 + 숫자)
+def glyph_width(ch: str, size: float) -> float:
+    """drawable-nodpi 의 글리프 PNG 폭 → 화면 폭(px)."""
+    from PIL import Image
+
+    name = {
+        ":": "glyph_colon_v0", ".": "glyph_dot_v0", "(": "glyph_lparen_v0",
+        ")": "glyph_rparen_v0", "%": "glyph_pct_v0", "°": "glyph_deg_v0",
+        "-": "glyph_minus_v0", ",": "glyph_comma_v0", " ": "glyph_space",
+        "일": "glyph_wd_sun_v0", "월": "glyph_wd_mon_v0", "화": "glyph_wd_tue_v0",
+        "수": "glyph_wd_wed_v0", "목": "glyph_wd_thu_v0", "금": "glyph_wd_fri_v0",
+        "토": "glyph_wd_sat_v0",
+    }.get(ch, f"glyph_{ch}_v0")
+    im = Image.open(os.path.join(DRAWABLE, name + ".png"))
+    return im.width * size / 97.0
+
+
+def text_width(text: str, size: float) -> float:
+    return sum(glyph_width(ch, size) for ch in text)
+
+
+def text_ink_half(text: str, size: float) -> float:
+    """글줄이 실제로 칠하는 잉크의 가운데에서 가장 먼 거리(px).
+
+    글리프 PNG 좌우에는 획이 잘리지 않도록 3px 썩 여백이 있다 — 자리 계산은 그 여백까지
+    포함한 폭을 쓰지만, "포켓몬이 글자를 침범했나" 는 눈에 보이는 잉크로 따져야 한다.
+    """
+    from PIL import Image
+
+    total, left, right = 0.0, None, None
+    for ch in text:
+        im = Image.open(os.path.join(DRAWABLE, _glyph_resource(ch) + ".png")).convert("RGBA")
+        box = im.getchannel("A").getbbox()
+        if box:
+            lx = total + box[0] * size / 97.0
+            rx = total + box[2] * size / 97.0
+            left = lx if left is None else min(left, lx)
+            right = rx if right is None else max(right, rx)
+        total += im.width * size / 97.0
+    if left is None:
+        return total / 2
+    center = total / 2
+    return max(center - left, right - center)
+
+
+def _glyph_resource(ch: str) -> str:
+    return {
+        ":": "glyph_colon_v0", ".": "glyph_dot_v0", ",": "glyph_comma_v0",
+        "%": "glyph_pct_v0", "°": "glyph_deg_v0", "-": "glyph_minus_v0",
+        "(": "glyph_lparen_v0", ")": "glyph_rparen_v0", " ": "glyph_space",
+        "일": "glyph_wd_sun_v0", "월": "glyph_wd_mon_v0", "화": "glyph_wd_tue_v0",
+        "수": "glyph_wd_wed_v0", "목": "glyph_wd_thu_v0", "금": "glyph_wd_fri_v0",
+        "토": "glyph_wd_sat_v0",
+    }.get(ch, f"glyph_{ch}_v0")
+
+
+def status_layout() -> dict:
+    """날씨 줄(해·온도·배터리·잔량)의 x 좌표 — 가운데 225 에 맞춘다."""
+    sun_w, sun_h = ICON_SUN
+    bat_w, bat_h = ICON_BATTERY
+    full = sun_w + ICON_GAP + TEMP_BOX + ICON_ROW_GAP + bat_w + ICON_GAP + BATT_BOX
+    only = bat_w + ICON_GAP + BATT_BOX
+    x = C - full / 2
+    out = {
+        "sun": (round(x), round(INFO_Y + (INFO_SIZE - sun_h) / 2)),
+        "temp": (round(x + sun_w + ICON_GAP), TEMP_BOX),
+        "battery": (round(x + sun_w + ICON_GAP + TEMP_BOX + ICON_ROW_GAP),
+                    round(INFO_Y + (INFO_SIZE - bat_h) / 2)),
+        "batt_text": (round(x + sun_w + ICON_GAP + TEMP_BOX + ICON_ROW_GAP + bat_w + ICON_GAP),
+                      BATT_BOX),
+        "only_x": round(C - only / 2),
+        "only_battery_y": round(INFO_Y + (INFO_SIZE - bat_h) / 2),
+        "full_width": full,
+        "only_width": only,
+    }
+    return out
+
+
+def steps_layout() -> dict:
+    """걸음수 줄(발도장 + 숫자)의 x 좌표."""
+    paw_w, paw_h = ICON_PAW
+    total = paw_w + ICON_GAP + STEPS_BOX
+    x = C - total / 2
+    return {
+        "paw": (round(x), round(STEPS_Y + (INFO_SIZE - paw_h) / 2)),
+        "text": (round(x + paw_w + ICON_GAP), STEPS_BOX),
+        "width": total,
+    }
+
+
+def info_row_block() -> str:
+    """날씨·배터리 줄과 걸음수 줄 — 작은 픽셀 아이콘 + 숫자.
+
+    줄마다 아이콘과 숫자 상자를 통째로 가운데 정렬해 두어, 온도가 -12° 가 되거나
+    잔량이 100% 가 되어도 좌우가 비슷하게 남는다.
+    """
+    st, sp = status_layout(), steps_layout()
+    sun_w, sun_h = ICON_SUN
+    bat_w, bat_h = ICON_BATTERY
+    paw_w, paw_h = ICON_PAW
+    temp_color = "#ffe8dcc0"
+    out = []
+    out.append("      <Condition>\n")
+    out.append("        <Expressions>\n")
+    out.append('          <Expression name="weather_ready"><![CDATA[[WEATHER.IS_AVAILABLE]]]></Expression>\n')
+    out.append("        </Expressions>\n")
+    out.append('        <Compare expression="weather_ready">\n')
+    out.append(f'          <PartImage x="{st["sun"][0]}" y="{st["sun"][1]}" width="{sun_w}" '
+               f'height="{sun_h}"><Image resource="icon_sun_v0"/></PartImage>\n')
+    out.append(f'          <PartText x="{st["temp"][0]}" y="{INFO_Y}" width="{TEMP_BOX}" '
+               f'height="{INFO_SIZE}">\n'
+               f'            <Text align="CENTER">\n'
+               f'              <BitmapFont family="crayon" size="{INFO_SIZE}" color="{temp_color}">\n'
+               f'                <Template>%s°<Parameter expression=\'numberFormat("#", '
+               f'[WEATHER.TEMPERATURE])\'/></Template>\n'
+               f'              </BitmapFont>\n'
+               f'            </Text>\n'
+               f'          </PartText>\n')
+    out.append(f'          <PartImage x="{st["battery"][0]}" y="{st["battery"][1]}" width="{bat_w}" '
+               f'height="{bat_h}"><Image resource="icon_battery_v0"/></PartImage>\n')
+    out.append(f'          <PartText x="{st["batt_text"][0]}" y="{INFO_Y}" width="{BATT_BOX}" '
+               f'height="{INFO_SIZE}">\n'
+               f'            <Text align="CENTER">\n'
+               f'              <BitmapFont family="crayon" size="{INFO_SIZE}" color="{temp_color}">\n'
+               f'                <Template>%s%%<Parameter expression=\'numberFormat("#", '
+               f'[BATTERY_PERCENT])\'/></Template>\n'
+               f'              </BitmapFont>\n'
+               f'            </Text>\n'
+               f'          </PartText>\n')
+    out.append("        </Compare>\n")
+    out.append("        <Default>\n")
+    out.append(f'          <PartImage x="{st["only_x"]}" y="{st["battery"][1]}" width="{bat_w}" '
+               f'height="{bat_h}"><Image resource="icon_battery_v0"/></PartImage>\n')
+    out.append(f'          <PartText x="{st["only_x"] + bat_w + ICON_GAP}" y="{INFO_Y}" '
+               f'width="{BATT_BOX}" height="{INFO_SIZE}">\n'
+               f'            <Text align="CENTER">\n'
+               f'              <BitmapFont family="crayon" size="{INFO_SIZE}" color="{temp_color}">\n'
+               f'                <Template>%s%%<Parameter expression=\'numberFormat("#", '
+               f'[BATTERY_PERCENT])\'/></Template>\n'
+               f'              </BitmapFont>\n'
+               f'            </Text>\n'
+               f'          </PartText>\n')
+    out.append("        </Default>\n")
+    out.append("      </Condition>\n")
+    out.append(f'      <PartImage x="{sp["paw"][0]}" y="{sp["paw"][1]}" width="{paw_w}" '
+               f'height="{paw_h}"><Image resource="icon_paw_v0"/></PartImage>\n')
+    out.append(f'      <PartText x="{sp["text"][0]}" y="{STEPS_Y}" width="{STEPS_BOX}" '
+               f'height="{INFO_SIZE}">\n'
+               f'        <Text align="CENTER">\n'
+               f'          <BitmapFont family="crayon" size="{INFO_SIZE}" color="{temp_color}">\n'
+               f'            <Template>%s<Parameter expression=\'numberFormat("#,###", '
+               f'[STEP_COUNT])\'/></Template>\n'
+               f'          </BitmapFont>\n'
+               f'        </Text>\n'
+               f'      </PartText>\n')
+    return "".join(out)
+
+
+def text_rects() -> list[tuple[str, float, float, float, float]]:
+    """가운데 글자가 차지하는 네모들 (이름, 왼쪽, 위, 폭, 높이) — 무대 겹침 검사용.
+
+    시간은 가장 넓은 조합(00:00)으로 잡아 둔다 — 어떤 시각에도 안전해야 한다.
+    """
+    st, sp = status_layout(), steps_layout()
+    date_half = text_ink_half("12.10 (목)", DATE_SIZE) + 1
+    time_half = text_ink_half("00:00", TIME_SIZE) + 1
+    date_top = DATE_BASELINE - 84 * DATE_SIZE / 97 - 1
+    return [
+        ("date", C - date_half, date_top, date_half * 2, DATE_SIZE),
+        ("time", C - time_half, TIME_Y, time_half * 2, TIME_SIZE),
+        ("status", C - st["full_width"] / 2, INFO_Y, st["full_width"], INFO_SIZE),
+        ("steps", C - sp["width"] / 2, STEPS_Y, sp["width"], INFO_SIZE),
+    ]
 
 
 def time_digits_block() -> str:
@@ -631,16 +847,17 @@ def _replace_block(text: str, name: str, body: str) -> str:
 
 def main(argv: list[str]) -> int:
     text = open(WATCHFACE, encoding="utf-8").read()
-    stage, digits = stage_block(), time_digits_block()
+    stage, digits, info = stage_block(), time_digits_block(), info_row_block()
     if "--check" in argv:
         print("무리:", [len(h) for h in herds()])
-        print("stage", len(stage), "bytes / digits", len(digits), "bytes")
+        print("stage", len(stage), "bytes / digits", len(digits), "bytes / info", len(info), "bytes")
         for h, group in enumerate(members()):
             roles = {r: sum(1 for m in group if m.role == r) for r in ("roam", "pace", "fidget")}
             print(f"  herd {h}: {roles}")
         return 0
     text = _replace_block(text, "pokemon_stage", stage)
     text = _replace_block(text, "time_digits", digits)
+    text = _replace_block(text, "info_row", info)
     open(WATCHFACE, "w", encoding="utf-8").write(text)
     print("watchface.xml 갱신:", [len(h) for h in herds()])
     return 0

@@ -34,6 +34,11 @@ BASELINE = 84
 TARGET_EM = 84
 SPACE_W = 14  # 띄어쓰기 글리프 폭(px)
 
+# 포켓몬 스프라이트 — 원본 48도트를 **최근접(NEAREST)** 으로 64px 에 맞춘다.
+# 2.2 는 82px 상자 대신 64px 상자를 쓴다(무대가 아담해져 가운데 시간이 넓어진다).
+# WFF 가 그릴 때 다시 줄이지 않도록 PNG 자체를 64px 로 넣어 픽셀 가장자리를 또렷하게 둔다.
+SPRITE_PX = 64
+
 # 한글 요일 글리프 파일 이름(월_v0.png) → 리소스 이름(glyph_wd_mon_v0.png)
 WEEKDAY = {"월": "mon", "화": "tue", "수": "wed", "목": "thu", "금": "fri", "토": "sat", "일": "sun"}
 
@@ -52,6 +57,8 @@ SYMBOL = {
 
 def resource_name(key: str) -> str:
     """glyphs.json 키를 aapt2 가 받는 리소스 이름으로."""
+    if key.startswith("icon_"):
+        return key                     # icon_sun_v0 … 아이콘은 이름 그대로
     if key.startswith("d") and key[1].isdigit():
         digit, ver = key[1], key.split("_v")[1]
         return f"glyph_{digit}_v{ver}"
@@ -79,8 +86,8 @@ def pack_glyphs(metrics: dict, write: bool) -> list[str]:
         if not write:
             continue
         src = Image.open(os.path.join(out_dir, f"{key}.png")).convert("RGBA")
-        if key.startswith("foot"):
-            # 발자국은 글자가 아니라 아이콘이라 PartImage 로 쓴다 — 원본 크기 그대로.
+        if key.startswith(("foot", "icon_")):
+            # 발자국·픽셀 아이콘은 글자가 아니라 아이콘이라 PartImage 로 쓴다 — 원본 크기 그대로.
             src.save(os.path.join(OUT, f"{name}.png"))
             continue
         scale = TARGET_EM / m["em"]
@@ -110,7 +117,11 @@ def pack_sprites(write: bool) -> list[str]:
         name = f"spr_{species}_{frame}"
         names.append(name)
         if write:
-            shutil.copyfile(os.path.join(src_dir, fn), os.path.join(OUT, f"{name}.png"))
+            src = Image.open(os.path.join(src_dir, fn)).convert("RGBA")
+            if src.size != (SPRITE_PX, SPRITE_PX):
+                # 도트를 섞지 않는 최근접 확대 — 가장자리가 흐려지지 않는다
+                src = src.resize((SPRITE_PX, SPRITE_PX), Image.NEAREST)
+            src.save(os.path.join(OUT, f"{name}.png"))
     return names
 
 
