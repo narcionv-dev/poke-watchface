@@ -475,11 +475,7 @@
       <PartText x="0" y="111" width="450" height="43">
         <Text align="CENTER">
           <BitmapFont family="crayon" size="43" color="#fff7eccc">
-            <Template>%s.%s (%s)
-              <Parameter expression="[MONTH]"/>
-              <Parameter expression="[DAY]"/>
-              <Parameter expression="[DAY_OF_WEEK_S]"/>
-            </Template>
+            <Template>%s.%s (%s)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/><Parameter expression="[DAY_OF_WEEK_S]"/></Template>
           </BitmapFont>
         </Text>
       </PartText>
@@ -493,10 +489,7 @@
           <PartText x="0" y="269" width="450" height="26">
             <Text align="CENTER">
               <BitmapFont family="crayon" size="26" color="#ffe8dcc0">
-                <Template>%s°  %s%%
-                  <Parameter expression='numberFormat("#", [WEATHER.TEMPERATURE])'/>
-                  <Parameter expression='numberFormat("#", [BATTERY_PERCENT])'/>
-                </Template>
+                <Template>%s°  %s%%<Parameter expression='numberFormat("#", [WEATHER.TEMPERATURE])'/><Parameter expression='numberFormat("#", [BATTERY_PERCENT])'/></Template>
               </BitmapFont>
             </Text>
           </PartText>
@@ -505,9 +498,7 @@
           <PartText x="0" y="269" width="450" height="26">
             <Text align="CENTER">
               <BitmapFont family="crayon" size="26" color="#ffe8dcc0">
-                <Template>%s%%
-                  <Parameter expression='numberFormat("#", [BATTERY_PERCENT])'/>
-                </Template>
+                <Template>%s%%<Parameter expression='numberFormat("#", [BATTERY_PERCENT])'/></Template>
               </BitmapFont>
             </Text>
           </PartText>
@@ -521,9 +512,7 @@
       <PartText x="205" y="304" width="180" height="32">
         <Text align="START">
           <BitmapFont family="crayon" size="32" color="#ffe8dcc0">
-            <Template>%s
-              <Parameter expression='numberFormat("#,###", [STEP_COUNT])'/>
-            </Template>
+            <Template>%s<Parameter expression='numberFormat("#,###", [STEP_COUNT])'/></Template>
           </BitmapFont>
         </Text>
       </PartText>
