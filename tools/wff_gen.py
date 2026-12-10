@@ -17,7 +17,8 @@ watchface.xml 안의 표시 구역만 다시 채운다:
 
 2.1 — 회전목마를 걷어내고 마리마다 다른 움직임을 준다
 2.2 — 스프라이트 64px · 궤도 162~178px · 시간 110px · 하단 픽셀 아이콘 (움직임은 2.1 그대로)
-2.2+ — 궤도를 128~183px 로 크게 넓히고 로밍 두 마리 · 자유로운 궤적 (PR #5 후속)
+2.2+ — 궤도를 128~178px 로 크게 넓히고 로밍 두 마리 · 자유로운 궤적 (PR #5 후속)
+2.2++ — 스프라이트 64px → 74px (상자 반지름 37), 궤도 바깥을 178px 로 맞춰 가장자리 여유 유지
 =====================================================
 2.0 은 54마리가 모두 6°/s 로 같은 방향으로 돌아 회전목마처럼 보였다. 2.1 은 세 가지
 역할을 섞어 "무리"가 아니라 "떼"처럼 보이게 한다.
@@ -34,9 +35,9 @@ watchface.xml 안의 표시 구역만 다시 채운다:
 
 모든 아이가 함께 갖는 것
   · 반지름 파동 R = R0 + A·sin(rad(wr·T + pr)) — 원 궤도가 아니라 안팎으로 꼬물거린다.
-    2.2+ 는 진폭 A = 14~25px 로 크게 키워 **128~183px 밴드**를 쓴다: 어떤 아이는 시계
-    숫자 코앞(≈130px)까지 쑥 들어왔다가 바깥(≈180px)까지 나가고, 어떤 아이는 밴드의
-    안쪽이나 바깥쪽만 크게 돈다. 원형 가장자리 여유는 R + 32 <= 215 (R <= 183) 로 지킨다.
+    2.2+ 는 진폭 A = 14~22.5px 로 크게 키워 **128~178px 밴드**를 쓴다: 어떤 아이는 시계
+    숫자 코앞(≈130px)까지 쑥 들어왔다가 바깥(≈176px)까지 나가고, 어떤 아이는 밴드의
+    안쪽이나 바깥쪽만 크게 돈다. 원형 가장자리 여유는 R + 37 <= 215 (R <= 178) 로 지킨다.
   · 홉 — 마리마다 높이·주기·리듬이 다르다(부드러운 홉 / 딱딱 내려앉는 홉 / 두 번 튀는 홉).
   · 기울기(선택) — 걷는 동안 몸을 ±1~3.5° 살랑 기울인다.
 
@@ -57,8 +58,8 @@ watchface.xml 안의 표시 구역만 다시 채운다:
   분이 바뀌는 순간에도 끊기지 않는다 → 순간이동(튐) 없음. (tools/wff_check.py 가 검사한다.)
 
 무대 기하 (450 기준, 중심 225,225)
-  · 스프라이트 64×64 (48도트 최근접 확대) → 상자 반지름 32
-    WFF 의 x·y 는 상자의 **좌상단**이다(중심이 아니다) → 중심 좌표에서 반지름 41 을 뺀 값을 쓴다.
+  · 스프라이트 74×74 (48도트 최근접 확대) → 상자 반지름 37
+    WFF 의 x·y 는 상자의 **좌상단**이다(중심이 아니다) → 중심 좌표에서 반지름 37 을 뺀 값을 쓴다.
   · 자리는 '글자 폭만큼 자리를 나눠 갖는' 방식(kerning): 잉크가 넓은 아이는 각도를 더 차지한다.
   · 16초마다 다음 무리(11·11·11·11·10마리)로 바뀌고 80초에 54종이 한 바퀴 돈다.
   · 자리 사이 여유(clearance) 안에서만 흔들리므로 산책하는 아이끼리는 겹치지 않는다.
@@ -91,7 +92,8 @@ DRAWABLE = os.path.join(ROOT, "app", "src", "main", "res", "drawable-nodpi")
 SIDE = 450.0
 C = SIDE / 2
 # 2.2 — 스프라이트를 82px 에서 64px 로 줄인다(아담한 픽셀 캐릭터, 가운데 시간이 넓어진다)
-SPRITE = 64
+# 2.2++ — 실기기에서 조금 더 크게 보이도록 64px → 74px (까바 요청)
+SPRITE = 74
 HALF = SPRITE / 2
 BOX = C - HALF                 # 193 — WFF x·y 는 상자 좌상단
 
@@ -100,13 +102,13 @@ CLOCK = "([MINUTE] * 60 + [SECOND_MILLISECOND])"
 
 # 반지름 안전 범위(지시값) — 이 밴드 안에서 시계 근처까지 쑥 들어왔다 바깥까지 나간다
 SAFE_MIN = 128.0
-SAFE_MAX = 183.0               # 원형 가장자리: R + 32 <= 215
+SAFE_MAX = 178.0               # 원형 가장자리: R + 37 <= 215
 ORBIT_R_MEAN = 156.0           # 자리(kerning)를 나누는 기준 반지름
-# 파동의 실제 끝 — 홉(최대 2.5px)까지 더해도 실측 125~184 를 넘지 않도록 1.5px 안쪽
+# 파동의 실제 끝 — 홉(최대 2.5px)까지 더해도 실측 125~179 를 넘지 않도록 조금 안쪽
 R_INNER = 129.5
-R_OUTER = 180.5
-R_MIN_AMP = 14.0               # 반지름 파동 진폭 A — 아이마다 14~25px
-R_MAX_AMP = 25.0
+R_OUTER = 175.0
+R_MIN_AMP = 14.0               # 반지름 파동 진폭 A — 아이마다 14~22.5px
+R_MAX_AMP = 22.5               # 74px 상자에서는 밴드(129.5~175)의 절반이 22.75 라 그 아래로 둔다
 # 원형 가장자리(반지름 225)에서 스프라이트 상자 바깥까지 남는 여유
 EDGE_MARGIN = C - (SAFE_MAX + HALF)   # 10px
 
@@ -201,7 +203,7 @@ def species() -> list[str]:
 
 
 def ink_width(name: str) -> float:
-    """스프라이트 상자(64px) 안에서의 잉크 가로 폭 — 두 프레임 중 넓은 쪽."""
+    """스프라이트 상자(74px) 안에서의 잉크 가로 폭 — 두 프레임 중 넓은 쪽."""
     from PIL import Image
 
     widest = 0.0
@@ -429,9 +431,16 @@ def _num(v: float) -> str:
 
 
 def _radius_wave(amp: float, place: float) -> float:
-    """반지름 파동의 중심 — 안쪽 끝(R_INNER)과 바깥쪽 끝(R_OUTER) 사이 어디에 둘지."""
+    """반지름 파동의 중심 — 안쪽 끝(R_INNER)과 바깥쪽 끝(R_OUTER) 사이 어디에 둘지.
+
+    진폭이 밴드의 절반보다 크면(amp > (R_OUTER-R_INNER)/2) 안쪽·바깥쪽 끝을 둘 다 밴드
+    안에 넣을 수 없다. 그때는 원형 가장자리 여유를 지키기 위해 바깥 끝을 R_OUTER 에 맞춘다
+    (안쪽 끝은 밴드 안쪽으로 들어간다).
+    """
     inner = R_INNER + amp
     outer = R_OUTER - amp
+    if outer < inner:
+        return outer
     return inner + (outer - inner) * place
 
 
@@ -442,7 +451,7 @@ def make_member(name: str, role: str, angle0: float, roam_speed: float = 0.0,
         return _unit(name, salt)
 
     hop_kind = _pick(("soft", "snap", "double", "soft"), u("hop-kind"))
-    # 스프라이트가 작아진 만큼 홉도 낮춘다(64px 상자에서 2px 면 82px 의 3.5px 과 같은 느낌).
+    # 스프라이트가 작아진 만큼 홉도 낮춘다(74px 상자에서 2px 면 82px 의 3.5px 과 같은 느낌).
     # 파동 측정 반지름에 홉이 더해지므로 상한을 2.5px 로 둔다.
     hop_amp = (0.7 + 1.3 * u("hop-amp")) if role == "roam" else (0.8 + 1.7 * u("hop-amp"))
     hop_rate = _pick(HOP_RATES, u("hop-rate"))
@@ -589,7 +598,7 @@ def stage_block() -> str:
         f"{HERD_SECONDS * HERD_COUNT}초에 한 바퀴.\n"
         f"           {len(species())}종이 {sizes}마리 {HERD_COUNT}무리로 나뉜다.\n"
         f"           한 마리마다 속도·방향·호·반지름 파동·홉 리듬이 다르다 "
-        f"(자유 왕복 128~183px · 로밍 2마리 · 2.2 64px). -->\n"
+        f"(자유 왕복 128~178px · 로밍 2마리 · 2.2 74px). -->\n"
         "      <Condition>\n"
         "        <Expressions>\n"
     ]
@@ -841,11 +850,13 @@ def time_digits_block() -> str:
                  f" + {_num(ph + 11)}))")
         out.append(f"      <!-- {comments[k]} -->\n")
         if values[k] == ":":
-            # Template 은 Parameter 가 하나는 있어야 해서(XSD), 콜론은 글리프를 MASK 로
-            # 그려 tintColor 로 색을 준다. 글자 상자(97) 그대로라 baseline 이 맞는다.
+            # Template 은 Parameter 가 하나는 있어야 해서(XSD), 콜론은 글리프 그림을 그대로
+            # 놓고 tintColor 로 색을 준다. 글자 상자(97) 그대로라 baseline 이 맞는다.
+            # renderMode="MASK" 를 쓰면 안 된다 — 기기에서 알파 마스크로만 쓰여 화면에
+            # 아무것도 그려지지 않는다(2.2 실기기 버그). 기본값 DRAW 로 둔다.
             out.append(
                 f'      <PartImage x="0" y="{TIME_Y}" width="{round(COLON_PX)}" height="{TIME_SIZE}"'
-                f' name="{names[k]}" renderMode="MASK" tintColor="{TIME_COLORS[k]}">\n'
+                f' name="{names[k]}" tintColor="{TIME_COLORS[k]}">\n'
                 f'        <Image resource="glyph_colon_v0"/>\n'
                 f'        <Transform target="x" value="({centers[k]}) - {COLON_PX / 2:g}{wob_x}"/>\n'
                 f'        <Transform target="y" value="{TIME_Y}{wob_y}"/>\n'
@@ -853,10 +864,14 @@ def time_digits_block() -> str:
                 f"      </PartImage>\n"
             )
             continue
+        # 색은 바깥 <PartText tintColor="[CONFIGURATION.timeColor.N]"> 로 준다.
+        # <BitmapFont color="[CONFIGURATION…]"> 는 WFF v2 기기에서 지원되지 않아(v4부터)
+        # 투명하게 그려져 시간이 통째로 사라진다 — 그래서 안쪽은 리터럴 흰색만 둔다.
         out.append(
-            f'      <PartText x="0" y="{TIME_Y}" width="{DIGIT_BOX_W}" height="{TIME_SIZE}" name="{names[k]}">\n'
+            f'      <PartText x="0" y="{TIME_Y}" width="{DIGIT_BOX_W}" height="{TIME_SIZE}"'
+            f' name="{names[k]}" tintColor="{TIME_COLORS[k]}">\n'
             f'        <Text align="CENTER">\n'
-            f'          <BitmapFont family="crayon" size="{TIME_SIZE}" color="{TIME_COLORS[k]}">\n'
+            f'          <BitmapFont family="crayon" size="{TIME_SIZE}" color="#ffffffff">\n'
             f'            <Template>%s<Parameter expression=\'numberFormat("#", {values[k]})\'/></Template>\n'
             f"          </BitmapFont>\n"
             f"        </Text>\n"

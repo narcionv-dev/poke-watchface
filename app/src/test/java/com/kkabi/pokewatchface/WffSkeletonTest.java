@@ -185,8 +185,8 @@ public class WffSkeletonTest {
         for (int i = 0; i < parts.getLength(); i++) {
             Element part = (Element) parts.item(i);
             String name = part.getAttribute("name");
-            assertEquals("스프라이트는 64×64", "64", part.getAttribute("width"));
-            assertEquals("64", part.getAttribute("height"));
+            assertEquals("스프라이트는 74×74", "74", part.getAttribute("width"));
+            assertEquals("74", part.getAttribute("height"));
             List<Element> controllers = children(part, "AnimationController");
             assertEquals(1, controllers.size());
             assertEquals("ON_VISIBLE", controllers.get(0).getAttribute("play"));
@@ -211,11 +211,11 @@ public class WffSkeletonTest {
             String x = transform(part, "x");
             String y = transform(part, "y");
             String scaleX = transform(part, "scaleX");
-            // 상자 좌상단(193 = 225 - 32) + 반지름 파동 + 각도 → 사인/코사인으로 돈다
-            assertTrue(where + " x 는 193(상자 좌상단)에서 시작해야 한다: " + x,
-                    x.startsWith("193 + ("));
+            // 상자 좌상단(188 = 225 - 37) + 반지름 파동 + 각도 → 사인/코사인으로 돈다
+            assertTrue(where + " x 는 188(상자 좌상단)에서 시작해야 한다: " + x,
+                    x.startsWith("188 + ("));
             assertTrue(where + " x 에 반지름 파동(R0 + A * sin) 이 있어야 한다",
-                    x.matches("^193 \\+ \\([0-9.]+ \\+ [0-9.]+ \\* sin\\(rad\\(.*"));
+                    x.matches("^188 \\+ \\([0-9.]+ \\+ [0-9.]+ \\* sin\\(rad\\(.*"));
             assertTrue(where + " x 는 각도(사인)로 움직인다", x.contains("* sin(rad("));
             assertTrue(where + " y 는 각도(코사인)로 움직인다", y.contains("* cos(rad("));
             assertTrue(where + " y 에 홉이 있어야 한다", y.contains("- (") && y.contains("sin(rad("));
@@ -229,12 +229,13 @@ public class WffSkeletonTest {
 
     @Test
     public void orbitRadiusUsesTheWideFreeBand() throws Exception {
-        // 2.2+ — 반지름 밴드를 128~183px 로 크게 넓혔다. 파동의 끝(R0 ± A)이 125~184 안이고,
-        // 진폭은 아이마다 14~26px 로 크게 다르다.
+        // 2.2+ — 반지름 밴드를 128~178px 로 크게 넓혔다. 파동의 끝(R0 ± A)이 125~178 안이고,
+        // 진폭은 아이마다 14~26px 로 크게 다르다. 74px 상자(반지름 37)라 바깥 끝 178 + 37 = 215
+        // 로 원형 가장자리(225)에 10px 여유가 남는다.
         Document doc = parse(WATCHFACE);
         NodeList parts = doc.getElementsByTagName("PartAnimatedImage");
         Pattern radius = Pattern.compile(
-                "^193 \\+ \\(([0-9.]+) \\+ ([0-9.]+) \\* sin\\(rad\\(");
+                "^188 \\+ \\(([0-9.]+) \\+ ([0-9.]+) \\* sin\\(rad\\(");
         double minAmp = 1e9;
         double maxAmp = 0.0;
         double innermost = 1e9;
@@ -248,8 +249,8 @@ public class WffSkeletonTest {
             double amp = Double.parseDouble(m.group(2));
             assertTrue(part.getAttribute("name") + " 반지름 안쪽 끝이 125px 미만: " + (r0 - amp),
                     r0 - amp >= 125.0);
-            assertTrue(part.getAttribute("name") + " 반지름 바깥쪽 끝이 184px 초과: " + (r0 + amp),
-                    r0 + amp <= 184.0);
+            assertTrue(part.getAttribute("name") + " 반지름 바깥쪽 끝이 178px 초과: " + (r0 + amp),
+                    r0 + amp <= 178.0);
             assertTrue(part.getAttribute("name") + " 진폭이 14px 미만: " + amp, amp >= 14.0);
             assertTrue(part.getAttribute("name") + " 진폭이 26px 초과: " + amp, amp <= 26.0);
             minAmp = Math.min(minAmp, amp);
@@ -261,7 +262,8 @@ public class WffSkeletonTest {
         assertTrue("진폭이 한두 가지면 다 같이 움직인다: " + amplitudes, amplitudes.size() >= 4);
         assertTrue("진폭의 폭이 좁다: " + minAmp + "~" + maxAmp, maxAmp - minAmp >= 6.0);
         assertTrue("시계 근처까지 들어오는 아이가 없다: " + innermost, innermost <= 133.0);
-        assertTrue("바깥까지 나가는 아이가 없다: " + outermost, outermost >= 178.0);
+        assertTrue("바깥까지 나가는 아이가 없다: " + outermost, outermost >= 172.0);
+        assertTrue("스프라이트가 원형 가장자리를 넘는다: " + outermost, outermost + 37.0 <= 215.0);
     }
 
     @Test
@@ -399,12 +401,8 @@ public class WffSkeletonTest {
         for (String[] pair : expected) {
             Element part = partByName(doc, pair[0]);
             assertNotNull(pair[0], part);
-            String color = part.getAttribute("tintColor");
-            if (color.isEmpty()) {
-                color = children(part, "Text").get(0).getElementsByTagName("BitmapFont")
-                        .item(0).getAttributes().getNamedItem("color").getNodeValue();
-            }
-            assertEquals(pair[0] + " 색", pair[1], color);
+            // 색은 바깥 PartText/PartImage 의 tintColor 로만 준다 (WFF v2 가 실제로 따르는 자리)
+            assertEquals(pair[0] + " tintColor", pair[1], part.getAttribute("tintColor"));
         }
         // 네 자리가 [HOUR_0_23]/[MINUTE] 을 십의 자리·일의 자리로 나눠 그린다
         String all = read(WATCHFACE);
@@ -412,6 +410,49 @@ public class WffSkeletonTest {
                 "floor([MINUTE] / 10)", "[MINUTE] % 10"}) {
             assertTrue("자리 식이 없다: " + piece, all.contains(piece));
         }
+    }
+
+    @Test
+    public void timeColorComesFromPartTintNotBitmapFont() throws Exception {
+        // 실기기 회귀 (2.2+): <BitmapFont color="[CONFIGURATION.timeColor.N]"> 는 WFF v2 기기에서
+        // 지원되지 않아(포맷 v4부터) 숫자가 통째로 투명하게 사라졌다. 색은 PartText 의 tintColor 로
+        // 주고, BitmapFont 안쪽은 리터럴 흰색만 둔다. 어느 BitmapFont 도 CONFIGURATION 색을 쓰면 안 된다.
+        Document doc = parse(WATCHFACE);
+        String text = read(WATCHFACE).replaceAll("(?s)<!--.*?-->", "");
+        assertFalse("BitmapFont color 에 CONFIGURATION 참조가 남아 있다 — 실기기에서 안 보인다",
+                text.contains("color=\"[CONFIGURATION"));
+        NodeList fonts = doc.getElementsByTagName("BitmapFont");
+        for (int i = 0; i < fonts.getLength(); i++) {
+            Element font = (Element) fonts.item(i);
+            String color = font.getAttribute("color");
+            // <BitmapFonts> 정의(<BitmapFont name="crayon">)는 색이 없다 — 기본 흰색이다.
+            if (color.isEmpty()) {
+                continue;
+            }
+            assertTrue("BitmapFont 색은 리터럴이어야 한다: " + color, color.matches("#[0-9a-fA-F]{6,8}"));
+        }
+        for (String name : new String[]{"digit_h1", "digit_h2", "digit_m1", "digit_m2"}) {
+            Element part = partByName(doc, name);
+            Element font = (Element) children(part, "Text").get(0)
+                    .getElementsByTagName("BitmapFont").item(0);
+            assertEquals(name + " BitmapFont 는 흰색 위에 tintColor 로 색을 입힌다",
+                    "#ffffffff", font.getAttribute("color"));
+            assertTrue(name + " tintColor 가 없다", part.hasAttribute("tintColor"));
+        }
+    }
+
+    @Test
+    public void colonIsDrawnNotJustAMask() throws Exception {
+        // renderMode="MASK" 는 알파 마스크로만 쓰여 화면에 안 그려진다 — 콜론이 사라지던 원인.
+        Document doc = parse(WATCHFACE);
+        Element colon = partByName(doc, "colon");
+        assertNotNull("colon", colon);
+        assertEquals("콜론은 PartImage", "PartImage", colon.getTagName());
+        assertFalse("renderMode 는 없어야 한다 (MASK 면 안 보인다)", colon.hasAttribute("renderMode"));
+        assertEquals("[CONFIGURATION.timeColor.4]", colon.getAttribute("tintColor"));
+        List<Element> images = children(colon, "Image");
+        assertEquals(1, images.size());
+        assertEquals("glyph_colon_v0", images.get(0).getAttribute("resource"));
     }
 
     @Test
@@ -545,19 +586,19 @@ public class WffSkeletonTest {
 
     @Test
     public void spritesAreSmallEnoughToLeaveTheEdgeClear() throws Exception {
-        // 64px 상자 · 궤도 바깥 끝 183px → 원(반지름 225)까지 10px 여유 (지시: R + 32 <= 215)
-        double half = 64 / 2.0;
-        double margin = 225.0 - (183.0 + half);
+        // 74px 상자 · 궤도 바깥 끝 178px → 원(반지름 225)까지 10px 여유 (지시: R + 37 <= 215)
+        double half = 74 / 2.0;
+        double margin = 225.0 - (178.0 + half);
         assertTrue("가장자리 여유가 10px 미만: " + margin, margin >= 10.0);
 
         Document doc = parse(WATCHFACE);
         NodeList parts = doc.getElementsByTagName("PartAnimatedImage");
         for (int i = 0; i < parts.getLength(); i++) {
             Element part = (Element) parts.item(i);
-            assertEquals("상자 폭", "64", part.getAttribute("width"));
-            assertEquals("상자 높이", "64", part.getAttribute("height"));
-            // x·y 는 상자 좌상단 — 225 - 32 = 193
-            assertTrue(part.getAttribute("name") + " 기준 좌표", transform(part, "x").startsWith("193 + ("));
+            assertEquals("상자 폭", "74", part.getAttribute("width"));
+            assertEquals("상자 높이", "74", part.getAttribute("height"));
+            // x·y 는 상자 좌상단 — 225 - 37 = 188
+            assertTrue(part.getAttribute("name") + " 기준 좌표", transform(part, "x").startsWith("188 + ("));
         }
     }
 
@@ -630,6 +671,56 @@ public class WffSkeletonTest {
     }
 
     // ---------------------------------------------------------------- 도우미
+
+    @Test
+    public void grassBackgroundIsOffByDefaultAndTogglesInTheEditor() throws Exception {
+        // 꾸미기 '잔디 배경' — BooleanConfiguration grassBg(기본 FALSE).
+        // 켜면 450×450 도트 밤 잔디(bg_grass_v0)가 다이얼 위에 깔리고, AOD 에서는 늘 숨김.
+        Document doc = parse(WATCHFACE);
+        NodeList list = doc.getElementsByTagName("BooleanConfiguration");
+        assertEquals("BooleanConfiguration 은 grassBg 하나", 1, list.getLength());
+        Element config = (Element) list.item(0);
+        assertEquals("grassBg", config.getAttribute("id"));
+        assertEquals("@string/config_grass_bg", config.getAttribute("displayName"));
+        assertEquals("기본값은 꺼짐", "FALSE",
+                config.getAttribute("defaultValue").toUpperCase(java.util.Locale.ROOT));
+
+        Element grass = group(doc, "grass_bg_layer");
+        assertNotNull("grass_bg_layer 묶음이 있어야 한다", grass);
+        List<Element> variants = children(grass, "Variant");
+        assertEquals(1, variants.size());
+        assertEquals("AMBIENT", variants.get(0).getAttribute("mode"));
+        assertEquals("alpha", variants.get(0).getAttribute("target"));
+        assertEquals("AOD 에서는 언제나 숨김", "0", variants.get(0).getAttribute("value"));
+
+        // 켜짐 조건 — WFF 표준으로 BooleanConfiguration 은 "TRUE"/"FALSE" 문자열과 비교한다
+        Element condition = children(grass, "Condition").get(0);
+        String expression = children(children(condition, "Expressions").get(0), "Expression")
+                .get(0).getTextContent().trim();
+        assertTrue("조건식: " + expression,
+                expression.contains("[CONFIGURATION.grassBg]") && expression.contains("== \"TRUE\""));
+
+        List<Element> parts = children(children(condition, "Compare").get(0), "PartImage");
+        assertEquals("켜짐일 때 까는 것은 PartImage 하나", 1, parts.size());
+        Element image = parts.get(0);
+        assertEquals("450", image.getAttribute("width"));
+        assertEquals("450", image.getAttribute("height"));
+        assertEquals("bg_grass_v0", children(image, "Image").get(0).getAttribute("resource"));
+
+        File bg = new File(RES, "drawable-nodpi/bg_grass_v0.png");
+        assertTrue("배경 그림이 없다: bg_grass_v0.png", bg.isFile());
+        assertEquals("배경은 450×450", 450, pngWidth(bg));
+        assertEquals("배경은 450×450", 450, pngHeight(bg));
+
+        // 다이얼(맨 뒤) → 잔디 → 포켓몬 → 날짜·정보 → 시간 순서여야 글자가 가려지지 않는다
+        assertTrue("잔디는 포켓몬 무대보다 먼저(뒤)에 그려져야 한다",
+                groupIndex(doc, "grass_bg_layer") < groupIndex(doc, "pokemon_stage"));
+        assertTrue("잔디는 시간 묶음보다 먼저(뒤)에 그려져야 한다",
+                groupIndex(doc, "grass_bg_layer") < groupIndex(doc, "time_layer"));
+
+        String strings = read(new File(RES, "values/strings.xml"));
+        assertTrue("문자열 리소스가 없다: config_grass_bg", strings.contains("name=\"config_grass_bg\""));
+    }
 
 
     private static int pngWidth(File file) {

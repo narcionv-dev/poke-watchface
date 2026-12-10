@@ -14,19 +14,19 @@
        12:35       ← 110px 큰 시간 — 자리마다 파스텔 색, 살랑살랑 흔들린다
       ☀ 8°  🔋85%  ← 픽셀 아이콘 + 날씨([WEATHER.TEMPERATURE]) · 배터리 잔량
        🐾 4,520    ← 픽셀 발도장 + 오늘 걸음수([STEP_COUNT])
-   16초마다 54종 중 11마리 — 64px 캐릭터가 128~183px 를 자유롭게 오간다
+   16초마다 54종 중 11마리 — 74px 캐릭터가 128~178px 를 자유롭게 오간다
    (시계 숫자 코앞까지 쑥 들어왔다가 바깥까지 나간다)
 └──────────────────────────┘
 ```
 
 > **2.2 모던 픽셀·파스텔 리디자인.** 2.1 의 움직임(로밍·산책·홉·방향 반전)은 그대로 두고 그림과 비율을 다듬었다.
-> 포켓몬은 82px 에서 **64px** 로 줄여 아담해지고, 그만큼 가운데 시간이 **110px** 로 커졌다.
+> 포켓몬은 82px 에서 64px 로 줄였다가 실기기에서 조금 더 보이도록 **74px** 로 맞췄고, 그만큼 가운데 시간이 **110px** 로 커졌다.
 > 숫자는 요즘 감성의 둥근 크레파스 손글씨로 다시 그렸고, 색은 형광기 없는 파스텔
 > (소프트 코랄·파스텔 스카이·버터 옐로·세이지 민트·소프트 라벤더)로 바꿨다.
 > 하단 정보에는 작은 픽셀 아이콘(해·배터리·발도장)이 붙는다.
 >
-> **2.2+ 자유 왕복 (PR #5 후속).** 포켓몬이 걷는 띠를 162~178px 에서 **128~183px** 로 크게 넓혔다.
-> 마리마다 반지름 파동 진폭이 14~25px 라, 어떤 아이는 시계 숫자 코앞까지 쑥 들어왔다가 원 가장자리
+> **2.2+ 자유 왕복 (PR #5 후속).** 포켓몬이 걷는 띠를 162~178px 에서 **128~178px** 로 크게 넓혔다.
+> 마리마다 반지름 파동 진폭이 14~22.5px 라, 어떤 아이는 시계 숫자 코앞까지 쑥 들어왔다가 원 가장자리
 > 가까이까지 나간다. 로밍은 무리마다 **두 마리**가 서로 반대 방향으로 돌고 각도도 천천히 흔들려
 > 같은 자리를 똑같이 다시 지나지 않는다. 포켓몬이 숫자 앞을 지나도 글자가 가려지지 않도록
 > `pokemon_stage` 는 `text_layer`·`time_layer` 보다 먼저(뒤에) 그려진다.
@@ -46,17 +46,18 @@ APK 에서 빠지고 `legacy/v1-engine/` 에 참고용으로만 남아 있다.
 |---|---|
 | 포맷 | `com.google.wear.watchface.format.version = 2` · `minSdk 33` · `targetSdk 34` |
 | 다이얼 | OLED 다크(#04060B) + 가운데 딥 네이비 방사형 그라데이션만 (바깥 베젤 링·60칸 눈금 없음) |
-| 시계 | 크레파스 큰 숫자 `hh:mm` (24시간, **110px**) — **시·분 네 자리와 콜론을 따로 그려 자리마다 색**을 준다. 알록달록(파스텔: 소프트 코랄·파스텔 스카이·버터 옐로·세이지 민트·소프트 라벤더) / 화이트(단색) 선택 |
+| 시계 | 크레파스 큰 숫자 `hh:mm` (24시간, **110px**) — **시·분 네 자리와 콜론을 따로 그려 자리마다 색**을 준다(색은 바깥 `PartText`/`PartImage` 의 `tintColor`). 알록달록(파스텔: 소프트 코랄·파스텔 스카이·버터 옐로·세이지 민트·소프트 라벤더) / 화이트(단색) 선택 |
 | 시간 애니메이션 | 자리마다 `x`·`y`·`angle` 을 미세하게 흔든다(그림책처럼). **AOD 에서는 완전히 멈춘다** |
 | 날짜 | `12.10 (목)` (**35px** — 시간보다 확실히 작다) — `[MONTH].[DAY]` + `[DAY_OF_WEEK]`(1=일~7=토) 일곱 갈래 `Condition` |
 | 상태줄 | 픽셀 해 아이콘 + `8°`, 픽셀 배터리 아이콘 + `85%` — `[WEATHER.TEMPERATURE]`+`[BATTERY_PERCENT]`, 날씨가 없으면 배터리만(`Condition`) |
 | 걸음수 | 픽셀 발도장 아이콘 + `[STEP_COUNT]` (`numberFormat("#,###")` → `4,520`) |
 | 포켓몬 | **54종 전부** — 11·11·11·11·10마리 다섯 무리가 16초마다 교대(80초에 한 바퀴). 2프레임 `SequenceImages` 4fps |
-| 움직임 | 무리마다 ①**로밍 2마리**(18·24·30°/s · 서로 반대 방향 + 각도 흔들림 ±4~10°)가 무대 둘레를 돌고, ②**산책**은 제 호(弧)를 삼각파로 왕복(진폭 ±4~13°, 주기 5~30초, 걸음 속도 1.5~10°/s), ③**꼼지락**은 제자리에서 들썩. 모두 반지름 파동 **128~183px**(진폭 14~25px) + 홉 + 살랑 기울기 |
+| 움직임 | 무리마다 ①**로밍 2마리**(18·24·30°/s · 서로 반대 방향 + 각도 흔들림 ±4~10°)가 무대 둘레를 돌고, ②**산책**은 제 호(弧)를 삼각파로 왕복(진폭 ±4~13°, 주기 5~30초, 걸음 속도 1.5~10°/s), ③**꼼지락**은 제자리에서 들썩. 모두 반지름 파동 **128~178px**(진폭 14~22.5px) + 홉 + 살랑 기울기 |
 | 방향 | `scaleX` 는 **실제 진행 방향(dx/dt 부호)** 에서 뽑는다 — 원본 그림이 왼쪽을 보므로 오른쪽 진행이 −1 |
 | 겹침 | 잉크 폭만큼 자리를 나눠 갖는 배치(kerning) + 이웃과의 여유 안에서만 흔들기 → 산책끼리는 거의 겹치지 않는다. 겹침은 로밍 두 마리가 무리를 지나갈 때뿐(뒤 레이어) |
 | 연속성 | 주파수는 6°/s 의 배수, 삼각파 주기는 60의 약수, 시간식은 `[MINUTE]*60 + [SECOND_MILLISECOND]` → 분·시 경계에서 튀지 않는다 (`tools/wff_check.py` 가 검사) |
-| 리소스 | 1·2세대 54종 × 2프레임 = 108장(64px), 크레파스 글리프 79장(숫자 4변형·요일 3변형 포함) + 픽셀 아이콘 6장 |
+| 리소스 | 1·2세대 54종 × 2프레임 = 108장(74px), 크레파스 글리프 79장(숫자 4변형·요일 3변형 포함) + 픽셀 아이콘 6장 |
+| 잔디 배경 | 꾸미기에서 켜고 끄는 450×450 도트 밤 잔디(`bg_grass_v0`, `BooleanConfiguration grassBg`, 기본 꺼짐) — 다이얼 위·포켓몬 아래. **AOD 에서는 언제나 숨김** |
 | AOD | 포켓몬·글자·흔들리는 시간을 모두 숨기고 저휘도 단색 시간만 (번인·배터리) |
 
 ## 저장소 구조
@@ -66,7 +67,7 @@ app/src/main/
   AndroidManifest.xml      # hasCode=false + WFF format.version=2 (service/activity 없음)
   res/raw/watchface.xml    # ★ 워치페이스 정의 (레이아웃·데이터식·애니메이션)
   res/xml/watch_face_info.xml  # 시계 화면 목록 미리보기 포인터
-  res/drawable-nodpi/      # spr_<종>_<프레임>.png · glyph_*.png (WFF 가 읽는 유일한 그림 위치)
+  res/drawable-nodpi/      # spr_<종>_<프레임>.png · glyph_*.png · bg_grass_v0.png (WFF 가 읽는 유일한 그림 위치)
   res/drawable/            # preview.png(목록 미리보기) · ic_launcher.png
   src/test/java/…/WffSkeletonTest.java  # WFF 패키지 검사(단위 테스트)
 legacy/v1-engine/          # v1.3 Kotlin 엔진·WallpaperService·안내 Activity (빌드 제외, 참고용)
@@ -88,8 +89,9 @@ docs/WFF-SKELETON.md       # ★ 까바 쪽 확장 안내
 ./gradlew assembleDebug         # app/build/outputs/apk/debug/app-debug.apk
 python3 tools/wff_pack.py       # 그림 원본을 res/drawable-nodpi 로 다시 패킹
 python3 tools/wff_gen.py        # watchface.xml 의 GENERATED 구역(무대·시간 숫자) 다시 채우기
-python3 tools/wff_preview.py    # res/drawable/preview.png · docs/preview.png 다시 그리기
-python3 tools/wff_check.py      # 무대 식 검사 (반지름 125~184 · 원형 가장자리 · 60초 연속성 · scaleX)
+python3 tools/wff_preview.py    # res/drawable/preview.png · docs/preview.png · preview-out/ 다시 그리기
+python3 tools/gen_assets.py background   # 잔디 배경 원본(tools/assets-src/bg_grass.png) 다시 굽기
+python3 tools/wff_check.py      # 무대 식 검사 (반지름 125~179 · 원형 가장자리 · 60초 연속성 · scaleX)
 ```
 
 APK 가 WFF 규격인지 확인:
@@ -141,7 +143,7 @@ adb install -r app-debug.apk          # 워치에 연결된 adb
 |---|---|
 | 원본 | [msikma/pokesprite](https://github.com/msikma/pokesprite) `pokemon-gen8/regular/*.png` (68×56, 투명 PNG) |
 | 캔버스 | 48×48 (`Layout.SPRITE_SIZE`), 발바닥 줄 = 46 (`Layout.SPRITE_GROUND`) |
-| WFF 배치 | `<PartAnimatedImage width="64" height="64">` + `SequenceImages frameRate="4"` (48도트를 최근접 확대해 1:1 로 그린다) |
+| WFF 배치 | `<PartAnimatedImage width="74" height="74">` + `SequenceImages frameRate="4"` (48도트를 최근접 확대해 1:1 로 그린다) |
 | 범위 | 1세대 30 · 2세대 24 = **54종**. 3세대 이후는 넣지 않는다 |
 
 | 1세대 (30) | 2세대 (24) |

@@ -3,7 +3,7 @@
 `app/src/main/res/raw/watchface.xml` 하나가 시계 화면 전부다.
 기준: **2.2 (versionCode 8) + 자유 왕복** — WFF v2, 코드 없는 리소스 전용 APK.
 2.2 는 2.1 의 움직임을 그대로 두고 **비율·글자·색**만 다듬은 리디자인이다
-(64px 포켓몬 · 110px 시간 · 35px 날짜 · 하단 정보의 픽셀 아이콘).
+(74px 포켓몬 · 110px 시간 · 35px 날짜 · 하단 정보의 픽셀 아이콘 · 꾸미기의 도트 잔디 배경).
 
 ---
 
@@ -49,19 +49,19 @@
 `<!-- BEGIN GENERATED: … -->` 와 `<!-- END GENERATED: … -->` 사이는 **손으로 고치지 않는다**.
 `python3 tools/wff_gen.py` 가 그 구역만 다시 채운다(나머지 구역은 그대로 둔다).
 
-## 2. 포켓몬 무대 (64px · 54종 · 16초마다 무리 교대 · 마리마다 다른 움직임)
+## 2. 포켓몬 무대 (74px · 54종 · 16초마다 무리 교대 · 마리마다 다른 움직임)
 
 - 54종을 **11 · 11 · 11 · 11 · 10마리** 다섯 무리로 나눈다. `floor(([MINUTE]*60 + [SECOND]) / 16) % 5` 가
   0→1→2→3→4 를 돌아 **16초마다 다음 무리**, 80초에 54종이 한 바퀴.
 - 한 마리 = `PartAnimatedImage` 한 덩어리:
   ```xml
-  <PartAnimatedImage x="193" y="193" width="64" height="64" name="poke_chikorita">
+  <PartAnimatedImage x="188" y="188" width="74" height="74" name="poke_chikorita">
     <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
     <SequenceImages frameRate="4">            <!-- PNG 2장은 SequenceImages (AnimatedImages 는 AGIF/WEBP 용) -->
       <Image resource="spr_chikorita_0"/><Image resource="spr_chikorita_1"/>
     </SequenceImages>
-    <Transform target="x" value="193 + (154.5286 + 24.1677 * sin(rad(18 * T + 203.191))) * sin(rad(dragonite 의 각도))"/>
-    <Transform target="y" value="193 - (…) * cos(rad(24 * T + 261.2114)) - (홉)"/>
+    <Transform target="x" value="188 + (154.5286 + 24.1677 * sin(rad(18 * T + 203.191))) * sin(rad(dragonite 의 각도))"/>
+    <Transform target="y" value="188 - (…) * cos(rad(24 * T + 261.2114)) - (홉)"/>
     <Transform target="scaleX" value="((A·wr·cos… ·sin θ + R·θ′·cos θ) &gt; 0 ? -1.0 : 1.0)"/>
     <Transform target="angle" value="1.7896 * sin(rad(24 * T + 91.6246))"/>
   </PartAnimatedImage>
@@ -79,10 +79,10 @@
     호의 한가운데서 방향을 트는 자유로운 궤적이 된다. 진폭은 **이웃 잉크와의 여유 안에서만** 정한다.
   - **꼼지락**: 산책 진폭이 4° 미만인 아이. 반지름 파동과 홉이 커서 제자리에서 들썩인다.
 - **반지름 파동(자유 왕복)**: 모든 아이가 `R = R0 + A·sin(rad(wr·T + pr))` 로 안팎을 크게 오간다.
-  진폭 A 는 **14~25px** 로 아이마다 다르고, 파동의 중심 R0 도 밴드의 안쪽/바깥쪽 어디에 둘지가 달라
-  실제 반지름은 **128~183px** 를 쓴다 — 어떤 아이는 시계 숫자 코앞(≈129px)까지 쑥 들어왔다가
-  원 가장자리(≈181px)까지 나간다. 원(반지름 225) 가장자리에서도 스프라이트 상자까지 **10px** 여유가
-  남아(`R + 32 ≤ 215`) 어떤 아이도 잘리지 않는다. 글자는 앞 레이어라 숫자 앞을 지나도 가려지지 않는다.
+  진폭 A 는 **14~22.5px** 로 아이마다 다르고, 파동의 중심 R0 도 밴드의 안쪽/바깥쪽 어디에 둘지가 달라
+  실제 반지름은 **128~178px** 를 쓴다 — 어떤 아이는 시계 숫자 코앞(≈129px)까지 쑥 들어왔다가
+  원 가장자리(≈175px)까지 나간다. 원(반지름 225) 가장자리에서도 스프라이트 상자까지 **10px** 여유가
+  남아(`R + 37 ≤ 215`) 어떤 아이도 잘리지 않는다. 글자는 앞 레이어라 숫자 앞을 지나도 가려지지 않는다.
 - **홉**: `y` 에 `−A·(0.5 + 0.5·sin(rad(w·T + p)))` — 부드러운 홉 / `|sin|` 로 딱 내려앉는 홉 /
   두 성분을 곱해 두 번 튀는 홉. 높이·주기·위상이 아이마다 다르다.
 - **scaleX = 실제 진행 방향**: x 의 해석적 도함수
@@ -97,9 +97,9 @@
   그 `gap` 의 72% 안에서만 흔들리므로 **산책하는 아이끼리는 거의 겹치지 않는다**(검사 0~1%).
   겹침은 로밍 두 마리가 무리를 지나갈 때뿐이고, 로밍은 뒤 레이어라 앞 아이에게 가린다
   (`wff_check.py` 가 무리마다 겹침 비율을 보고한다).
-- 스프라이트 **64×64** (48도트를 최근접 확대로 1:1), `x`·`y` 는 **상자의 좌상단**이다 — 64px 상자라
-  중심(225)에서 반지름 32 를 뺀 **193** 이 기준값이다. 빼먹으면 스프라이트 중심이 궤도보다 32px
-  오른쪽·아래에 놓여 무대가 치우치고 원형 클립에 잘린다(단위 테스트가 193 인지 검사한다).
+- 스프라이트 **74×74** (48도트를 최근접 확대로 1:1), `x`·`y` 는 **상자의 좌상단**이다 — 74px 상자라
+  중심(225)에서 반지름 37 을 뺀 **188** 이 기준값이다. 빼먹으면 스프라이트 중심이 궤도보다 37px
+  오른쪽·아래에 놓여 무대가 치우치고 원형 클립에 잘린다(단위 테스트가 188 인지 검사한다).
 - **글자와의 거리**: `wff_check.py` 는 스프라이트 잉크 네모와 **날짜·시간·날씨·걸음수 네모**의
   최소 여유를 보고한다(시간은 가장 넓은 조합 `00:00` 기준). 2.2+ 는 숫자 코앞까지 들어오는 것을
   허용하므로 이 값은 **참고 통계**다 — 글자는 `pokemon_stage` 뒤(앞 레이어)에 그려져 가려지지 않는다.
@@ -109,9 +109,13 @@
 - `12:35` 를 **다섯 조각**으로 그린다: `digit_h1 · digit_h2 · colon · digit_m1 · digit_m2`.
   - 숫자 조각은 `PartText` + `Template` + `numberFormat("#", …)`:
     `floor([HOUR_0_23] / 10)` · `[HOUR_0_23] % 10` · `floor([MINUTE] / 10)` · `[MINUTE] % 10`
-  - 콜론은 `PartImage` + `renderMode="MASK"` + `tintColor` (Template 은 Parameter 가 하나는
-    있어야 해서 — XSD — 글리프 그림을 마스크로 써서 색만 입힌다).
-- 색은 `[CONFIGURATION.timeColor.0..4]`. `ColorOption` 하나에 색을 다섯 개 두면 `N` 으로 N번째 색을 꺼낸다.
+  - 콜론은 `PartImage` + `tintColor` (Template 은 Parameter 가 하나는 있어야 해서 — XSD —
+    글리프 그림을 그대로 놓고 색만 입힌다). **`renderMode="MASK"` 는 쓰지 않는다** — 알파 마스크로만
+    쓰여 화면에 아무것도 그려지지 않는다(2.2 실기기에서 콜론이 사라진 원인).
+- 색은 `[CONFIGURATION.timeColor.0..4]` — **바깥 `PartText`(숫자)·`PartImage`(콜론)의 `tintColor`** 로 준다.
+  `<BitmapFont color="[CONFIGURATION…]">` 는 WFF v2 기기에서 지원되지 않아(포맷 v4부터) 숫자가 통째로
+  투명해진다 — 그래서 `BitmapFont` 안쪽은 리터럴 `#ffffffff` 만 두고 tint 로 색을 입힌다.
+  `ColorOption` 하나에 색을 다섯 개 두면 `N` 으로 N번째 색을 꺼낸다.
   - `crayon`(기본, 2.2 파스텔): 소프트 코랄 `#ff9a8b` · 파스텔 스카이 `#8fc7ff` · 버터 옐로 `#ffe9a3` ·
     세이지 민트 `#a8e0c0` · 소프트 라벤더 `#cbb6f5`
   - `white`: 다섯 자리 모두 크림 화이트 `#fffff6e0`
@@ -158,15 +162,15 @@
 | `<Variant mode="AMBIENT" target="…" value="…"/>` | AOD 에서 속성 바꾸기 | `alpha=0` 으로 숨기기 |
 | `<Transform target="x\|y\|angle\|scaleX" value="식"/>` | 식 기반 이동/회전/반전 | 위 2절 |
 | `<PartAnimatedImage>` + `<SequenceImages frameRate>` | 2프레임 도트 | `play="ON_VISIBLE" repeat="TRUE"` |
-| `<PartImage renderMode="MASK" tintColor>` | 그림에 색 입히기 | 콜론 글리프 |
-| `<PartText><Text><BitmapFont>` | 글자 | `Template`+`Parameter` |
+| `<PartImage tintColor>` | 그림에 색 입히기 | 콜론 글리프 (`renderMode="MASK"` 는 쓰지 않는다 — 안 보인다) |
+| `<PartText tintColor><Text><BitmapFont>` | 글자 + 색 | 시간 숫자 (색은 `tintColor`, `BitmapFont color` 는 리터럴만) |
 | `<DigitalClock><TimeText>` | 시간 | `format="hh:mm"`(소문자만) `hourFormat="24"` |
 | `<Condition><Expressions><Compare>` | 조건부 표시 | 요일 7갈래 · 무리 4갈래 |
 
 ### 식(expression)에서 쓸 수 있는 데이터
 `[SECOND_MILLISECOND]`(초.밀리초, 애니메이션용) · `[MINUTE] [SECOND] [SECONDS_IN_DAY]` ·
 `[MONTH] [DAY] [DAY_OF_WEEK]`(1=일) · `[BATTERY_PERCENT]` · `[STEP_COUNT]` ·
-`[WEATHER.IS_AVAILABLE] [WEATHER.TEMPERATURE]`
+`[WEATHER.IS_AVAILABLE] [WEATHER.TEMPERATURE]` · `[CONFIGURATION.<id>]`(BooleanConfiguration 은 `"TRUE"`/`"FALSE"` 와 비교)
 함수: `round floor ceil clamp sin cos rad numberFormat("형식", x) subText(…)` 등.
 연산자: `+ - * / % == ? :` (`<` 는 없다 — `>` 를 뒤집어 쓴다). 식 안의 `<`·`&` 는 CDATA 로 감싼다.
 
@@ -177,6 +181,34 @@
 ```
 `%s` = 문자열, `%%` = 글자 그대로의 `%`. 숫자는 `numberFormat` 으로 문자열로 바꿔 넣는다.
 `<Template>` 에는 `<Parameter>` 가 **하나 이상** 있어야 한다(글자만 있는 Template 은 검증에서 막힌다).
+
+## 6-b. 잔디 배경 (꾸미기 토글)
+
+`UserConfigurations` 의 `BooleanConfiguration grassBg`(기본 `FALSE`)를 켜면 `grass_bg_layer` 가 깔린다.
+
+```xml
+<BooleanConfiguration id="grassBg" displayName="@string/config_grass_bg" defaultValue="FALSE"/>
+...
+<Group name="grass_bg_layer" x="0" y="0" width="450" height="450">
+  <Variant mode="AMBIENT" target="alpha" value="0"/>          <!-- AOD 에서는 언제나 숨김 -->
+  <Condition>
+    <Expressions>
+      <Expression name="grass_on"><![CDATA[[CONFIGURATION.grassBg] == "TRUE"]]></Expression>
+    </Expressions>
+    <Compare expression="grass_on">
+      <PartImage x="0" y="0" width="450" height="450"><Image resource="bg_grass_v0"/></PartImage>
+    </Compare>
+  </Condition>
+</Group>
+```
+
+- BooleanConfiguration 은 식에서 `"TRUE"`/`"FALSE"` 문자열로 비교한다(WFF 표준).
+  `UserConfigurations` 안의 선언은 자식이 없어야 한다(XSD) — 내용은 Scene 안 `Condition` 이 담당한다.
+- 그림은 `python3 tools/gen_assets.py background` 로 굽는다: 150×150 도트(한 칸 3px)를 NEAREST 로
+  450×450 으로 키운 **딥 네이비 밤하늘 + 딥 그린 잔디**. 시간 숫자·날짜·아이콘이 이기도록 일부러 어둡게
+  (가장 밝은 별·달도 `#7e7a62`) 그리고 꽃·풀포기는 낮은 채도로 몇 개만 둔다.
+- 순서: 다이얼(`PartDraw`) → **잔디** → `pokemon_stage` → `text_layer` → `time_layer`.
+  잔디는 포켓몬·글자보다 뒤라 무엇도 가리지 않는다.
 
 ## 7. 그림 리소스 규칙
 
@@ -195,7 +227,7 @@
 ## 8. 메모리 (Google Play 검사 기준)
 
 - 활성 화면 이미지 합계 **100MB 이하**, AOD **10MB 이하**.
-  지금 동시에 뜨는 것은 11마리 × 2프레임 × 64×64×4B ≈ 0.36MB + 글리프·아이콘 → 여유가 크다.
+  지금 동시에 뜨는 것은 11마리 × 2프레임 × 74×74×4B ≈ 0.48MB + 글리프·아이콘·배경(450×450×4B ≈ 0.8MB) → 여유가 크다.
 - 쓰지 않는 그림은 넣지 않는다. 무리 교대는 같은 그림을 다시 쓰는 방식이라 리소스가 늘지 않는다.
 
 ## 9. 검증 순서 (PR 올리기 전)

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 시계 화면 고르는 목록에 뜨는 이름 -->
+    <string name="watch_face_name">Pokémon Running</string>
+    <string name="app_name">Pokémon Watch Face</string>
+
+    <!-- 꾸미기(워치페이스 편집)에 뜨는 항목 이름 -->
+    <string name="config_time_color">Time color</string>
+    <string name="config_time_color_crayon">Crayon (multicolor)</string>
+    <string name="config_time_color_white">White (single color)</string>
+    <string name="config_grass_bg">Grass background</string>
+</resources>

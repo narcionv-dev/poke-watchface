@@ -34,10 +34,14 @@ BASELINE = 84
 TARGET_EM = 84
 SPACE_W = 14  # 띄어쓰기 글리프 폭(px)
 
-# 포켓몬 스프라이트 — 원본 48도트를 **최근접(NEAREST)** 으로 64px 에 맞춘다.
-# 2.2 는 82px 상자 대신 64px 상자를 쓴다(무대가 아담해져 가운데 시간이 넓어진다).
-# WFF 가 그릴 때 다시 줄이지 않도록 PNG 자체를 64px 로 넣어 픽셀 가장자리를 또렷하게 둔다.
-SPRITE_PX = 64
+# 포켓몬 스프라이트 — 원본 48도트를 **최근접(NEAREST)** 으로 74px 에 맞춘다.
+# 2.2 는 82px 상자 대신 64px 상자를 썼고, 2.2++ 는 실기기에서 조금 더 크게 보이도록 74px 로 키웠다.
+# WFF 가 그릴 때 다시 줄이지 않도록 PNG 자체를 74px 로 넣어 픽셀 가장자리를 또렷하게 둔다.
+SPRITE_PX = 74
+
+# 꾸미기 '잔디 배경' 토글용 450×450 도트 밤 잔디 — tools/gen_assets.py background 로 굽는다.
+BG_SRC = os.path.join(SRC, "bg_grass.png")
+BG_NAME = "bg_grass_v0"
 
 # 한글 요일 글리프 파일 이름(월_v0.png) → 리소스 이름(glyph_wd_mon_v0.png)
 WEEKDAY = {"월": "mon", "화": "tue", "수": "wed", "목": "thu", "금": "fri", "토": "sat", "일": "sun"}
@@ -125,6 +129,15 @@ def pack_sprites(write: bool) -> list[str]:
     return names
 
 
+def pack_background(write: bool) -> list[str]:
+    """배경 그림 — 450×450 그대로 넣는다(WFF 가 늘리거나 줄이지 않는다)."""
+    if not os.path.isfile(BG_SRC):
+        raise SystemExit("배경 원본이 없다 — python3 tools/gen_assets.py background")
+    if write:
+        Image.open(BG_SRC).convert("RGBA").save(os.path.join(OUT, f"{BG_NAME}.png"))
+    return [BG_NAME]
+
+
 def main() -> None:
     check = "--check" in sys.argv
     if not check:
@@ -135,10 +148,13 @@ def main() -> None:
     metrics = load_metrics()
     glyphs = pack_glyphs(metrics, write=not check)
     sprites = pack_sprites(write=not check)
-    bad = [n for n in glyphs + sprites if not n.replace("_", "").isalnum() or n[0].isdigit()]
+    backgrounds = pack_background(write=not check)
+    bad = [n for n in glyphs + sprites + backgrounds
+           if not n.replace("_", "").isalnum() or n[0].isdigit()]
     if bad:
         raise SystemExit(f"리소스 이름 규칙 위반: {bad}")
-    print(f"glyphs={len(glyphs)} sprites={len(sprites)} → {os.path.relpath(OUT, ROOT)}")
+    print(f"glyphs={len(glyphs)} sprites={len(sprites)} backgrounds={len(backgrounds)} "
+          f"→ {os.path.relpath(OUT, ROOT)}")
 
 
 if __name__ == "__main__":

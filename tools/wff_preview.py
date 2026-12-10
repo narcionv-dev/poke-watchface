@@ -22,6 +22,7 @@ OUT_RES = os.path.join(ROOT, "app", "src", "main", "res", "drawable", "preview.p
 OUT_DOC = os.path.join(ROOT, "docs", "preview.png")
 OUT_DIR = os.path.join(ROOT, "preview-out")
 OUT_DOWNLOADS = "/workspace/downloads"
+GRASS = os.path.join(DRAW, "bg_grass_v0.png")
 
 SIDE = 450
 C = SIDE / 2
@@ -94,6 +95,14 @@ def draw_dial(img: Image.Image) -> None:
     img.alpha_composite(glow)
 
     # 바깥 베젤 링·60칸 눈금은 걷어냈다 — 가운데로 번지는 OLED 다크 다이얼만 남는다.
+
+
+def draw_grass(img: Image.Image) -> None:
+    """꾸미기에서 잔디 배경을 켰을 때 — watchface.xml 의 grass_bg_layer 와 같은 자리(다이얼 위)."""
+    bg = Image.open(GRASS).convert("RGBA")
+    if bg.size != (SIDE, SIDE):
+        bg = bg.resize((SIDE, SIDE), Image.NEAREST)
+    img.alpha_composite(bg)
 
 
 def draw_stage(img: Image.Image, seconds_in_hour: float, frame: int = 0) -> None:
@@ -198,12 +207,15 @@ def draw_text_layer(img: Image.Image, month: int, day: int, weekday: str,
 def render(path: str, *, hour: int = 12, minute: int = 35, seconds: float = 30.0,
            month: int = 12, day: int = 10, weekday: str = "목",
            status: str = "8°  85%", steps: str = "4,520",
-           colors: list[str] | None = None, ambient: bool = False) -> Image.Image:
+           colors: list[str] | None = None, ambient: bool = False,
+           grass: bool = False) -> Image.Image:
     img = Image.new("RGBA", (SIDE, SIDE), (4, 6, 11, 255))
     draw_dial(img)
     if ambient:
         draw_text(img, f"{hour:02d}:{minute:02d}", gen.TIME_SIZE, BASELINE, AOD_TIME)
     else:
+        if grass:
+            draw_grass(img)
         draw_stage(img, hour * 3600 + minute * 60 + seconds)
         draw_text_layer(img, month, day, weekday, status, steps)
         draw_time(img, hour, minute, colors or CRAYON, seconds)
@@ -220,6 +232,8 @@ def main() -> None:
     crayon.save(os.path.join(OUT_DIR, "face-crayon.png"))
     render(os.path.join(OUT_DIR, "face-white.png"), colors=WHITE)
     render(os.path.join(OUT_DIR, "face-aod.png"), ambient=True)
+    grass = render(os.path.join(OUT_DIR, "face-grass.png"), colors=CRAYON, grass=True)
+    grass.save(os.path.join(OUT_DOWNLOADS, "poke-watchface-v2.2-grass.png"))
     render(os.path.join(OUT_DIR, "face-morning.png"), hour=8, minute=5, seconds=12,
            status="85%", steps="812", day=3)
     render(os.path.join(OUT_DIR, "face-neg.png"), hour=23, minute=8, seconds=41,

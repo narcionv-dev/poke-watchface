@@ -4,8 +4,8 @@
 `tools/wff_gen.py` 가 만든 x·y·scaleX 문자열을 **WFF 산술식 파서**로 읽어 시간을 흘려 보내며
 다음을 확인한다. 미리보기 그림이 아니라 기기에서 평가될 그 식을 그대로 계산하는 것이 요점이다.
 
-  1) 반지름이 125~184 (지시 하한·상한) 안에 있고 원형 가장자리(225)를 넘지 않는가 —
-     상한은 스프라이트 상자까지 따져 R + 32 <= 215 (R <= 183) 를 본다
+  1) 반지름이 125~179 (지시 하한·상한) 안에 있고 원형 가장자리(225)를 넘지 않는가 —
+     상한은 스프라이트 상자까지 따져 R + 37 <= 215 (R <= 178) 를 본다
   2) 스프라이트 잉크가 중앙 글자와 얼마나 가까이 오는가 (참고 — 2.2+ 는 숫자 코앞까지
      들어오는 것을 허용하고, 글자는 앞 레이어라 가려지지 않는다)
   3) 60초·분·시 경계에서 순간이동하지 않는가 (연속성)
@@ -33,9 +33,9 @@ DRAWABLE = os.path.join(ROOT, "app", "src", "main", "res", "drawable-nodpi")
 import wff_gen as GEN  # noqa: E402 — 무대 기하·글자 자리는 생성기와 같은 값을 쓴다
 
 C = GEN.C
-HALF = GEN.HALF               # 32 — 64px 스프라이트 상자의 반지름
-SAFE_MIN, SAFE_MAX = GEN.SAFE_MIN, GEN.SAFE_MAX      # 지시 밴드 128~183
-HARD_MIN, HARD_MAX = 125.0, 184.0                    # 검사 허용 범위 (홉 포함 실측)
+HALF = GEN.HALF               # 37 — 74px 스프라이트 상자의 반지름
+SAFE_MIN, SAFE_MAX = GEN.SAFE_MIN, GEN.SAFE_MAX      # 지시 밴드 128~178
+HARD_MIN, HARD_MAX = 125.0, 179.0                    # 검사 허용 범위 (홉 포함 실측)
 EDGE_LIMIT = 225.0 - 10.0                             # R + 32 <= 215 → 원형 가장자리 여유 10px
 STEP = 0.1                   # 검사 시간 간격(초)
 
@@ -227,12 +227,12 @@ _INK: dict[str, tuple[float, float, float, float]] = {}
 
 
 def ink(name: str):
-    """(좌, 위, 폭, 높이) — 82px 상자 안에서의 잉크 경계."""
+    """(좌, 위, 폭, 높이) — 스프라이트 상자 안에서의 잉크 경계."""
     if name not in _INK:
         from PIL import Image
         im = Image.open(os.path.join(DRAWABLE, f"spr_{name}_0.png")).convert("RGBA")
         left, top, right, bottom = im.getchannel("A").getbbox()
-        s = 64.0 / im.width
+        s = GEN.SPRITE / im.width
         _INK[name] = (left * s, top * s, (right - left) * s, (bottom - top) * s)
     return _INK[name]
 
@@ -337,7 +337,7 @@ def check() -> int:
                 if r + HALF > EDGE_LIMIT + 0.01:
                     problems.append(
                         f"원형 가장자리 침범: {p['species']} @{t:.1f}s "
-                        f"(R {r:.1f} + 32 > {EDGE_LIMIT:g})")
+                        f"(R {r:.1f} + {HALF:g} > {EDGE_LIMIT:g})")
                 rect = ink_rect(x, y, p["species"])
                 rects.append((p["species"], rect))
                 for name, tx, ty, tw, th in texts:

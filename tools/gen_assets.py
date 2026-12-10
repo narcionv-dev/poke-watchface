@@ -128,6 +128,85 @@ def cmd_digits_only(digits=None):
     _save_glyphs(glyphs._crop_all(fresh), "digit glyphs")
 
 
+def cmd_background():
+    """450×450 도트 밤 잔디 배경(bg_grass) — 꾸미기 '잔디 배경' 토글용.
+
+    시간 숫자(110px 파스텔)와 날짜·아이콘을 이기지 않도록 어두운 톤으로만 그린다:
+    위 2/3 는 딥 네이비 밤하늘(별 몇 개 + 흐린 달), 아래 1/3 은 딥 그린 잔디(풀포기·작은 꽃).
+    도트 한 칸을 3px 로 두고 마지막에 NEAREST 로 3배 확대해 모서리가 또렷한 픽셀 그림이 된다.
+    """
+    import math
+    import random
+
+    rnd = random.Random(20221210)
+    cell = 3
+    n = 450 // cell
+    horizon = 96
+
+    def grass_top(x: int) -> int:
+        """들쭉날쭉한 잔디 경계 — 완전한 수평선을 피한다."""
+        return horizon + int(round(3 * math.sin(x / 9.0) + 2 * math.sin(x / 17.0 + 1.3)))
+
+    px = Image.new("RGB", (n, n), (0, 0, 0)).load()
+
+    for x in range(n):
+        top = grass_top(x)
+        for y in range(n):
+            if y < top:
+                t = y / max(1, horizon - 1)
+                px[x, y] = (round(5 + 11 * t), round(9 + 17 * t), round(18 + 26 * t))
+            else:
+                t = (y - top) / max(1, n - 1 - top)
+                band = 3 if (y - top) % 6 < 3 else 0          # 가로 줄무늬로 잔디 결
+                px[x, y] = (20 - round(13 * t) + band,
+                            44 - round(24 * t) + band,
+                            33 - round(18 * t) + band)
+
+    # 별 — 밤하늘 위쪽에만, 은은하게
+    star_colors = [(52, 66, 96), (52, 66, 96), (70, 88, 120), (92, 112, 148)]
+    for _ in range(46):
+        sx = rnd.randrange(4, n - 4)
+        sy = rnd.randrange(4, horizon - 14)
+        px[sx, sy] = rnd.choice(star_colors)
+
+    # 달 — 오른쪽 위, 흐린 크림빛(중앙 시간보다 어둡게)
+    mx, my, mr = 116, 24, 4
+    for dy in range(-mr - 1, mr + 2):
+        for dx in range(-mr - 1, mr + 2):
+            d = math.hypot(dx, dy)
+            if d <= mr - 1:
+                px[mx + dx, my + dy] = (126, 122, 98)
+            elif d <= mr:
+                px[mx + dx, my + dy] = (96, 94, 78)
+            elif d <= mr + 1:
+                px[mx + dx, my + dy] = (40, 48, 60)
+
+    # 잔디 포기 — 경계에서 아래로 2~4칸 자란 밝은 초록
+    for x in range(2, n - 2):
+        if rnd.random() < 0.42:
+            top = grass_top(x)
+            height = rnd.randrange(2, 5)
+            for k in range(height):
+                if top + k < n:
+                    shade = 62 - 8 * k
+                    px[x, top + k] = (shade - 30, shade, shade - 16)
+
+    # 작은 꽃·풀씨 — 아주 드물게, 채도를 낮춰서
+    flower_colors = [(118, 92, 116), (122, 110, 80), (100, 120, 110), (110, 86, 96)]
+    for _ in range(18):
+        fx = rnd.randrange(3, n - 3)
+        fy = rnd.randrange(grass_top(fx) + 6, n - 3)
+        px[fx, fy] = rnd.choice(flower_colors)
+        if rnd.random() < 0.5:
+            px[fx, fy + 1] = (18, 40, 30)
+
+    img = Image.new("RGB", (n, n))
+    img.putdata([px[x, y] for y in range(n) for x in range(n)])
+    big = img.resize((450, 450), Image.NEAREST)
+    big.save(os.path.join(ASSETS, "bg_grass.png"))
+    print("background:", big.size, os.path.join(ASSETS, "bg_grass.png"))
+
+
 def _checker(w: int, h: int, cell: int) -> Image.Image:
     """사용자가 보낸 참고 이미지처럼 회색 체크 판 — 투명 배경 검수용."""
     im = Image.new("RGB", (w, h), (255, 255, 255))
@@ -194,6 +273,7 @@ if __name__ == "__main__":
         "weekday": cmd_weekday,
         "signs": cmd_signs,
         "icons": cmd_icons,
+        "background": cmd_background,
         "digits_only": cmd_digits_only,
         "digit3": lambda: cmd_digits_only([3]),
         "contact": cmd_contact,
