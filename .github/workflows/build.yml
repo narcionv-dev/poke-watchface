@@ -13,7 +13,7 @@ jobs:
   build:
     name: 테스트 · APK
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
 
     steps:
       - uses: actions/checkout@v4
@@ -25,11 +25,16 @@ jobs:
           java-version: "17"
           cache: gradle
 
-      - name: Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: 플랫폼 설치
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null
+      # GitHub ubuntu 러너에는 Android SDK가 이미 깔려 있다.
+      # compileSdk 34가 없을 때만 내려받는다 (setup-android 액션은 최근 러너에서 실패한다).
+      - name: Android SDK 확인
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          ls "$ANDROID_HOME/platforms" || true
+          if [ ! -d "$ANDROID_HOME/platforms/android-34" ]; then
+            yes | sdkmanager --licenses > /dev/null 2>&1 || true
+            sdkmanager "platforms;android-34" "build-tools;34.0.0"
+          fi
 
       - name: 단위 테스트
         run: ./gradlew testDebugUnitTest --no-daemon --stacktrace
