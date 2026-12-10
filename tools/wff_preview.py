@@ -54,6 +54,9 @@ STATUS_COLOR = "#e8dcc0"
 # watchface.xml 의 그림자 파트와 같은 값 — 밝은 잔디 위에서 글자가 묻히지 않도록
 # 같은 글자를 진초록으로 네 방향(위·아래·왼·오른)에 한 번씩 깔아 테두리처럼 쓴다.
 SHADOW = (0x10, 0x33, 0x12, 0x99)     # 진초록 60% (AARRGGBB #99103312)
+# 오전/오후 배지 테두리는 watchface.xml 과 같은 더 진한 진초록(#e6103312 → 90%)
+# Pillow 는 8자리 hex 를 RGBA 순서로 읽으므로(우리 XML 은 AARRGGBB) 튜플로 넘긴다.
+AMPM_SHADOW_INK = (0x10, 0x33, 0x12, 0xe6)
 TIME_SHADOW = 3                        # 시간 숫자(110px) 테두리 두께
 INFO_SHADOW = 2                        # 날짜·날씨·걸음수 테두리 두께
 
@@ -204,7 +207,7 @@ def draw_time(img: Image.Image, hour: int, minute: int, colors: list[str],
     left = C + time_width(hour, minute, hour24) / 2 + gen.AMPM_GAP
     draw_text(img, "AM" if hour < 12 else "PM", gen.AMPM_SIZE,
               gen.AMPM_Y + 84 * gen.AMPM_SIZE / 97, gen.AMPM_COLOR,
-              left=left, shadow=gen.AMPM_SHADOW, shadow_color=gen.AMPM_INK)
+              left=left, shadow=gen.AMPM_SHADOW, shadow_color=AMPM_SHADOW_INK)
 
 
 def draw_icon(img: Image.Image, resource: str, x: int, y: int, w: int, h: int,
