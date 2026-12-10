@@ -145,6 +145,7 @@ adb install -r app-debug.apk          # 워치에 연결된 adb
 python3 tools/gen_assets.py sprites   # 원본 내려받기 + 스프라이트 생성
 python3 tools/gen_assets.py contact   # 54종 × 2프레임 검수 시트(docs/sprites.png)
 python3 tools/gen_assets.py weekday   # 요일 한글 글리프만 다시 생성
+python3 tools/gen_assets.py digit3    # 숫자 하나만 다시 생성(예: 3) — 나머지 숫자는 그대로 둔다
 python3 tools/wff_pack.py             # ★ res/drawable-nodpi 로 패킹 (이후 필수)
 ```
 

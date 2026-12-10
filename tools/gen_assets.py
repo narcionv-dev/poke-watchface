@@ -115,10 +115,14 @@ def cmd_icons():
     _save_glyphs(glyphs.build_icons(), "pixel icons")
 
 
-def cmd_digits_only():
-    """숫자 0~9 변형만 다시 만든다 — 손글씨 모양을 다듬을 때."""
+def cmd_digits_only(digits=None):
+    """숫자 변형만 다시 만든다 — 손글씨 모양을 다듬을 때.
+
+    손글씨 변형은 난수라서 0~9 를 통째로 다시 굽으면 상관없는 숫자까지 모양이 바뀐다.
+    한 숫자만 고칠 때는 `digit3` 처럼 그 숫자만 굽는다.
+    """
     fresh = {}
-    for d in range(10):
+    for d in (range(10) if digits is None else digits):
         for v in range(4):
             fresh[f"d{d}_v{v}"] = glyphs._digit(str(d), v)
     _save_glyphs(glyphs._crop_all(fresh), "digit glyphs")
@@ -191,6 +195,7 @@ if __name__ == "__main__":
         "signs": cmd_signs,
         "icons": cmd_icons,
         "digits_only": cmd_digits_only,
+        "digit3": lambda: cmd_digits_only([3]),
         "contact": cmd_contact,
         "digits": cmd_digits,
     }[cmd]()
