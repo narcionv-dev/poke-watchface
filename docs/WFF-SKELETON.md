@@ -35,8 +35,7 @@
   </UserConfigurations>
   <BitmapFonts> crayon 26자 </BitmapFonts>
   <Scene backgroundColor="#ff04060b">
-    PartDraw …                                    다이얼(방사형 그라데이션) → 베젤 링 2줄
-    Group index_ticks                             눈금 60칸 (AOD 에서 alpha 120)
+    PartDraw …                                    다이얼(방사형 그라데이션)
     Group pokemon_stage   [AMBIENT alpha 0]       54마리 · 네 무리 (GENERATED)
     Group text_layer      [AMBIENT alpha 0]       날짜(요일 7갈래) · 날씨/배터리 · 걸음수
     Group time_layer      [AMBIENT alpha 0]       시간 숫자 5칸 (GENERATED)
@@ -136,7 +135,7 @@
 
 | 태그 | 쓰임 | 이 파일의 예 |
 |---|---|---|
-| `<PartDraw>` + `<Ellipse>/<Line>` + `<Stroke>` | 배경·링·눈금 | `Stroke` 안에 `<RadialGradient>/<SweepGradient>` |
+| `<PartDraw>` + `<Ellipse>` + `<Fill>` | 배경 | `Fill` 안에 `<RadialGradient>` |
 | `angle` 속성 (PartDraw/Group/PartImage) | 회전. **pivot 기본값 = 요소 중심** | 450×450 PartDraw 에 `angle="30"` → 중심(225,225) 기준 |
 | `<Group>` | 묶어서 alpha/이동/회전 | `time_layer` 에 `Variant AMBIENT alpha=0` |
 | `<Variant mode="AMBIENT" target="…" value="…"/>` | AOD 에서 속성 바꾸기 | `alpha=0` 으로 숨기기 |

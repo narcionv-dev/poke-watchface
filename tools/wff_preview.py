@@ -93,22 +93,7 @@ def draw_dial(img: Image.Image) -> None:
                          round(49 * (1 - t) + 10 * t), round(255 * (1 - t) ** 1.5)))
     img.alpha_composite(glow)
 
-    dial = ImageDraw.Draw(img)
-    ring = STAGE_R + SIDE * 0.006
-    dial.ellipse([C - ring, C - ring, C + ring, C + ring], outline=(226, 210, 165, 210), width=2)
-    dial.ellipse([C - ring + 6, C - ring + 6, C + ring - 6, C + ring - 6],
-                 outline=(170, 185, 200, 150), width=2)
-    dial.ellipse([C - (ring - 5.8), C - (ring - 5.8), C + (ring - 5.8), C + (ring - 5.8)],
-                 outline=(191, 203, 217, 100), width=1)
-    for i in range(60):
-        major = i % 5 == 0
-        a = math.radians(i * 6 - 90)
-        r0 = ring - 0.7
-        r1 = r0 - (8.55 if major else 3.8)
-        dial.line([C + math.cos(a) * r0, C + math.sin(a) * r0,
-                   C + math.cos(a) * r1, C + math.sin(a) * r1],
-                  fill=(232, 210, 160, 168) if major else (198, 178, 132, 66),
-                  width=2 if major else 1)
+    # 바깥 베젤 링·60칸 눈금은 걷어냈다 — 가운데로 번지는 OLED 다크 다이얼만 남는다.
 
 
 def draw_stage(img: Image.Image, seconds_in_hour: float, frame: int = 0) -> None:

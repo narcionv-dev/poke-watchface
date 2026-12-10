@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.io.File;
@@ -115,6 +116,25 @@ public class WffSkeletonTest {
     // ------------------------------------------------------------------
     // 2.0 — 무대(54종 · 네 무리), 시간 숫자 자리별 색, 요일, AOD
     // ------------------------------------------------------------------
+
+    @Test
+    public void dialHasNoBezelRingOrIndexTicks() throws Exception {
+        // 2.1 — 바깥 베젤 링(금·은 스윕 두 줄)과 60칸 눈금을 걷어내고 OLED 다크 다이얼만 남긴다.
+        Document doc = parse(WATCHFACE);
+        assertNull("index_ticks 묶음은 없어야 한다", group(doc, "index_ticks"));
+        assertEquals("눈금 선(Line)은 하나도 없어야 한다", 0, doc.getElementsByTagName("Line").getLength());
+        Element scene = (Element) doc.getElementsByTagName("Scene").item(0);
+        List<Element> parts = children(scene, "PartDraw");
+        assertEquals("다이얼은 방사형 그라데이션 PartDraw 하나뿐이어야 한다", 1, parts.size());
+        Element dial = parts.get(0);
+        assertEquals(1, children(children(dial, "Ellipse").get(0), "Fill").size());
+        Element gradient = children(children(children(dial, "Ellipse").get(0), "Fill").get(0),
+                "RadialGradient").get(0);
+        assertEquals("가운데로 번지는 딥 네이비",
+                "#ff121c31 #ff0a0f1b #ff05080f #ff03050a", gradient.getAttribute("colors"));
+        assertEquals("링·눈금 색(SweepGradient)은 남지 않는다", 0,
+                doc.getElementsByTagName("SweepGradient").getLength());
+    }
 
     @Test
     public void stageHasFiveHerdsOfTenToEleven() throws Exception {
