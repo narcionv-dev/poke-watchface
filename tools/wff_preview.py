@@ -38,6 +38,7 @@ GLYPH = {
     "월": "glyph_wd_mon_v0", "화": "glyph_wd_tue_v0", "수": "glyph_wd_wed_v0",
     "목": "glyph_wd_thu_v0", "금": "glyph_wd_fri_v0", "토": "glyph_wd_sat_v0",
     "일": "glyph_wd_sun_v0",
+    "A": "glyph_a_v0", "M": "glyph_m_v0", "P": "glyph_p_v0",
 }
 
 # 꾸미기 두 가지 — watchface.xml 의 ColorConfiguration 과 같은 값
@@ -76,7 +77,7 @@ def tinted(ch: str, size: float, color: str) -> Image.Image:
 
 def draw_text(img: Image.Image, text: str, size: float, baseline: float, color,
               left: float | None = None, colors: list[str] | None = None,
-              shadow: int = 0) -> None:
+              shadow: int = 0, shadow_color=None) -> None:
     """shadow>0 이면 같은 글자를 SHADOW 색으로 네 방향에 shadow px 씩 깔아 테두리로 쓴다."""
     width = sum(glyph(ch).width * size / 97.0 for ch in text)
     x0 = C - width / 2 if left is None else left
@@ -88,7 +89,7 @@ def draw_text(img: Image.Image, text: str, size: float, baseline: float, color,
         x = x0
         for ch in text:
             if ch != " ":
-                g = tinted(ch, size, SHADOW)
+                g = tinted(ch, size, shadow_color or SHADOW)
                 img.alpha_composite(g, (round(x + dx), round(top + dy)))
             x += glyph(ch).width * size / 97.0
     x = x0
@@ -136,30 +137,49 @@ def draw_stage(img: Image.Image, seconds_in_hour: float, frame: int = 0) -> None
         img.alpha_composite(sp, (round(cx - gen.HALF), round(cy - gen.HALF)))
 
 
-def digit_centers(hour: int, minute: int) -> list[float]:
-    """wff_gen.time_digits_block 과 같은 식으로 자리별 중심 x 를 계산."""
-    def w(d: int) -> float:
-        return gen.DIGIT_PX[d]
+def hour_digits(hour: int, hour24: bool) -> tuple[int | None, int]:
+    """(시 십의 자리, 시 일의 자리) — 12시간제(기본)는 1~12 에 앞자리 0 없음."""
+    if hour24:
+        return hour // 10, hour % 10
+    h12 = hour % 12 or 12
+    return (1 if h12 >= 10 else None), h12 % 10
 
-    d = [hour // 10, hour % 10, minute // 10, minute % 10]
-    total = w(d[0]) + w(d[1]) + gen.COLON_PX + w(d[2]) + w(d[3])
+
+def time_width(hour: int, minute: int, hour24: bool = False) -> float:
+    tens, units = hour_digits(hour, hour24)
+    w0 = 0.0 if tens is None else gen.DIGIT_PX[tens]
+    return (w0 + gen.DIGIT_PX[units] + gen.COLON_PX
+            + gen.DIGIT_PX[minute // 10] + gen.DIGIT_PX[minute % 10])
+
+
+def digit_centers(hour: int, minute: int, hour24: bool = False) -> list[float]:
+    """wff_gen.time_digits_block 과 같은 식으로 자리별 중심 x 를 계산."""
+    tens, units = hour_digits(hour, hour24)
+    w = [0.0 if tens is None else gen.DIGIT_PX[tens], gen.DIGIT_PX[units],
+         gen.DIGIT_PX[minute // 10], gen.DIGIT_PX[minute % 10]]
+    total = sum(w) + gen.COLON_PX
     left = C - total / 2
-    centers = [left + w(d[0]) / 2,
-               left + w(d[0]) + w(d[1]) / 2,
-               left + w(d[0]) + w(d[1]) + gen.COLON_PX / 2,
-               left + w(d[0]) + w(d[1]) + gen.COLON_PX + w(d[2]) / 2,
-               left + w(d[0]) + w(d[1]) + gen.COLON_PX + w(d[2]) + w(d[3]) / 2]
+    centers = [left + w[0] / 2,
+               left + w[0] + w[1] / 2,
+               left + w[0] + w[1] + gen.COLON_PX / 2,
+               left + w[0] + w[1] + gen.COLON_PX + w[2] / 2,
+               left + w[0] + w[1] + gen.COLON_PX + w[2] + w[3] / 2]
     return centers
 
 
 def draw_time(img: Image.Image, hour: int, minute: int, colors: list[str],
-              seconds: float, wobble: bool = True) -> None:
+              seconds: float, wobble: bool = True, hour24: bool = False) -> None:
+    tens, units = hour_digits(hour, hour24)
     if not wobble:
-        draw_text(img, f"{hour:02d}:{minute:02d}", gen.TIME_SIZE, BASELINE, colors[0])
+        shown = f"{hour:02d}:{minute:02d}" if hour24 else f"{hour % 12 or 12}:{minute:02d}"
+        draw_text(img, shown, gen.TIME_SIZE, BASELINE, colors[0])
         return
-    chars = [str(hour // 10), str(hour % 10), ":", str(minute // 10), str(minute % 10)]
+    chars = ["" if tens is None else str(tens), str(units), ":",
+             str(minute // 10), str(minute % 10)]
     box_top = BASELINE - 84 * gen.TIME_SIZE / 97.0
-    for k, (ch, cx) in enumerate(zip(chars, digit_centers(hour, minute))):
+    for k, (ch, cx) in enumerate(zip(chars, digit_centers(hour, minute, hour24))):
+        if not ch:
+            continue
         ax, ay, aa, fx, fy, ph = gen.WOBBLE[k]
         t = seconds % 60
         dx = ax * math.sin(math.radians(fx * t + ph))
@@ -177,6 +197,14 @@ def draw_time(img: Image.Image, hour: int, minute: int, colors: list[str],
             else:
                 img.alpha_composite(g, (round(cx + dx + ox - g.width / 2),
                                         round(box_top + dy + oy)))
+
+    if hour24:
+        return
+    # 오전/오후 배지 — watchface.xml 의 ampm 파트와 같은 자리(시간 오른쪽 위, size 33)
+    left = C + time_width(hour, minute, hour24) / 2 + gen.AMPM_GAP
+    draw_text(img, "AM" if hour < 12 else "PM", gen.AMPM_SIZE,
+              gen.AMPM_Y + 84 * gen.AMPM_SIZE / 97, gen.AMPM_COLOR,
+              left=left, shadow=gen.AMPM_SHADOW, shadow_color=gen.AMPM_INK)
 
 
 def draw_icon(img: Image.Image, resource: str, x: int, y: int, w: int, h: int,
@@ -246,17 +274,18 @@ def render(path: str, *, hour: int = 12, minute: int = 35, seconds: float = 30.0
            month: int = 12, day: int = 10, weekday: str = "목",
            status: str = "8°  85%", steps: str = "4,520",
            colors: list[str] | None = None, ambient: bool = False,
-           grass: bool = False) -> Image.Image:
+           grass: bool = False, hour24: bool = False) -> Image.Image:
     img = Image.new("RGBA", (SIDE, SIDE), (4, 6, 11, 255))
     draw_dial(img)
     if ambient:
-        draw_text(img, f"{hour:02d}:{minute:02d}", gen.TIME_SIZE, BASELINE, AOD_TIME)
+        shown = f"{hour:02d}:{minute:02d}" if hour24 else f"{hour % 12 or 12}:{minute:02d}"
+        draw_text(img, shown, gen.TIME_SIZE, BASELINE, AOD_TIME)
     else:
         if grass:
             draw_grass(img)
         draw_stage(img, hour * 3600 + minute * 60 + seconds)
         draw_text_layer(img, month, day, weekday, status, steps)
-        draw_time(img, hour, minute, colors or CRAYON, seconds)
+        draw_time(img, hour, minute, colors or CRAYON, seconds, hour24=hour24)
     out = img.convert("RGB")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     out.save(path)
@@ -268,10 +297,20 @@ def main() -> None:
     crayon = render(OUT_RES, colors=CRAYON)
     crayon.save(OUT_DOC)
     crayon.save(os.path.join(OUT_DIR, "face-crayon.png"))
+    # 2.2.2 기본값 — 12시간제(앞자리 0 생략) + 오른쪽 위 AM/PM. 예: 8:32 PM
+    render(os.path.join(OUT_DIR, "face-12h.png"), hour=20, minute=32, seconds=30,
+           status="8°  85%", steps="4,520", colors=CRAYON)
+    render(os.path.join(OUT_DIR, "face-12h-morning.png"), hour=8, minute=32, seconds=12,
+           status="-2°  96%", steps="1,208", day=11, weekday="금", colors=CRAYON)
+    render(os.path.join(OUT_DIR, "face-24h.png"), hour=20, minute=32, seconds=30,
+           hour24=True, colors=CRAYON)
     render(os.path.join(OUT_DIR, "face-white.png"), colors=WHITE)
     render(os.path.join(OUT_DIR, "face-aod.png"), ambient=True)
+    render(os.path.join(OUT_DIR, "face-aod-24h.png"), ambient=True, hour24=True)
     grass = render(os.path.join(OUT_DIR, "face-grass.png"), colors=CRAYON, grass=True)
     grass.save(os.path.join(OUT_DOWNLOADS, "poke-watchface-v2.2-grass.png"))
+    render(os.path.join(OUT_DIR, "face-12h-grass.png"), hour=8, minute=32, seconds=30,
+           colors=CRAYON, grass=True)
     render(os.path.join(OUT_DIR, "face-morning.png"), hour=8, minute=5, seconds=12,
            status="85%", steps="812", day=3)
     render(os.path.join(OUT_DIR, "face-neg.png"), hour=23, minute=8, seconds=41,

@@ -31,8 +31,11 @@ import org.w3c.dom.NodeList;
  * aapt2 규칙(소문자·숫자·밑줄, 숫자로 시작 금지)을 지키는지 4) BitmapFont 글리프 상자 높이가 모두
  * 같은지 (베이스라인 정렬이 깨지면 기기에서 기호가 엉뚱한 높이에 붙는다)
  *
- * <p>2.2.1 (versionCode 9) — 모던 픽셀·파스텔 리디자인: 64px 스프라이트 · 110px 시간 · 35px 날짜 ·
- * 하단 정보의 픽셀 아이콘(해·배터리·발도장)을 검사한다.
+ * <p>2.2.1 (versionCode 9) — 모던 픽셀·파스텔 리디자인: 110px 시간 · 35px 날짜 · 하단 정보의 픽셀
+ * 아이콘(해·배터리·발도장).
+ *
+ * <p>2.2.2 (versionCode 10) — 84px 스프라이트 · 12시간제 기본(앞자리 0 생략 · 오른쪽 위 AM/PM) ·
+ * 꾸미기 '24시간제' 토글을 검사한다.
  */
 public class WffSkeletonTest {
 
@@ -185,8 +188,8 @@ public class WffSkeletonTest {
         for (int i = 0; i < parts.getLength(); i++) {
             Element part = (Element) parts.item(i);
             String name = part.getAttribute("name");
-            assertEquals("스프라이트는 74×74", "74", part.getAttribute("width"));
-            assertEquals("74", part.getAttribute("height"));
+            assertEquals("스프라이트는 84×84", "84", part.getAttribute("width"));
+            assertEquals("84", part.getAttribute("height"));
             List<Element> controllers = children(part, "AnimationController");
             assertEquals(1, controllers.size());
             assertEquals("ON_VISIBLE", controllers.get(0).getAttribute("play"));
@@ -211,11 +214,11 @@ public class WffSkeletonTest {
             String x = transform(part, "x");
             String y = transform(part, "y");
             String scaleX = transform(part, "scaleX");
-            // 상자 좌상단(188 = 225 - 37) + 반지름 파동 + 각도 → 사인/코사인으로 돈다
-            assertTrue(where + " x 는 188(상자 좌상단)에서 시작해야 한다: " + x,
-                    x.startsWith("188 + ("));
+            // 상자 좌상단(183 = 225 - 42) + 반지름 파동 + 각도 → 사인/코사인으로 돈다
+            assertTrue(where + " x 는 183(상자 좌상단)에서 시작해야 한다: " + x,
+                    x.startsWith("183 + ("));
             assertTrue(where + " x 에 반지름 파동(R0 + A * sin) 이 있어야 한다",
-                    x.matches("^188 \\+ \\([0-9.]+ \\+ [0-9.]+ \\* sin\\(rad\\(.*"));
+                    x.matches("^183 \\+ \\([0-9.]+ \\+ [0-9.]+ \\* sin\\(rad\\(.*"));
             assertTrue(where + " x 는 각도(사인)로 움직인다", x.contains("* sin(rad("));
             assertTrue(where + " y 는 각도(코사인)로 움직인다", y.contains("* cos(rad("));
             assertTrue(where + " y 에 홉이 있어야 한다", y.contains("- (") && y.contains("sin(rad("));
@@ -229,13 +232,13 @@ public class WffSkeletonTest {
 
     @Test
     public void orbitRadiusUsesTheWideFreeBand() throws Exception {
-        // 2.2+ — 반지름 밴드를 128~178px 로 크게 넓혔다. 파동의 끝(R0 ± A)이 125~178 안이고,
-        // 진폭은 아이마다 14~26px 로 크게 다르다. 74px 상자(반지름 37)라 바깥 끝 178 + 37 = 215
-        // 로 원형 가장자리(225)에 10px 여유가 남는다.
+        // 2.2.2 — 스프라이트가 84px(반지름 42)로 커져 반지름 밴드를 128~170px 로 당겼다.
+        // 파동의 끝(R0 ± A)은 128~170 안이고, 진폭은 아이마다 14~26px 로 크게 다르다.
+        // 홉(2.5px)까지 더해도 170 + 2.5 + 42 = 214.5 <= 215 로 원형 가장자리(225)에 여유가 남는다.
         Document doc = parse(WATCHFACE);
         NodeList parts = doc.getElementsByTagName("PartAnimatedImage");
         Pattern radius = Pattern.compile(
-                "^188 \\+ \\(([0-9.]+) \\+ ([0-9.]+) \\* sin\\(rad\\(");
+                "^183 \\+ \\(([0-9.]+) \\+ ([0-9.]+) \\* sin\\(rad\\(");
         double minAmp = 1e9;
         double maxAmp = 0.0;
         double innermost = 1e9;
@@ -249,8 +252,8 @@ public class WffSkeletonTest {
             double amp = Double.parseDouble(m.group(2));
             assertTrue(part.getAttribute("name") + " 반지름 안쪽 끝이 125px 미만: " + (r0 - amp),
                     r0 - amp >= 125.0);
-            assertTrue(part.getAttribute("name") + " 반지름 바깥쪽 끝이 178px 초과: " + (r0 + amp),
-                    r0 + amp <= 178.0);
+            assertTrue(part.getAttribute("name") + " 반지름 바깥쪽 끝이 170px 초과: " + (r0 + amp),
+                    r0 + amp <= 170.5);
             assertTrue(part.getAttribute("name") + " 진폭이 14px 미만: " + amp, amp >= 14.0);
             assertTrue(part.getAttribute("name") + " 진폭이 26px 초과: " + amp, amp <= 26.0);
             minAmp = Math.min(minAmp, amp);
@@ -262,8 +265,8 @@ public class WffSkeletonTest {
         assertTrue("진폭이 한두 가지면 다 같이 움직인다: " + amplitudes, amplitudes.size() >= 4);
         assertTrue("진폭의 폭이 좁다: " + minAmp + "~" + maxAmp, maxAmp - minAmp >= 6.0);
         assertTrue("시계 근처까지 들어오는 아이가 없다: " + innermost, innermost <= 133.0);
-        assertTrue("바깥까지 나가는 아이가 없다: " + outermost, outermost >= 172.0);
-        assertTrue("스프라이트가 원형 가장자리를 넘는다: " + outermost, outermost + 37.0 <= 215.0);
+        assertTrue("바깥까지 나가는 아이가 없다: " + outermost, outermost >= 168.0);
+        assertTrue("스프라이트가 원형 가장자리를 넘는다: " + outermost, outermost + 42.0 <= 215.0);
     }
 
     @Test
@@ -404,10 +407,10 @@ public class WffSkeletonTest {
             // 색은 바깥 PartText/PartImage 의 tintColor 로만 준다 (WFF v2 가 실제로 따르는 자리)
             assertEquals(pair[0] + " tintColor", pair[1], part.getAttribute("tintColor"));
         }
-        // 네 자리가 [HOUR_0_23]/[MINUTE] 을 십의 자리·일의 자리로 나눠 그린다
+        // 시 자리는 12시간제 [HOUR_1_12] / 24시간제 [HOUR_0_23], 분은 [MINUTE] 을 나눠 그린다
         String all = read(WATCHFACE);
-        for (String piece : new String[]{"floor([HOUR_0_23] / 10)", "[HOUR_0_23] % 10",
-                "floor([MINUTE] / 10)", "[MINUTE] % 10"}) {
+        for (String piece : new String[]{"[HOUR_1_12]", "floor([HOUR_0_23] / 10)",
+                "[HOUR_0_23] % 10", "floor([MINUTE] / 10)", "[MINUTE] % 10"}) {
             assertTrue("자리 식이 없다: " + piece, all.contains(piece));
         }
     }
@@ -479,7 +482,8 @@ public class WffSkeletonTest {
     @Test
     public void interactiveTimeWobblesButAmbientTimeDoesNot() throws Exception {
         Document doc = parse(WATCHFACE);
-        for (String name : new String[]{"digit_h1", "digit_h2", "colon", "digit_m1", "digit_m2"}) {
+        for (String name : new String[]{"digit_h1", "digit_h2", "colon", "digit_m1", "digit_m2",
+                "ampm"}) {
             Element part = partByName(doc, name);
             for (String target : new String[]{"x", "y", "angle"}) {
                 String value = transform(part, target);
@@ -488,17 +492,25 @@ public class WffSkeletonTest {
                         value.contains("[SECOND_MILLISECOND]"));
             }
         }
-        // AOD 시간은 흔들림 없는 한 벌 — Transform 이 없고 AMBIENT 에서만 alpha 255
-        Element clock = (Element) doc.getElementsByTagName("DigitalClock").item(0);
-        NodeList timeTexts = clock.getElementsByTagName("TimeText");
-        assertEquals(1, timeTexts.getLength());
-        Element timeText = (Element) timeTexts.item(0);
-        assertEquals("Transform 이 없어야 한다", 0, children(timeText, "Transform").size());
-        assertEquals("0", timeText.getAttribute("alpha"));
-        Element variant = children(timeText, "Variant").get(0);
-        assertEquals("AMBIENT", variant.getAttribute("mode"));
-        assertEquals("255", variant.getAttribute("value"));
-        assertFalse("AOD 시간은 흔들리지 않는다", timeText.getTextContent().contains("SECOND"));
+        // AOD 시간은 흔들림 없는 한 벌 — Transform 이 없고 AMBIENT 에서만 alpha 255.
+        // 2.2.2 — hourFormat 은 리터럴 enum 이라 식을 못 써서 12/24 두 벌을 조건으로 가른다.
+        NodeList clocks = doc.getElementsByTagName("DigitalClock");
+        assertEquals("AOD 시계는 12시간제·24시간제 두 벌", 2, clocks.getLength());
+        Set<String> formats = new TreeSet<>();
+        for (int i = 0; i < clocks.getLength(); i++) {
+            Element clock = (Element) clocks.item(i);
+            NodeList timeTexts = clock.getElementsByTagName("TimeText");
+            assertEquals(1, timeTexts.getLength());
+            Element timeText = (Element) timeTexts.item(0);
+            assertEquals("Transform 이 없어야 한다", 0, children(timeText, "Transform").size());
+            assertEquals("0", timeText.getAttribute("alpha"));
+            Element variant = children(timeText, "Variant").get(0);
+            assertEquals("AMBIENT", variant.getAttribute("mode"));
+            assertEquals("255", variant.getAttribute("value"));
+            assertFalse("AOD 시간은 흔들리지 않는다", timeText.getTextContent().contains("SECOND"));
+            formats.add(timeText.getAttribute("hourFormat"));
+        }
+        assertEquals("AOD 는 12시간제와 24시간제를 모두 갖는다", "12 24", String.join(" ", formats));
     }
 
     @Test
@@ -586,19 +598,19 @@ public class WffSkeletonTest {
 
     @Test
     public void spritesAreSmallEnoughToLeaveTheEdgeClear() throws Exception {
-        // 74px 상자 · 궤도 바깥 끝 178px → 원(반지름 225)까지 10px 여유 (지시: R + 37 <= 215)
-        double half = 74 / 2.0;
-        double margin = 225.0 - (178.0 + half);
+        // 84px 상자 · 궤도 바깥 끝 170px → 원(반지름 225)까지 13px 여유 (지시: R + 42 <= 215)
+        double half = 84 / 2.0;
+        double margin = 225.0 - (170.0 + half);
         assertTrue("가장자리 여유가 10px 미만: " + margin, margin >= 10.0);
 
         Document doc = parse(WATCHFACE);
         NodeList parts = doc.getElementsByTagName("PartAnimatedImage");
         for (int i = 0; i < parts.getLength(); i++) {
             Element part = (Element) parts.item(i);
-            assertEquals("상자 폭", "74", part.getAttribute("width"));
-            assertEquals("상자 높이", "74", part.getAttribute("height"));
-            // x·y 는 상자 좌상단 — 225 - 37 = 188
-            assertTrue(part.getAttribute("name") + " 기준 좌표", transform(part, "x").startsWith("188 + ("));
+            assertEquals("상자 폭", "84", part.getAttribute("width"));
+            assertEquals("상자 높이", "84", part.getAttribute("height"));
+            // x·y 는 상자 좌상단 — 225 - 42 = 183
+            assertTrue(part.getAttribute("name") + " 기준 좌표", transform(part, "x").startsWith("183 + ("));
         }
     }
 
@@ -678,7 +690,8 @@ public class WffSkeletonTest {
         String ink = "#99103312";
 
         // 시간 — 자리 다섯(콜론 포함) 모두 shadow0..3 파트가 본 글자와 같은 tint 로 있어야 한다
-        for (String slot : new String[]{"digit_h1", "digit_h2", "colon", "digit_m1", "digit_m2"}) {
+        for (String slot : new String[]{"digit_h1", "digit_h2", "colon", "digit_m1", "digit_m2",
+                "ampm"}) {
             Element main = partByName(doc, slot);
             assertNotNull("시간 파트가 없다: " + slot, main);
             for (int i = 0; i < 4; i++) {
@@ -733,14 +746,91 @@ public class WffSkeletonTest {
     // ---------------------------------------------------------------- 도우미
 
     @Test
+    public void twelveHourIsTheDefaultAndDropsTheLeadingZero() throws Exception {
+        // 2.2.2 — 기본은 12시간제(앞자리 0 생략). 꾸미기에서 24시간제를 켤 수 있다.
+        Document doc = parse(WATCHFACE);
+        Element hour24 = booleanConfig(doc, "hour24");
+        assertNotNull("BooleanConfiguration hour24 가 없다", hour24);
+        assertEquals("@string/config_hour_24", hour24.getAttribute("displayName"));
+        assertEquals("기본값은 12시간제(꺼짐)", "FALSE",
+                hour24.getAttribute("defaultValue").toUpperCase(java.util.Locale.ROOT));
+
+        // 시 자리는 [HOUR_1_12] 를 쓰고, 십의 자리 폭이 0 이 될 수 있어야 가운데 정렬이 맞는다
+        String text = read(WATCHFACE).replaceAll("(?s)<!--.*?-->", "");
+        assertTrue("12시간제 시 자리에 [HOUR_1_12] 가 없다", text.contains("[HOUR_1_12]"));
+        assertTrue("24시간제 시 자리에 [HOUR_0_23] 이 없다", text.contains("[HOUR_0_23]"));
+
+        Element tens = partByName(doc, "digit_h1");
+        // 시 십의 자리 폭은 다른 자리들의 x 식 안에 들어간다 — 12시간제 1~9시에는 0 이다
+        String centers = transform(partByName(doc, "digit_h2"), "x");
+        assertTrue("시 십의 자리 폭이 12시간제 1~9시에 0 이어야 한다: " + centers,
+                centers.contains("[HOUR_1_12] >= 10 ? 26.1 : 0"));
+        // 1~9시에는 십의 자리를 감춘다 (alpha 는 0~255 단위)
+        String alpha = transform(tens, "alpha");
+        assertTrue("십의 자리 알파 식: " + alpha,
+                alpha.contains("[HOUR_1_12] >= 10 ? 255 : 0"));
+
+        // 그림자도 같은 식을 써서 함께 사라져야 한다
+        for (int i = 0; i < 4; i++) {
+            Element shadow = partByName(doc, "shadow" + i + "_digit_h1");
+            assertNotNull("테두리 파트가 없다: shadow" + i + "_digit_h1", shadow);
+            assertEquals("테두리도 같은 알파 식을 쓴다", alpha, transform(shadow, "alpha"));
+        }
+    }
+
+    @Test
+    public void ampmBadgeSitsRightOfTheTimeAndHidesIn24Hour() throws Exception {
+        // `8:32 PM` — 시간 오른쪽 위에 작은 AM/PM. 24시간제에서는 alpha 0 으로 숨는다.
+        Document doc = parse(WATCHFACE);
+        Element ampm = partByName(doc, "ampm");
+        assertNotNull("ampm 파트가 없다", ampm);
+        assertEquals("PartText", ampm.getTagName());
+        NodeList params = ampm.getElementsByTagName("Parameter");
+        assertEquals("문자열 파라미터 하나", 1, params.getLength());
+        assertEquals("오전/오후는 [AMPM_STRING] 을 쓴다", "[AMPM_STRING]",
+                ((Element) params.item(0)).getAttribute("expression"));
+        assertTrue("글자 자리(%s)가 있어야 한다", ampm.getTextContent().contains("%s"));
+        String x = transform(ampm, "x");
+        assertTrue("시간 오른쪽 끝에서 시작해야 한다: " + x,
+                x.startsWith("(225 + (") && x.contains(") / 2 + "));
+        assertEquals("24시간제에서는 숨긴다", "([CONFIGURATION.hour24] == \"TRUE\" ? 0 : 255)",
+                transform(ampm, "alpha"));
+        for (int i = 0; i < 4; i++) {
+            Element shadow = partByName(doc, "shadow" + i + "_ampm");
+            assertNotNull("오전/오후 테두리 파트가 없다: shadow" + i + "_ampm", shadow);
+            assertEquals("테두리는 진초록", "#99103312", shadow.getAttribute("tintColor"));
+            assertTrue("테두리도 본 글자와 같은 자리: " + transform(shadow, "x"),
+                    transform(shadow, "x").startsWith(x));
+        }
+
+        // 크레파스 폰트에 A · M · P 글리프가 들어 있어야 그려진다
+        for (String letter : new String[]{"A", "M", "P"}) {
+            Element ch = character(doc, letter);
+            assertNotNull("BitmapFont 에 글자가 없다: " + letter, ch);
+            assertTrue("글리프 리소스", ch.getAttribute("resource").startsWith("glyph_"));
+            assertTrue("알파벳 PNG 가 없다: " + ch.getAttribute("resource"),
+                    new File(RES, "drawable-nodpi/" + ch.getAttribute("resource") + ".png").isFile());
+        }
+    }
+
+    @Test
+    public void hourFormatToggleIsTranslated() throws Exception {
+        // 꾸미기 '24시간제' — 기기 언어에 따라 이름이 다르고, 두 파일 모두 있어야 편집 화면에 뜬다.
+        String ko = read(new File(RES, "values/strings.xml"));
+        String en = read(new File(RES, "values-en/strings.xml"));
+        assertTrue("한글 이름", ko.contains("<string name=\"config_hour_24\">24시간제</string>"));
+        assertTrue("영문 이름", en.contains("<string name=\"config_hour_24\">24-hour format</string>"));
+        assertTrue("꾸미기가 켜져 있어야 토글이 보인다",
+                read(new File(RES, "xml/watch_face_info.xml")).contains("<Editable value=\"true\"/>"));
+    }
+
+    @Test
     public void grassBackgroundIsOffByDefaultAndTogglesInTheEditor() throws Exception {
         // 꾸미기 '잔디 배경' — BooleanConfiguration grassBg(기본 FALSE).
         // 켜면 450×450 도트 연두 풀밭(bg_grass_v0)이 다이얼 위에 깔리고, AOD 에서는 늘 숨김.
         Document doc = parse(WATCHFACE);
-        NodeList list = doc.getElementsByTagName("BooleanConfiguration");
-        assertEquals("BooleanConfiguration 은 grassBg 하나", 1, list.getLength());
-        Element config = (Element) list.item(0);
-        assertEquals("grassBg", config.getAttribute("id"));
+        Element config = booleanConfig(doc, "grassBg");
+        assertNotNull("BooleanConfiguration grassBg 가 없다", config);
         assertEquals("@string/config_grass_bg", config.getAttribute("displayName"));
         assertEquals("기본값은 꺼짐", "FALSE",
                 config.getAttribute("defaultValue").toUpperCase(java.util.Locale.ROOT));
@@ -801,6 +891,28 @@ public class WffSkeletonTest {
         } catch (Exception e) {
             throw new IllegalStateException(file.getName(), e);
         }
+    }
+
+    private static Element booleanConfig(Document doc, String id) {
+        NodeList list = doc.getElementsByTagName("BooleanConfiguration");
+        for (int i = 0; i < list.getLength(); i++) {
+            Element el = (Element) list.item(i);
+            if (id.equals(el.getAttribute("id"))) {
+                return el;
+            }
+        }
+        return null;
+    }
+
+    private static Element character(Document doc, String name) {
+        NodeList list = doc.getElementsByTagName("Character");
+        for (int i = 0; i < list.getLength(); i++) {
+            Element el = (Element) list.item(i);
+            if (name.equals(el.getAttribute("name"))) {
+                return el;
+            }
+        }
+        return null;
     }
 
     private static Element group(Document doc, String name) {

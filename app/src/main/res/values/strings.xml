@@ -9,4 +9,5 @@
     <string name="config_time_color_crayon">알록달록 (크레파스)</string>
     <string name="config_time_color_white">화이트 (단색)</string>
     <string name="config_grass_bg">잔디 배경</string>
+    <string name="config_hour_24">24시간제</string>
 </resources>

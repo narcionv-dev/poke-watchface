@@ -1,9 +1,10 @@
 # WFF 무대·시계 안내 — 까바(`@narcion-spec`) 이어서 손볼 때
 
 `app/src/main/res/raw/watchface.xml` 하나가 시계 화면 전부다.
-기준: **2.2 (versionCode 8) + 자유 왕복** — WFF v2, 코드 없는 리소스 전용 APK.
+기준: **2.2.2 (versionCode 10)** — WFF v2, 코드 없는 리소스 전용 APK. 기본이 **12시간제 AM/PM**.
 2.2 는 2.1 의 움직임을 그대로 두고 **비율·글자·색**만 다듬은 리디자인이다
-(74px 포켓몬 · 110px 시간 · 35px 날짜 · 하단 정보의 픽셀 아이콘 · 꾸미기의 도트 잔디 배경).
+(84px 포켓몬 · 110px 시간 · 35px 날짜 · 하단 정보의 픽셀 아이콘 · 꾸미기의 도트 잔디 배경 ·
+12시간제 AM/PM 과 24시간제 토글 · 꾸미기에서 켜는 24시간제).
 
 ---
 
@@ -32,16 +33,20 @@
 ```xml
 <WatchFace width="450" height="450" clipShape="CIRCLE">
   <Metadata …/>                                   <!-- CLOCK_TYPE, PREVIEW_TIME, STEP_GOAL -->
-  <UserConfigurations>                            <!-- 시간 숫자 색: 알록달록 / 화이트 -->
+  <UserConfigurations>                            <!-- 꾸미기: 시간 색 / 잔디 배경 / 24시간제 -->
     <ColorConfiguration id="timeColor" defaultValue="crayon"> <ColorOption …/> ×2 </ColorConfiguration>
+    <BooleanConfiguration id="grassBg" defaultValue="FALSE"/>   <!-- 잔디 배경 -->
+    <BooleanConfiguration id="hour24"  defaultValue="FALSE"/>   <!-- 24시간제 (기본 12시간제) -->
   </UserConfigurations>
-  <BitmapFonts> crayon 26자 </BitmapFonts>
+  <BitmapFonts> crayon 29자 (숫자·기호·요일 7자·A M P) </BitmapFonts>
   <Scene backgroundColor="#ff04060b">
     PartDraw …                                    다이얼(방사형 그라데이션)
-    Group pokemon_stage   [AMBIENT alpha 0]       54마리 · 네 무리 (GENERATED)
+    Group grass_bg_layer  [AMBIENT alpha 0]       잔디 배경 (조건: grassBg)
+    Group pokemon_stage   [AMBIENT alpha 0]       54마리 · 다섯 무리 (GENERATED)
     Group text_layer      [AMBIENT alpha 0]       날짜(요일 7갈래) + info_row (GENERATED: 날씨·배터리·걸음수)
-    Group time_layer      [AMBIENT alpha 0]       시간 숫자 5칸 (GENERATED)
-    DigitalClock                                  AOD 용 정지 TimeText 한 벌
+    Group time_layer      [AMBIENT alpha 0]       시간 숫자 5칸 + 오전/오후 (GENERATED)
+    Condition                                     AOD 용 정지 TimeText — 12/24 두 벌
+      Compare aod_hour24 → DigitalClock hourFormat="24" / Default → hourFormat="12"
   </Scene>
 </WatchFace>
 ```
@@ -49,19 +54,19 @@
 `<!-- BEGIN GENERATED: … -->` 와 `<!-- END GENERATED: … -->` 사이는 **손으로 고치지 않는다**.
 `python3 tools/wff_gen.py` 가 그 구역만 다시 채운다(나머지 구역은 그대로 둔다).
 
-## 2. 포켓몬 무대 (74px · 54종 · 16초마다 무리 교대 · 마리마다 다른 움직임)
+## 2. 포켓몬 무대 (84px · 54종 · 16초마다 무리 교대 · 마리마다 다른 움직임)
 
 - 54종을 **11 · 11 · 11 · 11 · 10마리** 다섯 무리로 나눈다. `floor(([MINUTE]*60 + [SECOND]) / 16) % 5` 가
   0→1→2→3→4 를 돌아 **16초마다 다음 무리**, 80초에 54종이 한 바퀴.
 - 한 마리 = `PartAnimatedImage` 한 덩어리:
   ```xml
-  <PartAnimatedImage x="188" y="188" width="74" height="74" name="poke_chikorita">
+  <PartAnimatedImage x="183" y="183" width="84" height="84" name="poke_chikorita">
     <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
     <SequenceImages frameRate="4">            <!-- PNG 2장은 SequenceImages (AnimatedImages 는 AGIF/WEBP 용) -->
       <Image resource="spr_chikorita_0"/><Image resource="spr_chikorita_1"/>
     </SequenceImages>
-    <Transform target="x" value="188 + (154.5286 + 24.1677 * sin(rad(18 * T + 203.191))) * sin(rad(dragonite 의 각도))"/>
-    <Transform target="y" value="188 - (…) * cos(rad(24 * T + 261.2114)) - (홉)"/>
+    <Transform target="x" value="183 + (154.5286 + 18.5 * sin(rad(18 * T + 203.191))) * sin(rad(dragonite 의 각도))"/>
+    <Transform target="y" value="183 - (…) * cos(rad(24 * T + 261.2114)) - (홉)"/>
     <Transform target="scaleX" value="((A·wr·cos… ·sin θ + R·θ′·cos θ) &gt; 0 ? -1.0 : 1.0)"/>
     <Transform target="angle" value="1.7896 * sin(rad(24 * T + 91.6246))"/>
   </PartAnimatedImage>
@@ -80,9 +85,9 @@
   - **꼼지락**: 산책 진폭이 4° 미만인 아이. 반지름 파동과 홉이 커서 제자리에서 들썩인다.
 - **반지름 파동(자유 왕복)**: 모든 아이가 `R = R0 + A·sin(rad(wr·T + pr))` 로 안팎을 크게 오간다.
   진폭 A 는 **14~22.5px** 로 아이마다 다르고, 파동의 중심 R0 도 밴드의 안쪽/바깥쪽 어디에 둘지가 달라
-  실제 반지름은 **128~178px** 를 쓴다 — 어떤 아이는 시계 숫자 코앞(≈129px)까지 쑥 들어왔다가
+  실제 반지름은 **128~170px** 를 쓴다 — 어떤 아이는 시계 숫자 코앞(≈128px)까지 쑥 들어왔다가
   원 가장자리(≈175px)까지 나간다. 원(반지름 225) 가장자리에서도 스프라이트 상자까지 **10px** 여유가
-  남아(`R + 37 ≤ 215`) 어떤 아이도 잘리지 않는다. 글자는 앞 레이어라 숫자 앞을 지나도 가려지지 않는다.
+  남아(`R + 42 + 홉 ≤ 215`) 어떤 아이도 잘리지 않는다. 글자는 앞 레이어라 숫자 앞을 지나도 가려지지 않는다.
 - **홉**: `y` 에 `−A·(0.5 + 0.5·sin(rad(w·T + p)))` — 부드러운 홉 / `|sin|` 로 딱 내려앉는 홉 /
   두 성분을 곱해 두 번 튀는 홉. 높이·주기·위상이 아이마다 다르다.
 - **scaleX = 실제 진행 방향**: x 의 해석적 도함수
@@ -97,18 +102,21 @@
   그 `gap` 의 72% 안에서만 흔들리므로 **산책하는 아이끼리는 거의 겹치지 않는다**(검사 0~1%).
   겹침은 로밍 두 마리가 무리를 지나갈 때뿐이고, 로밍은 뒤 레이어라 앞 아이에게 가린다
   (`wff_check.py` 가 무리마다 겹침 비율을 보고한다).
-- 스프라이트 **74×74** (48도트를 최근접 확대로 1:1), `x`·`y` 는 **상자의 좌상단**이다 — 74px 상자라
-  중심(225)에서 반지름 37 을 뺀 **188** 이 기준값이다. 빼먹으면 스프라이트 중심이 궤도보다 37px
-  오른쪽·아래에 놓여 무대가 치우치고 원형 클립에 잘린다(단위 테스트가 188 인지 검사한다).
+- 스프라이트 **84×84** (48도트를 최근접 확대로), `x`·`y` 는 **상자의 좌상단**이다 — 84px 상자라
+  중심(225)에서 반지름 42 를 뺀 **183** 이 기준값이다. 빼먹으면 스프라이트 중심이 궤도보다 42px
+  오른쪽·아래에 놓여 무대가 치우치고 원형 클립에 잘린다(단위 테스트가 183 인지 검사한다).
 - **글자와의 거리**: `wff_check.py` 는 스프라이트 잉크 네모와 **날짜·시간·날씨·걸음수 네모**의
   최소 여유를 보고한다(시간은 가장 넓은 조합 `00:00` 기준). 2.2+ 는 숫자 코앞까지 들어오는 것을
   허용하므로 이 값은 **참고 통계**다 — 글자는 `pokemon_stage` 뒤(앞 레이어)에 그려져 가려지지 않는다.
 
 ## 3. 시간 숫자 (자리별 색 + 그림책 흔들림)
 
-- `12:35` 를 **다섯 조각**으로 그린다: `digit_h1 · digit_h2 · colon · digit_m1 · digit_m2`.
+- `8:32` / `12:35` 을 **다섯 조각 + 오전/오후**로 그린다: `digit_h1 · digit_h2 · colon · digit_m1 ·
+  digit_m2 · ampm`.
   - 숫자 조각은 `PartText` + `Template` + `numberFormat("#", …)`:
-    `floor([HOUR_0_23] / 10)` · `[HOUR_0_23] % 10` · `floor([MINUTE] / 10)` · `[MINUTE] % 10`
+    시 = `([CONFIGURATION.hour24] == "TRUE" ? floor([HOUR_0_23] / 10) : 1)` ·
+    `([CONFIGURATION.hour24] == "TRUE" ? [HOUR_0_23] % 10 : [HOUR_1_12] % 10)`,
+    분 = `floor([MINUTE] / 10)` · `[MINUTE] % 10`
   - 콜론은 `PartImage` + `tintColor` (Template 은 Parameter 가 하나는 있어야 해서 — XSD —
     글리프 그림을 그대로 놓고 색만 입힌다). **`renderMode="MASK"` 는 쓰지 않는다** — 알파 마스크로만
     쓰여 화면에 아무것도 그려지지 않는다(2.2 실기기에서 콜론이 사라진 원인).
@@ -122,11 +130,20 @@
   - 자리 순서: 시 십(0) · 시 일(1) · 콜론(4) · 분 십(2) · 분 일(3)
 - 글자 폭이 자리마다 달라서(1은 24px, 2는 53px …) `x` 를 **폭 계산식**으로 잡는다. 그래서 `12:35` 가
   자연스럽게 붙고, 분이 바뀌면 글자 폭만큼만 움직인다(비례폭 시계와 같다).
+- **12시간제 기본 (앞자리 0 생략)**: 1~9시에는 시 십의 자리(`digit_h1`)를 `Transform target="alpha"`
+  로 감추고(0~255 단위라 0), **폭도 0** 으로 쳐서 `8:32` 세 글자 + 콜론만으로 가운데(225) 정렬한다.
+  `10~12`시는 `12:35` 네 글자 가운데 정렬. 꾸미기에서 **24시간제**를 켜면 `08:32` 두 자리로 돌아간다.
+- **오전/오후**: 시간 오른쪽 위에 `PartText` 한 벌(`ampm`, 38px) — `<Parameter expression="[AMPM_STRING]"/>`
+  가 기기 언어와 무관하게 「AM」/「PM」 두 글자를 주고, 크레파스 폰트의 `A`·`M`·`P` 글리프로 그린다.
+  `x` 는 시간 합성 폭의 오른쪽 끝 + 8px 이라 시간 폭이 달라져도 붙어 다니고, 24시간제에서는
+  `alpha 0` 으로 숨는다. 테두리는 진한 진초록(`#e6103312`) 3px.
 - **그림책 흔들림 (INTERACTIVE 전용)**: 조각마다 `x`(±0.8~1.2px) · `y`(±1.6~2.4px) ·
   `angle`(±2.0~2.6°) 를 저마다 다른 주기로 흔든다. 주기는 모두 **6의 배수**(48·54·60·66·72·78·84·96·114°/s)
   라 60초 주기와 맞물려 분이 바뀔 때 튀지 않는다.
 - **AOD 는 완전히 멈춘다**: `time_layer` 는 `AMBIENT alpha 0` 으로 숨고, 아래 `DigitalClock` 의
   `TimeText` 한 벌(Transform 없음, `#9c8f78`)만 남는다. 번인·배터리 보호.
+  `hourFormat` 은 리터럴 enum(`12`/`24`/`SYNC_TO_DEVICE`)이라 식을 못 써서, `Condition` 으로
+  **두 벌**(`h:mm` hourFormat=12 / `hh:mm` hourFormat=24)을 갈라 둔다.
 
 ## 4. 날짜 · 요일 · 상태줄 · 걸음수
 
@@ -146,6 +163,7 @@
 |---|---|---|---|
 | 날짜 | 35 | 152 | `y=122` |
 | 시간 | 110 | 267 | `y=172`, 자리별 조각 (잉크 가운데 = 225) |
+| 오전/오후 | 38 | 215 | `y=172`, 시간 오른쪽 끝 + 8px, `align="START"` |
 | 날씨·배터리 | 26 | 308 | `y=285`, 해 아이콘 `x=144 y=287 22×22` · 배터리 `x=226 y=291 24×14` |
 | 걸음수 | 26 | 340 | `y=317`, 발도장 아이콘 `x=172 y=319 22×22` |
 
@@ -164,7 +182,7 @@
 | `<PartAnimatedImage>` + `<SequenceImages frameRate>` | 2프레임 도트 | `play="ON_VISIBLE" repeat="TRUE"` |
 | `<PartImage tintColor>` | 그림에 색 입히기 | 콜론 글리프 (`renderMode="MASK"` 는 쓰지 않는다 — 안 보인다) |
 | `<PartText tintColor><Text><BitmapFont>` | 글자 + 색 | 시간 숫자 (색은 `tintColor`, `BitmapFont color` 는 리터럴만) |
-| `<DigitalClock><TimeText>` | 시간 | `format="hh:mm"`(소문자만) `hourFormat="24"` |
+| `<DigitalClock><TimeText>` | 시간 | `format="h:mm"`(12시간제) / `"hh:mm"`(24시간제), `hourFormat="12"` / `"24"` |
 | `<Condition><Expressions><Compare>` | 조건부 표시 | 요일 7갈래 · 무리 4갈래 |
 
 ### 식(expression)에서 쓸 수 있는 데이터
@@ -232,7 +250,7 @@
 ## 8. 메모리 (Google Play 검사 기준)
 
 - 활성 화면 이미지 합계 **100MB 이하**, AOD **10MB 이하**.
-  지금 동시에 뜨는 것은 11마리 × 2프레임 × 74×74×4B ≈ 0.48MB + 글리프·아이콘·배경(450×450×4B ≈ 0.8MB) → 여유가 크다.
+  지금 동시에 뜨는 것은 11마리 × 2프레임 × 84×84×4B ≈ 0.62MB + 글리프·아이콘·배경(450×450×4B ≈ 0.8MB) → 여유가 크다.
 - 쓰지 않는 그림은 넣지 않는다. 무리 교대는 같은 그림을 다시 쓰는 방식이라 리소스가 늘지 않는다.
 
 ## 9. 검증 순서 (PR 올리기 전)

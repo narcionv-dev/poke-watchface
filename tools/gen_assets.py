@@ -5,6 +5,7 @@
   python3 gen_assets.py contact    # downloads/poke-watchface-sprites-v2.png (스프라이트 검수)
   python3 gen_assets.py digits     # preview-out/digits.png (글리프 검수)
   python3 gen_assets.py background # 잔디 배경(tools/assets-src/bg_grass.png) — 포켓몬 슬립 스타일 연두 풀밭
+  python3 gen_assets.py letters    # 오전·오후 표시용 알파벳 A·M·P (12시간제, 2.2.2)
 
 포켓몬 스프라이트는 msikma/pokesprite 의 정통 픽셀 아이콘을 그대로 쓴다(투명 PNG,
 굵은 검정 외곽선). 자세한 규칙은 tools/sprites.py 참고.
@@ -40,6 +41,8 @@ def _font(size: int) -> ImageFont.FreeTypeFont:
 def kind_of(name: str) -> str:
     if name.startswith("icon_"):
         return "icon"
+    if name[0] in "AMP" and name[1] == "_":
+        return "letter"
     if name.startswith("d") and "_v" in name and name[1].isdigit():
         return "digit"
     if name in ("dot_v0", "dot_v1"):
@@ -114,6 +117,11 @@ def cmd_signs():
 def cmd_icons():
     """하단 정보용 픽셀 아이콘(해·배터리·발도장)만 다시 만든다."""
     _save_glyphs(glyphs.build_icons(), "pixel icons")
+
+
+def cmd_letters():
+    """오전·오후 표시(AM / PM)용 알파벳 A·M·P 만 다시 만든다."""
+    _save_glyphs(glyphs.build_letters(), "letter glyphs")
 
 
 def cmd_digits_only(digits=None):
@@ -300,6 +308,7 @@ if __name__ == "__main__":
         "weekday": cmd_weekday,
         "signs": cmd_signs,
         "icons": cmd_icons,
+        "letters": cmd_letters,
         "background": cmd_background,
         "digits_only": cmd_digits_only,
         "digit3": lambda: cmd_digits_only([3]),

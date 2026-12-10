@@ -12,8 +12,8 @@ android {
         // WFF v2 의 최소 사양은 Wear OS 4(API 33). 갤럭시 워치5(Wear OS 5)는 그 위에서 돈다.
         minSdk = 33
         targetSdk = 34
-        versionCode = 9
-        versionName = "2.2.1"
+        versionCode = 10
+        versionName = "2.2.2"
     }
 
     // 저장소에 함께 두는 고정 debug 키. CI(GitHub Actions)는 러너마다 ~/.android/debug.keystore

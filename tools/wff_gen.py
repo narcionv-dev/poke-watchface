@@ -16,9 +16,10 @@ watchface.xml 안의 표시 구역만 다시 채운다:
 나머지(다이얼·날짜·상태줄·걸음수·AOD 시계)는 watchface.xml 에 직접 쓴다.
 
 2.1 — 회전목마를 걷어내고 마리마다 다른 움직임을 준다
-2.2 — 스프라이트 64px · 궤도 162~178px · 시간 110px · 하단 픽셀 아이콘 (움직임은 2.1 그대로)
-2.2+ — 궤도를 128~178px 로 크게 넓히고 로밍 두 마리 · 자유로운 궤적 (PR #5 후속)
-2.2++ — 스프라이트 64px → 74px (상자 반지름 37), 궤도 바깥을 178px 로 맞춰 가장자리 여유 유지
+2.2 — 스프라이트 64px · 궤도 162~175px · 시간 110px · 하단 픽셀 아이콘 (움직임은 2.1 그대로)
+2.2+ — 궤도를 크게 넓히고 로밍 두 마리 · 자유로운 궤적 (PR #5 후속)
+2.2++ — 스프라이트 74px (상자 반지름 37)
+2.2.2 — 스프라이트 84px (상자 반지름 42) · 궤도 바깥 170px · 12시간제 AM/PM 기본
 =====================================================
 2.0 은 54마리가 모두 6°/s 로 같은 방향으로 돌아 회전목마처럼 보였다. 2.1 은 세 가지
 역할을 섞어 "무리"가 아니라 "떼"처럼 보이게 한다.
@@ -35,9 +36,9 @@ watchface.xml 안의 표시 구역만 다시 채운다:
 
 모든 아이가 함께 갖는 것
   · 반지름 파동 R = R0 + A·sin(rad(wr·T + pr)) — 원 궤도가 아니라 안팎으로 꼬물거린다.
-    2.2+ 는 진폭 A = 14~22.5px 로 크게 키워 **128~178px 밴드**를 쓴다: 어떤 아이는 시계
+    2.2.2 는 진폭 A = 14~21px 로 크게 키워 **128~170px 밴드**를 쓴다: 어떤 아이는 시계
     숫자 코앞(≈130px)까지 쑥 들어왔다가 바깥(≈176px)까지 나가고, 어떤 아이는 밴드의
-    안쪽이나 바깥쪽만 크게 돈다. 원형 가장자리 여유는 R + 37 <= 215 (R <= 178) 로 지킨다.
+    안쪽이나 바깥쪽만 크게 돈다. 원형 가장자리 여유는 R + 42 + 홉 <= 215 로 지킨다.
   · 홉 — 마리마다 높이·주기·리듬이 다르다(부드러운 홉 / 딱딱 내려앉는 홉 / 두 번 튀는 홉).
   · 기울기(선택) — 걷는 동안 몸을 ±1~3.5° 살랑 기울인다.
 
@@ -58,8 +59,8 @@ watchface.xml 안의 표시 구역만 다시 채운다:
   분이 바뀌는 순간에도 끊기지 않는다 → 순간이동(튐) 없음. (tools/wff_check.py 가 검사한다.)
 
 무대 기하 (450 기준, 중심 225,225)
-  · 스프라이트 74×74 (48도트 최근접 확대) → 상자 반지름 37
-    WFF 의 x·y 는 상자의 **좌상단**이다(중심이 아니다) → 중심 좌표에서 반지름 37 을 뺀 값을 쓴다.
+  · 스프라이트 84×84 (48도트 최근접 확대) → 상자 반지름 42
+    WFF 의 x·y 는 상자의 **좌상단**이다(중심이 아니다) → 중심 좌표에서 반지름 42 를 뺀 값을 쓴다.
   · 자리는 '글자 폭만큼 자리를 나눠 갖는' 방식(kerning): 잉크가 넓은 아이는 각도를 더 차지한다.
   · 16초마다 다음 무리(11·11·11·11·10마리)로 바뀌고 80초에 54종이 한 바퀴 돈다.
   · 자리 사이 여유(clearance) 안에서만 흔들리므로 산책하는 아이끼리는 겹치지 않는다.
@@ -92,25 +93,28 @@ DRAWABLE = os.path.join(ROOT, "app", "src", "main", "res", "drawable-nodpi")
 SIDE = 450.0
 C = SIDE / 2
 # 2.2 — 스프라이트를 82px 에서 64px 로 줄인다(아담한 픽셀 캐릭터, 가운데 시간이 넓어진다)
-# 2.2++ — 실기기에서 조금 더 크게 보이도록 64px → 74px (까바 요청)
-SPRITE = 74
-HALF = SPRITE / 2
-BOX = C - HALF                 # 193 — WFF x·y 는 상자 좌상단
+# 2.2+ — 실기에서 조금 더 크게 보이도록 64px → 74px
+# 2.2.2 — 한 번 더 키운다: 74px → 84px (까바 요청 "포켓몬 사이즈 조금더 키워")
+SPRITE = 84
+HALF = SPRITE / 2              # 42 — 스프라이트 상자의 반지름
+BOX = C - HALF                 # 183 — WFF x·y 는 상자 좌상단
 
 # 연속 시간 — 분이 바뀌어도 이어진다 ([SECOND_MILLISECOND] 만 쓰면 60초마다 되감긴다)
 CLOCK = "([MINUTE] * 60 + [SECOND_MILLISECOND])"
 
 # 반지름 안전 범위(지시값) — 이 밴드 안에서 시계 근처까지 쑥 들어왔다 바깥까지 나간다
 SAFE_MIN = 128.0
-SAFE_MAX = 178.0               # 원형 가장자리: R + 37 <= 215
+# 2.2.2 — 상자 반지름이 37 → 42 로 커져 바깥을 170px 로 당긴다.
+# 170 + 홉 2.5 + 상자 42 = 214.5 <= 215 (원형 가장자리 225 에 10px 여유)
+SAFE_MAX = 170.0
 ORBIT_R_MEAN = 156.0           # 자리(kerning)를 나누는 기준 반지름
-# 파동의 실제 끝 — 홉(최대 2.5px)까지 더해도 실측 125~179 를 넘지 않도록 조금 안쪽
-R_INNER = 129.5
-R_OUTER = 175.0
-R_MIN_AMP = 14.0               # 반지름 파동 진폭 A — 아이마다 14~22.5px
-R_MAX_AMP = 22.5               # 74px 상자에서는 밴드(129.5~175)의 절반이 22.75 라 그 아래로 둔다
+# 파동의 실제 끝 — 홉(최대 2.5px)까지 더해도 원형 가장자리를 넘지 않도록 조금 안쪽
+R_INNER = 128.0
+R_OUTER = 170.0
+R_MIN_AMP = 14.0               # 반지름 파동 진폭 A — 아이마다 14~21px
+R_MAX_AMP = 21.0               # 밴드(128~170)의 절반이 21 이라 그 위로는 두지 않는다
 # 원형 가장자리(반지름 225)에서 스프라이트 상자 바깥까지 남는 여유
-EDGE_MARGIN = C - (SAFE_MAX + HALF)   # 10px
+EDGE_MARGIN = C - (SAFE_MAX + HALF)   # 13px
 
 # ---------------------------------------------------------------- 글자 배치
 # 위→아래 네 층: 날짜(35) · 시간(110) · 날씨·배터리(25) · 걸음수(25)
@@ -214,7 +218,7 @@ def species() -> list[str]:
 
 
 def ink_width(name: str) -> float:
-    """스프라이트 상자(74px) 안에서의 잉크 가로 폭 — 두 프레임 중 넓은 쪽."""
+    """스프라이트 상자(84px) 안에서의 잉크 가로 폭 — 두 프레임 중 넓은 쪽."""
     from PIL import Image
 
     widest = 0.0
@@ -462,7 +466,7 @@ def make_member(name: str, role: str, angle0: float, roam_speed: float = 0.0,
         return _unit(name, salt)
 
     hop_kind = _pick(("soft", "snap", "double", "soft"), u("hop-kind"))
-    # 스프라이트가 작아진 만큼 홉도 낮춘다(74px 상자에서 2px 면 82px 의 3.5px 과 같은 느낌).
+    # 스프라이트 상자에 맞춰 홉도 낮게 둔다(84px 상자에서 2px 이면 충분히 들썩인다).
     # 파동 측정 반지름에 홉이 더해지므로 상한을 2.5px 로 둔다.
     hop_amp = (0.7 + 1.3 * u("hop-amp")) if role == "roam" else (0.8 + 1.7 * u("hop-amp"))
     hop_rate = _pick(HOP_RATES, u("hop-rate"))
@@ -609,7 +613,7 @@ def stage_block() -> str:
         f"{HERD_SECONDS * HERD_COUNT}초에 한 바퀴.\n"
         f"           {len(species())}종이 {sizes}마리 {HERD_COUNT}무리로 나뉜다.\n"
         f"           한 마리마다 속도·방향·호·반지름 파동·홉 리듬이 다르다 "
-        f"(자유 왕복 128~178px · 로밍 2마리 · 2.2 74px). -->\n"
+        f"(자유 왕복 128~170px · 로밍 2마리 · 2.2.2 84px). -->\n"
         "      <Condition>\n"
         "        <Expressions>\n"
     ]
@@ -648,6 +652,47 @@ def _digit_width_expr(digit_expr: str) -> str:
         f"({digit_expr} == 1 ? {_num(DIGIT_PX[1])} : "
         f"({digit_expr} == 2 ? {_num(DIGIT_PX[2])} : {_num(DEFAULT_DIGIT_PX)}))"
     )
+
+
+# ------------------------------------------------- 12시간제 / 24시간제 (꾸미기)
+# 기본은 12시간제 — 1~12시에 앞자리 0 없이 `8:32`, 오른쪽 위에 작은 AM/PM.
+# 꾸미기에서 '24시간제'를 켜면 지금까지처럼 00~23 두 자리.
+# hourFormat(DigitalClock)은 리터럴 enum 이라 식을 못 쓰므로 AOD 는 조건으로 두 벌을 가른다.
+H12 = "[HOUR_1_12]"
+H24 = "[HOUR_0_23]"
+HOUR24_ON = "[CONFIGURATION.hour24] == &quot;TRUE&quot;"
+
+
+def _mode(twenty_four: str, twelve: str) -> str:
+    """'24시간제'가 켜지면 앞의 식, 기본(12시간제)이면 뒤의 식."""
+    return f"({HOUR24_ON} ? {twenty_four} : {twelve})"
+
+
+def hour_digits() -> tuple[str, str]:
+    """(시 십의 자리, 시 일의 자리) 값 식 — 12시간제는 [HOUR_1_12] 기준."""
+    return _mode(f"floor({H24} / 10)", "1"), _mode(f"{H24} % 10", f"{H12} % 10")
+
+
+def hour_tens_width() -> str:
+    """시 십의 자리가 차지하는 폭 — 12시간제 1~9시에는 0(자리를 비운다)."""
+    return _mode(_digit_width_expr(f"floor({H24} / 10)"),
+                 f"({H12} >= 10 ? {_num(DIGIT_PX[1])} : 0)")
+
+
+def hour_tens_alpha() -> str:
+    """시 십의 자리를 보일지 — 12시간제 1~9시에는 0(앞자리 0 생략).
+
+    WFF 의 alpha 는 0(투명)~255(불투명) 단위다 — 0/1 이 아니다.
+    """
+    return _mode("255", f"({H12} >= 10 ? 255 : 0)")
+
+
+def time_width() -> str:
+    """시간 다섯 칸의 합성 폭 식(px) — 가운데 정렬과 AM/PM 자리가 함께 쓴다."""
+    _tens, units = hour_digits()
+    return (f"({hour_tens_width()} + {_digit_width_expr('(' + units + ')')} + "
+            f"{_num(COLON_PX)} + {_digit_width_expr('floor([MINUTE] / 10)')} + "
+            f"{_digit_width_expr('[MINUTE] % 10')})")
 
 
 # ------------------------------------------------------- 하단 정보(아이콘 + 숫자)
@@ -833,35 +878,83 @@ def date_row_block() -> str:
 def text_rects() -> list[tuple[str, float, float, float, float]]:
     """가운데 글자가 차지하는 네모들 (이름, 왼쪽, 위, 폭, 높이) — 무대 겹침 검사용.
 
-    시간은 가장 넓은 조합(00:00)으로 잡아 둔다 — 어떤 시각에도 안전해야 한다.
+    시간은 가장 넓은 조합(네 자리 모두 넓은 글리프)으로 잡아 두고, 오전/오후 배지는
+    그 오른쪽 끝에서 시작하는 자리로 계산한다 — 어떤 시각에도 안전해야 한다.
     """
     st, sp = status_layout(), steps_layout()
     date_half = text_ink_half("12.10 (목)", DATE_SIZE) + 1
     time_half = text_ink_half("00:00", TIME_SIZE) + 1
     date_top = DATE_BASELINE - 84 * DATE_SIZE / 97 - 1
+    widest = max(DIGIT_PX.values()) * 4 + COLON_PX      # 24시간제 네 자리 기준
     return [
         ("date", C - date_half, date_top, date_half * 2, DATE_SIZE),
         ("time", C - time_half, TIME_Y, time_half * 2, TIME_SIZE),
+        ("ampm", C + widest / 2 + AMPM_GAP, AMPM_Y, AMPM_BOX, AMPM_SIZE),
         ("status", C - st["full_width"] / 2, INFO_Y, st["full_width"], INFO_SIZE),
         ("steps", C - sp["width"] / 2, STEPS_Y, sp["width"], INFO_SIZE),
     ]
 
 
+# 오전/오후 배지 — 시간 오른쪽 위에 작게 붙는다(`8:32 PM`)
+AMPM_SIZE = 38
+AMPM_BOX = 92
+AMPM_Y = 172
+AMPM_GAP = 8
+# 배지는 잔디·포켓몬 위에서도 읽혀야 한다 — 작은 글씨라 테두리를 시간 숫자와 같은 3px 로 두되,
+# 더 진하고 불투명한 진초록(#e6103312)으로 깔아 밝은 풀밭과 알록달록한 포켓몬 위에서도 또렷하게.
+AMPM_SHADOW = 3
+AMPM_INK = "#e6103312"
+AMPM_COLOR = "#fff7eccc"     # 날짜와 같은 크림색
+
+
+def _ampm_part(name: str, tint: str, ox: int, oy: int) -> str:
+    """오전·오후 배지 한 벌 — 시간 마지막 자리(분 일)와 같은 흔들림으로 함께 꾸물거린다."""
+    ax, ay, aa, fx, fy, ph = WOBBLE[4]
+    wob_x = f" + {_num(ax)} * sin(rad({_num(fx)} * [SECOND_MILLISECOND] + {_num(ph)}))"
+    wob_y = f" + {_num(ay)} * sin(rad({_num(fy)} * [SECOND_MILLISECOND] + {_num(ph + 33)}))"
+    sign = "" if aa >= 0 else "-"
+    wob_a = (f"{sign}{_num(abs(aa))} * sin(rad({_num(fx + 18)} * [SECOND_MILLISECOND]"
+             f" + {_num(ph + 11)}))")
+    dx = f" - {abs(ox)}" if ox < 0 else (f" + {ox}" if ox else "")
+    dy = f" - {abs(oy)}" if oy < 0 else (f" + {oy}" if oy else "")
+    alpha = _mode("0", "255")   # 24시간제에서는 오전/오후를 감춘다 (alpha 는 0~255)
+    return (
+        f'      <PartText x="0" y="{AMPM_Y}" width="{AMPM_BOX}" height="{AMPM_SIZE}" '
+        f'name="{name}" tintColor="{tint}">\n'
+        f'        <Text align="START">\n'
+        f'          <BitmapFont family="crayon" size="{AMPM_SIZE}" color="#ffffffff">\n'
+        f"            <Template>%s<Parameter expression='[AMPM_STRING]'/></Template>\n"
+        f'          </BitmapFont>\n'
+        f'        </Text>\n'
+        f'        <Transform target="x" value="({C:g} + {time_width()} / 2 + {AMPM_GAP})'
+        f'{wob_x}{dx}"/>\n'
+        f'        <Transform target="y" value="{AMPM_Y}{wob_y}{dy}"/>\n'
+        f'        <Transform target="angle" value="{wob_a}"/>\n'
+        f'        <Transform target="alpha" value="{alpha}"/>\n'
+        f'      </PartText>\n'
+    )
+
+
 def time_digits_block(shadow: bool = False) -> str:
-    """시·분 네 자리 + 콜론.
+    """시·분 네 자리 + 콜론 + 오른쪽 위 오전/오후 배지.
 
     shadow=True 면 같은 글자를 진초록으로 TIME_SHADOW px 네 방향에 한 번씩 찍어
     테두리로 쓴다 — 밝은 잔디 배경에서도 파스텔 숫자가 또렷하게 읽힌다.
     그림자 파트는 이름만 `shadow0_digit_h1` 처럼 다르고 식·좌표는 본 글자와 똑같으며,
     같은 흔들림 식을 쓰므로 글자가 꾸물거려도 테두리가 같이 움직인다.
+
+    12시간제(기본)는 1~9시에 시 십의 자리를 숨기고(alpha 0), 그만큼 폭을 0 으로 쳐서
+    `8:32` 세 글자 + 콜론만으로 가운데 정렬한다. 10~12시는 `12:35` 처럼 네 글자 가운데 정렬.
+    24시간제는 지금까지처럼 `08:32` 두 자리다.
     """
-    digits = [
-        "floor([HOUR_0_23] / 10)",
-        "[HOUR_0_23] % 10",
-        "floor([MINUTE] / 10)",
-        "[MINUTE] % 10",
+    tens, units = hour_digits()
+    # 자리별 폭 — w[0] 시 십(12시간제 1~9시에는 0), w[1] 시 일, w[2] 분 십, w[3] 분 일
+    w = [
+        hour_tens_width(),
+        _digit_width_expr(f"({units})"),
+        _digit_width_expr("floor([MINUTE] / 10)"),
+        _digit_width_expr("[MINUTE] % 10"),
     ]
-    w = [_digit_width_expr(d) for d in digits]
     colon = _num(COLON_PX)
     # 가운데 정렬 기준 자리별 중심 x (합성 폭 W = w0+w1+':'+w2+w3)
     centers = [
@@ -872,9 +965,9 @@ def time_digits_block(shadow: bool = False) -> str:
         f"{C:g} + ({w[0]} + {w[1]} + {colon} + {w[2]}) / 2",
     ]
     names = ["digit_h1", "digit_h2", "colon", "digit_m1", "digit_m2"]
-    values = [digits[0], digits[1], ":", digits[2], digits[3]]
-    comments = ["시 십의 자리 — 코랄", "시 일의 자리 — 하늘", "콜론 — 연보라",
-                "분 십의 자리 — 노랑", "분 일의 자리 — 민트"]
+    values = [tens, units, ":", "floor([MINUTE] / 10)", "[MINUTE] % 10"]
+    comments = ["시 십의 자리 — 코랄 (12시간제 1~9시에는 숨김)", "시 일의 자리 — 하늘",
+                "콜론 — 연보라", "분 십의 자리 — 노랑", "분 일의 자리 — 민트"]
 
     def part(k: int, name: str, tint: str, ox: int, oy: int) -> str:
         ax, ay, aa, fx, fy, ph = WOBBLE[k]
@@ -885,6 +978,10 @@ def time_digits_block(shadow: bool = False) -> str:
                  f" + {_num(ph + 11)}))")
         dx = f" - {abs(ox)}" if ox < 0 else (f" + {ox}" if ox else "")
         dy = f" - {abs(oy)}" if oy < 0 else (f" + {oy}" if oy else "")
+        alpha = ""
+        if k == 0:
+            # 12시간제 1~9시 — 시 십의 자리(과 그 테두리)를 통째로 감춘다
+            alpha = f'\n        <Transform target="alpha" value="{hour_tens_alpha()}"/>'
         if values[k] == ":":
             # Template 은 Parameter 가 하나는 있어야 해서(XSD), 콜론은 글리프 그림을 그대로
             # 놓고 tintColor 로 색을 준다. renderMode="MASK" 는 쓰지 않는다 — 기기에서
@@ -904,13 +1001,13 @@ def time_digits_block(shadow: bool = False) -> str:
                 f'name="{name}" tintColor="{tint}">\n'
                 f'        <Text align="CENTER">\n'
                 f'          <BitmapFont family="crayon" size="{TIME_SIZE}" color="#ffffffff">\n'
-                f'            <Template>%s<Parameter expression=\'numberFormat("#", {values[k]})\'/></Template>\n'
+                f"            <Template>%s<Parameter expression='numberFormat(\"#\", {values[k]})'/></Template>\n"
                 f'          </BitmapFont>\n'
                 f'        </Text>\n'
                 f'        <Transform target="x" value="({centers[k]}) - {DIGIT_BOX_W / 2:g}'
                 f'{wob_x}{dx}"/>\n'
                 f'        <Transform target="y" value="{TIME_Y}{wob_y}{dy}"/>\n'
-                f'        <Transform target="angle" value="{wob_a}"/>\n'
+                f'        <Transform target="angle" value="{wob_a}"/>{alpha}\n'
                 f'      </PartText>\n')
 
     out = []
@@ -919,10 +1016,14 @@ def time_digits_block(shadow: bool = False) -> str:
             for k in range(5):
                 out.append(part(k, f"shadow{i}_{names[k]}", SHADOW_COLOR,
                                 rx * TIME_SHADOW, ry * TIME_SHADOW))
+            out.append(_ampm_part(f"shadow{i}_ampm", AMPM_INK,
+                                  rx * AMPM_SHADOW, ry * AMPM_SHADOW))
         return "".join(out)
     for k in range(5):
         out.append(f"      <!-- {comments[k]} -->\n")
         out.append(part(k, names[k], TIME_COLORS[k], 0, 0))
+    out.append("      <!-- 오전/오후 — 12시간제일 때만 (24시간제에서는 alpha 0) -->\n")
+    out.append(_ampm_part("ampm", AMPM_COLOR, 0, 0))
     return "".join(out)
 
 
