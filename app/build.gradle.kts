@@ -12,8 +12,8 @@ android {
         // WFF v2 의 최소 사양은 Wear OS 4(API 33). 갤럭시 워치5(Wear OS 5)는 그 위에서 돈다.
         minSdk = 33
         targetSdk = 34
-        versionCode = 5
-        versionName = "2.0-wff-base"
+        versionCode = 6
+        versionName = "2.0"
     }
 
     buildTypes {
