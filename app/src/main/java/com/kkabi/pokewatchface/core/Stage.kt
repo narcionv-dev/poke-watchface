@@ -82,20 +82,25 @@ class Stage(
 
     /** 목표 지점 후보: 안전 영역 밖, 원 안쪽. */
     fun pickPoint(rnd: kotlin.random.Random, margin: Float): Pair<Float, Float> {
+        val a = safeA + margin
+        val b = safeB + margin
+        val maxD = radius - margin - 2f
         repeat(24) {
             val angle = rnd.nextFloat() * 6.2831855f
-            // 타원 바깥 ~ 원 안쪽 사이의 정규화 반경
-            val m = 1.06f + rnd.nextFloat() * 0.95f
-            var x = cx + kotlin.math.cos(angle) * (safeA + margin) * m
-            var y = cy + kotlin.math.sin(angle) * (safeB + margin) * m
-            val dist = hypot(x - cx, y - cy)
-            val maxD = radius - margin - 2f
-            if (dist > maxD && dist > 0.001f) {
-                x = cx + (x - cx) / dist * maxD
-                y = cy + (y - cy) / dist * maxD
-            }
+            val ca = kotlin.math.cos(angle)
+            val sa = kotlin.math.sin(angle)
+            // 그 방향으로 안전 타원 경계까지의 거리
+            val toEllipse = 1f / kotlin.math.sqrt((ca * ca) / (a * a) + (sa * sa) / (b * b))
+            val near = toEllipse * 1.04f
+            if (maxD <= near) return@repeat
+            val t = near + rnd.nextFloat() * (maxD - near)
+            val x = cx + ca * t
+            val y = cy + sa * t
             if (safeMetric(x, y, margin) > 1.02f) return x to y
         }
-        return cx to cy + radius - margin - 4f
+        // 마지막 수단: 아래쪽 띠의 가운데
+        val bottom = 1f / kotlin.math.sqrt(1f / (b * b))
+        val mid = (bottom * 1.04f + maxD) / 2f
+        return cx to cy + mid.coerceAtMost(maxD)
     }
 }

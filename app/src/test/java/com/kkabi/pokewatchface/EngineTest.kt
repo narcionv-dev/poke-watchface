@@ -110,6 +110,20 @@ class StageTest {
             assertTrue("목표점이 원 밖: $p", stage.insideCircle(p.first, p.second, 28f))
         }
     }
+
+    /** 무대 전체에 퍼져야 한다 — 한쪽(아래)으로만 몰리면 안 된다. */
+    @Test
+    fun randomPointsSpreadAroundStage() {
+        val rnd = kotlin.random.Random(11)
+        val sectors = BooleanArray(8)
+        repeat(200) {
+            val p = stage.pickPoint(rnd, 38f)
+            var deg = Math.toDegrees(kotlin.math.atan2((p.second - stage.cy).toDouble(), (p.first - stage.cx).toDouble()))
+            if (deg < 0) deg += 360.0
+            sectors[((deg / 45.0).toInt()).coerceIn(0, 7)] = true
+        }
+        assertTrue("목표점이 무대 전체에 퍼지지 않음: ${sectors.toList()}", sectors.count { it } >= 7)
+    }
 }
 
 class HerdTest {

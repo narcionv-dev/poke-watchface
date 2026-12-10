@@ -43,7 +43,7 @@ class Layout(val w: Float, val h: Float) {
     val spriteScale = side / 450f * 2.0f
 
     /** 스프라이트 충돌 반지름 (원본 픽셀 기준) */
-    val spriteHalf = 23f * spriteScale
+    val spriteHalf = 19f * spriteScale
 
     companion object {
         /** 스프라이트 PNG 한 변(도트) */
