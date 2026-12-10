@@ -13,3 +13,4 @@ local.properties
 # 산출물 (워치에 올리는 APK는 릴리스에서 받는다)
 *.apk
 preview-out/
+__pycache__/

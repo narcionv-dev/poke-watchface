@@ -39,11 +39,19 @@ class Layout(val w: Float, val h: Float) {
     val stepsBaseline = cy + side * 0.234f
     val stepsTracking = 0.02f
 
-    /** 스프라이트(64px 원본) 배율 — 화면의 14% 정도로 또렷하게 */
-    val spriteScale = side / 450f * 1.12f
+    /** 스프라이트 배율 — 48도트 캔버스를 화면에서 또렷하게 */
+    val spriteScale = side / 450f * 2.0f
 
     /** 스프라이트 충돌 반지름 (원본 픽셀 기준) */
-    val spriteHalf = 27f * spriteScale
+    val spriteHalf = 23f * spriteScale
+
+    companion object {
+        /** 스프라이트 PNG 한 변(도트) */
+        const val SPRITE_SIZE = 48f
+
+        /** 발바닥이 놓이는 지면 줄 — 이 줄의 아래쪽 끝이 땅 */
+        const val SPRITE_GROUND = 46f
+    }
 
     fun herdCount(): Int = when {
         side <= 400f -> 6

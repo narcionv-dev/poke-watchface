@@ -62,7 +62,8 @@ class PokeRenderer(
     private var lastNanos = 0L
 
     private val glyphPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
-    private val spritePaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+    // 도트 스프라이트는 보간하지 않는다 — 픽셀을 섞으면 뭉개진다.
+    private val spritePaint = Paint()
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK }
 
     class SharedAssets(
@@ -257,8 +258,13 @@ class PokeRenderer(
             canvas.rotate(r.tilt)
             canvas.scale(r.facing * sc, sc)
             spritePaint.alpha = (r.alpha * 255).toInt().coerceIn(0, 255)
-            // 스프라이트 아래쪽 29/32 지점이 발바닥
-            canvas.drawBitmap(bmp, -bmp.width / 2f, -bmp.height * (29f / 32f), spritePaint)
+            // 스프라이트 아래쪽 SPRITE_GROUND/SPRITE_SIZE 지점이 발바닥
+            canvas.drawBitmap(
+                bmp,
+                -bmp.width / 2f,
+                -bmp.height * (Layout.SPRITE_GROUND / Layout.SPRITE_SIZE),
+                spritePaint,
+            )
             canvas.restore()
         }
     }

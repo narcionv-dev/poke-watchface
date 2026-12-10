@@ -20,6 +20,9 @@ object SpeciesCatalog {
         Species("gengar", "팬텀", "Gengar", 1),
         Species("snorlax", "잠만보", "Snorlax", 1),
         Species("pidgey", "구구", "Pidgey", 1),
+        Species("charizard", "리자몽", "Charizard", 1),
+        Species("magikarp", "잉어킹", "Magikarp", 1),
+        Species("mewtwo", "뮤츠", "Mewtwo", 1),
         Species("chikorita", "치코리타", "Chikorita", 2),
         Species("cyndaquil", "브케인", "Cyndaquil", 2),
         Species("totodile", "리아코", "Totodile", 2),
@@ -28,6 +31,9 @@ object SpeciesCatalog {
         Species("mareep", "메리프", "Mareep", 2),
         Species("furret", "꼬리선", "Furret", 2),
         Species("pichu", "피츄", "Pichu", 2),
+        Species("heracross", "헤라크로스", "Heracross", 2),
+        Species("skarmory", "무장조", "Skarmory", 2),
+        Species("lugia", "루기아", "Lugia", 2),
     )
 
     val gen1: List<Species> = all.filter { it.gen == 1 }

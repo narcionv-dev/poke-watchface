@@ -1,8 +1,12 @@
 """포켓몬 스프라이트 + 크레파스 글리프를 앱 assets로 생성한다.
 
-  python3 gen_assets.py sprites    # assets/sprites, assets/digits, assets/glyphs.json
-  python3 gen_assets.py contact    # preview-out/contact.png (스프라이트 검수)
+  python3 gen_assets.py sprites    # 원본 내려받기 + assets/sprites (24종 × 2프레임)
+  python3 gen_assets.py glyphs     # assets/glyphs, glyphs.json (크레파스 손글씨, 매번 조금씩 다름)
+  python3 gen_assets.py contact    # downloads/poke-watchface-sprites-v2.png (스프라이트 검수)
   python3 gen_assets.py digits     # preview-out/digits.png (글리프 검수)
+
+포켓몬 스프라이트는 msikma/pokesprite 의 정통 픽셀 아이콘을 그대로 쓴다(투명 PNG,
+굵은 검정 외곽선). 자세한 규칙은 tools/sprites.py 참고.
 """
 from __future__ import annotations
 
@@ -10,11 +14,10 @@ import json
 import os
 import sys
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 import glyphs
-from pixlib import Grid
-from species import SPECIES, W, H
+import sprites
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -23,9 +26,14 @@ SPRITE_DIR = os.path.join(ASSETS, "sprites")
 GLYPH_DIR = os.path.join(ASSETS, "glyphs")
 OUT_DIR = os.path.join(ROOT, "preview-out")
 
-SCALE = 2  # 32 -> 64px
+# 검수 시트 라벨용 한글 폰트 (없으면 영문만)
+KO_FONT = "/workspace/.local/share/fonts/NotoSansCJK-Regular.ttc"
 
-KIND = {}
+
+def _font(size: int) -> ImageFont.FreeTypeFont:
+    if os.path.isfile(KO_FONT):
+        return ImageFont.truetype(KO_FONT, size)
+    return ImageFont.load_default()
 
 
 def kind_of(name: str) -> str:
@@ -44,43 +52,55 @@ def kind_of(name: str) -> str:
     return "hangul"
 
 
-def build_sprite(fn, frame):
-    g = Grid(W, H)
-    fn(g, frame)
-    return g
-
-
 def cmd_sprites():
-    os.makedirs(SPRITE_DIR, exist_ok=True)
-    os.makedirs(GLYPH_DIR, exist_ok=True)
-    for sid, ko, en, gen, fn in SPECIES:
-        for frame in (0, 1):
-            build_sprite(fn, frame).to_image(SCALE).save(os.path.join(SPRITE_DIR, f"{sid}_{frame}.png"))
+    sprites.fetch()
+    sprites.build(SPRITE_DIR)
 
+
+def cmd_glyphs():
+    """크레파스 글리프 재생성 — 손글씨 변형이 난수라서 결과가 매번 조금씩 달라진다."""
+    os.makedirs(GLYPH_DIR, exist_ok=True)
     glyph_imgs = glyphs.build_all()
     for name, img in glyph_imgs.items():
         img.save(os.path.join(GLYPH_DIR, f"{name}.png"))
     meta = glyphs.manifest(glyph_imgs, kind_of)
     with open(os.path.join(ASSETS, "glyphs.json"), "w", encoding="utf-8") as fp:
         json.dump({"glyphs": meta}, fp, ensure_ascii=False, indent=1)
-    print(f"sprites={len(SPECIES) * 2} glyphs={len(glyph_imgs)}")
+    print(f"glyphs={len(glyph_imgs)}")
+
+
+def _checker(w: int, h: int, cell: int) -> Image.Image:
+    """사용자가 보낸 참고 이미지처럼 회색 체크 판 — 투명 배경 검수용."""
+    im = Image.new("RGB", (w, h), (255, 255, 255))
+    px = im.load()
+    for y in range(h):
+        for x in range(w):
+            if ((x // cell) + (y // cell)) % 2:
+                px[x, y] = (204, 204, 204)
+    return im
 
 
 def cmd_contact():
-    os.makedirs(OUT_DIR, exist_ok=True)
+    """24종 × 2프레임을 5배 확대한 검수 시트 (downloads/)."""
+    out = os.path.join(ROOT, "..", "..", "downloads")
+    out = os.path.abspath(out)
+    os.makedirs(out, exist_ok=True)
     zoom, cols = 5, 6
-    rows = (len(SPECIES) + cols - 1) // cols
-    cw, ch = W * zoom * 2 + 18, H * zoom + 26
-    sheet = Image.new("RGB", (cols * cw, rows * ch), (26, 30, 42))
+    cell_w, cell_h = sprites.CANVAS * zoom * 2 + 26, sprites.CANVAS * zoom + 30
+    rows = (len(sprites.SPECIES) + cols - 1) // cols
+    sheet = _checker(cols * cell_w, rows * cell_h, 10)
     d = ImageDraw.Draw(sheet)
-    for i, (sid, ko, en, gen, fn) in enumerate(SPECIES):
-        cx, cy = (i % cols) * cw, (i // cols) * ch
+    font = _font(19)
+    for i, (sid, name, ko, en, gen) in enumerate(sprites.SPECIES):
+        cx, cy = (i % cols) * cell_w, (i // cols) * cell_h
         for f in (0, 1):
-            img = build_sprite(fn, f).to_image(zoom)
-            sheet.paste(img, (cx + 6 + f * (W * zoom + 8), cy + 20), img)
-        d.text((cx + 8, cy + 4), f"{en}  (gen {gen})", fill=(235, 235, 245))
-    sheet.save(os.path.join(OUT_DIR, "contact.png"))
-    print("contact:", sheet.size)
+            img = Image.open(os.path.join(SPRITE_DIR, f"{sid}_{f}.png")).convert("RGBA")
+            big = img.resize((img.width * zoom, img.height * zoom), Image.NEAREST)
+            sheet.paste(big, (cx + 8 + f * (sprites.CANVAS * zoom + 10), cy + 24), big)
+        d.text((cx + 10, cy + 5), f"{ko} {en} · {gen}세대", font=font, fill=(30, 30, 40))
+    path = os.path.join(out, "poke-watchface-sprites-v2.png")
+    sheet.save(path)
+    print("contact:", path, sheet.size)
 
 
 def cmd_digits():
@@ -108,4 +128,9 @@ def cmd_digits():
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "sprites"
-    {"sprites": cmd_sprites, "contact": cmd_contact, "digits": cmd_digits}[cmd]()
+    {
+        "sprites": cmd_sprites,
+        "glyphs": cmd_glyphs,
+        "contact": cmd_contact,
+        "digits": cmd_digits,
+    }[cmd]()

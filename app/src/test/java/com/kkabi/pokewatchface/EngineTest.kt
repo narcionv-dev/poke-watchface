@@ -22,10 +22,10 @@ class SpeciesCatalogTest {
 
     @Test
     fun onlyFirstAndSecondGeneration() {
-        assertEquals(18, SpeciesCatalog.all.size)
+        assertEquals(24, SpeciesCatalog.all.size)
         assertTrue("3세대 이후는 쓰지 않는다", SpeciesCatalog.all.all { it.gen == 1 || it.gen == 2 })
-        assertEquals(10, SpeciesCatalog.gen1.size)
-        assertEquals(8, SpeciesCatalog.gen2.size)
+        assertEquals(13, SpeciesCatalog.gen1.size)
+        assertEquals(11, SpeciesCatalog.gen2.size)
     }
 
     @Test
@@ -35,6 +35,7 @@ class SpeciesCatalogTest {
             "jigglypuff", "psyduck", "gengar", "snorlax", "pidgey",
             "chikorita", "cyndaquil", "totodile", "togepi", "marill",
             "mareep", "furret", "pichu",
+            "charizard", "magikarp", "mewtwo", "heracross", "skarmory", "lugia",
         )
         required.forEach { assertNotNull("$it 스프라이트 정의가 없다", SpeciesCatalog.byId(it)) }
     }

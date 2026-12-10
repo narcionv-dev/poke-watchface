@@ -175,7 +175,8 @@ object PreviewCanvas {
             gt.rotate(Math.toRadians(r.tilt.toDouble()))
             gt.scale((r.facing * sc).toDouble(), sc.toDouble())
             gt.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR)
-            gt.drawImage(bmp, -bmp.width / 2, -(bmp.height * 29) / 32, null)
+            val foot = (bmp.height * Layout.SPRITE_GROUND / Layout.SPRITE_SIZE).toInt()
+            gt.drawImage(bmp, -bmp.width / 2, -foot, null)
             gt.dispose()
         }
     }
