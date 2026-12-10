@@ -11,6 +11,7 @@ class Scene(
     val herd = Herd(layout.stage, layout.herdCount(), seed, layout.spriteHalf, layout.spriteScale)
     val timeAnim = CrayonAnimator(seed.toInt())
     val dateAnim = CrayonAnimator(seed.toInt() + 31)
+    val statusAnim = CrayonAnimator(seed.toInt() + 53)
     val stepsAnim = CrayonAnimator(seed.toInt() + 71)
 
     var time = 0f

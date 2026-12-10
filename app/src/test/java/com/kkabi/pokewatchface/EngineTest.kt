@@ -131,17 +131,17 @@ class HerdTest {
     private val layout = Layout(450f, 450f)
 
     @Test
-    fun spawnsNineToTwelveMixedGenerations() {
-        assertEquals(11, layout.herdCount())
+    fun spawnsTwelveToFifteenMixedGenerations() {
+        assertEquals(14, layout.herdCount())
         for (seed in 1L..12L) {
             val herd = Herd(layout.stage, layout.herdCount(), seed, layout.spriteHalf, layout.spriteScale)
-            assertEquals(11, herd.runners.size)
+            assertEquals(14, herd.runners.size)
             val gens = herd.runners.map { it.species.gen }
             assertTrue("1세대와 2세대가 함께 있어야 함", gens.contains(1) && gens.contains(2))
             assertTrue("한 세대가 2마리 미만이면 안 됨", gens.count { it == 1 } >= 2 && gens.count { it == 2 } >= 2)
             assertEquals("같은 포켓몬이 두 번 나오면 안 됨", herd.runners.size, herd.runners.map { it.species.id }.toSet().size)
             val c1 = herd.composition(); val c2 = herd.composition()
-            assertEquals("count=${herd.targetCount} c1=$c1 c2=$c2", 11, c1.first + c1.second)
+            assertEquals("count=${herd.targetCount} c1=$c1 c2=$c2", 14, c1.first + c1.second)
         }
     }
 
@@ -169,7 +169,7 @@ class HerdTest {
         val after = herd.runners.map { it.species.id }.toSet()
         assertTrue("그룹이 자연스럽게 교체돼야 함", herd.transitions >= 1)
         assertTrue("무리 구성이 바뀌어야 함", (after - before).isNotEmpty())
-        assertTrue("무리는 9~12마리로 유지", herd.runners.size in 8..12)
+        assertTrue("무리는 12~15마리로 유지", herd.runners.size in 11..15)
         assertTrue("교체 후에도 1·2세대 혼합", herd.runners.any { it.species.gen == 1 } && herd.runners.any { it.species.gen == 2 })
     }
 
@@ -414,13 +414,14 @@ class LayoutFitTest {
     fun sizesScaleWithWatch() {
         listOf(396f, 450f, 466f).forEach { s ->
             val l = Layout(s, s)
-            assertTrue(l.herdCount() in 9..12)
+            assertTrue(l.herdCount() in 12..15)
             assertEquals(s / 2f, l.cx, 0.01f)
             assertTrue(l.stage.radius < s / 2f)
         }
-        assertEquals(10, Layout(396f, 396f).herdCount())
-        assertEquals(11, Layout(450f, 450f).herdCount())
-        assertEquals(12, Layout(466f, 466f).herdCount())
+        // 396(40mm) 12마리 · 450(44mm) 14마리 · 466(47mm) 이상 15마리
+        assertEquals(12, Layout(396f, 396f).herdCount())
+        assertEquals(14, Layout(450f, 450f).herdCount())
+        assertEquals(15, Layout(466f, 466f).herdCount())
     }
 }
 

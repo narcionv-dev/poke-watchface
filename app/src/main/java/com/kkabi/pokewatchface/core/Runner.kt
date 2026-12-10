@@ -35,7 +35,12 @@ class Runner(
     val tiltAmp: Float,
     val framePeriod: Float,
     val rnd: Random,
+    /** 같은 순간에 태어났을 때 서로 구분하는 번호 — 충돌 반발을 한 번만 적용하는 데 쓴다. */
+    val seq: Int = 0,
 ) {
+    /** 스프라이트 키를 미리 만들어 둔다 (렌더 루프에서 문자열을 새로 만들지 않게). */
+    val spriteKeys: Array<String> = arrayOf("${species.id}_0", "${species.id}_1")
+
     var state: RunnerState = RunnerState.RUNNING
     var stateTime = 0f
     var alpha = 1f
@@ -51,6 +56,17 @@ class Runner(
     var targetTimer = 0f
     var hop = 0f
 
+    /** 충돌로 톡 튀어오르는 중인 시간. 0보다 크면 홉이 그려진다. */
+    var hopTimer = 0f
+        private set
+
+    /** 홉이 끝난 뒤 잠깐 쉬는 시간 — 연달아 뛰지 않게 */
+    private var hopCooldown = 0f
+
+    /** 부딫힌 횟수 (검증용) */
+    var collisions = 0
+        private set
+
     /** 무대 둘레에서 이 아이가 맡은 구역(라디안). 이웃과 겹치지 않게 골고루 나눠 갖는다. */
     var slotAngle = 0f
     var slotSpan = 6.2831855f
@@ -65,6 +81,15 @@ class Runner(
 
     /** 화면에 그릴 때의 세로 흔들림까지 포함한 위치. */
     fun bounce(): Float = sin(stateTime * bobHz * 2f * PI.toFloat() + bobPhase) * bobAmp
+
+    /** 부딫힘 반응: 잠깐 뛰어오르게 한다 (이미 뛰고 있거나 최근에 뛰었으면 무시). */
+    fun startHop() {
+        if (hopTimer <= 0f && hopCooldown <= 0f && state == RunnerState.RUNNING) {
+            hopTimer = HOP_TIME
+            hopCooldown = HOP_TIME + HOP_REST
+            collisions++
+        }
+    }
 
     fun isVisible(): Boolean = state != RunnerState.DEAD && alpha > 0.01f
 
@@ -95,7 +120,20 @@ class Runner(
                 if (t >= 1f) state = RunnerState.DEAD
             }
 
-            RunnerState.RUNNING -> move(dt, stage, others)
+            RunnerState.RUNNING -> {
+                move(dt, stage, others)
+                if (hopCooldown > 0f) hopCooldown -= dt
+                if (hopTimer > 0f) {
+                    hopTimer -= dt
+                    if (hopTimer <= 0f) {
+                        hopTimer = 0f
+                        hop = 0f
+                    } else {
+                        // 0 → 1 로 가는 동안 포물선으로 떴다 내려온다
+                        hop = -sin((1f - hopTimer / HOP_TIME) * PI.toFloat()) * HOP_HEIGHT
+                    }
+                }
+            }
             RunnerState.DEAD -> Unit
         }
     }
@@ -132,13 +170,19 @@ class Runner(
             val minD = separationDistance(o)
             if (od < minD) {
                 if (od > 0.01f) {
+                    val nx = ox / od
+                    val ny = oy / od
+                    // 톡 부딫히면 서로 반대 방향으로 튕기며 살짝 뛴다 (한 쌍당 한 번만 적용)
+                    if (od < minD * COLLIDE_RATIO && seq < o.seq) {
+                        collide(o, nx, ny)
+                    }
                     val k = (minD - od) / minD
                     val force = k * k * 700f
-                    sepX += ox / od * force
-                    sepY += oy / od * force
+                    sepX += nx * force
+                    sepY += ny * force
                     // 정면으로 마주 보면 서로 밀기만 해 제자리에 서므로 살짝 돌려 준다
-                    sepX += -oy / od * force * 0.35f
-                    sepY += ox / od * force * 0.35f
+                    sepX += -ny * force * 0.35f
+                    sepY += nx * force * 0.35f
                 } else {
                     // 완전히 겹친 경우: 결정적으로 갈라놓는다
                     sepX += cos(bobPhase) * 420f
@@ -202,7 +246,29 @@ class Runner(
 
     /** 두 개체가 이만큼 가까워지면 서로 밀어낸다. */
     fun separationDistance(other: Runner): Float =
-        (halfSize + other.halfSize) * 0.88f + 12f
+        (halfSize + other.halfSize) * 0.80f + 10f
+
+    /**
+     * 부딫힘 리액션 — 법선 방향 상대 속도를 반발 계수만큼 되돌리고
+     * 두 아이 모두 잠깐 점프(홉)하게 한다. 마주 보며 다가올 때만 튄다.
+     */
+    private fun collide(other: Runner, nx: Float, ny: Float) {
+        val rel = (vx - other.vx) * nx + (vy - other.vy) * ny
+        if (rel >= -COLLIDE_MIN_SPEED) return
+        val j = -(1f + COLLISION_BOUNCE) * rel / 2f
+        vx += j * nx
+        vy += j * ny
+        other.vx -= j * nx
+        other.vy -= j * ny
+        // 겹친 만큼 살짝 떼어 놓는다
+        val push = halfSize * 0.10f
+        x += nx * push
+        y += ny * push
+        other.x -= nx * push
+        other.y -= ny * push
+        startHop()
+        other.startHop()
+    }
 
     /**
      * 다음 목표점: 내 구역([slotAngle] ± [slotSpan]/2) 안에서 고른다.
@@ -239,6 +305,23 @@ class Runner(
     companion object {
         const val SPAWN_TIME = 0.55f
         const val LEAVE_TIME = 0.9f
+
+        /** 충돌 반발 계수 — 크면 더 많이 튕긴다. */
+        const val COLLISION_BOUNCE = 0.85f
+
+        /** 이만큼 다가왔을 때를 '부딫힘'으로 본다 (분리 거리 대비). */
+        const val COLLIDE_RATIO = 0.72f
+
+        /** 마주 오는 속도가 이보다 느리면 그냥 비켜 가게 둔다 (px/s). */
+        const val COLLIDE_MIN_SPEED = 6f
+
+        /** 튀어오르는 시간과 높이 (px), 그리고 홉 사이 쉬는 시간 */
+        const val HOP_TIME = 0.34f
+        const val HOP_HEIGHT = 9f
+        const val HOP_REST = 0.75f
+
+        /** 같은 순간에 만든 개체를 구분하는 번호 */
+        private var sequence = 0
 
         fun easeOutBack(t: Float): Float {
             val c1 = 1.70158f
@@ -282,6 +365,7 @@ class Runner(
                 tiltAmp = 2.5f + rnd.nextFloat() * 2.5f,
                 framePeriod = 0.10f + rnd.nextFloat() * 0.06f,
                 rnd = rnd,
+                seq = sequence++,
             )
             if (entering) {
                 r.state = RunnerState.SPAWNING

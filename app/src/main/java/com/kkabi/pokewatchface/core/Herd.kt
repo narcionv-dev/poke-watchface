@@ -6,7 +6,7 @@ import kotlin.math.hypot
 import kotlin.random.Random
 
 /**
- * 무리 관리: 9~12마리를 1·2세대가 고르게 섞어 유지하고,
+ * 무리 관리: 12~15마리를 1·2세대가 고르게 섞어 유지하고,
  * 18~25초마다 일부만 점프해 나가고 새 포켓몬이 하나씩 들어와 자연스럽게 세대를 바꾼다.
  *
  * 원형 무대 둘레를 [targetCount]개의 구역으로 똑같이 나누고, 한 마리씩 구역을 하나씩 맡는다.
@@ -37,9 +37,33 @@ class Herd(
     /** 새로 들어올 아이가 이미 차지해 둔 구역 (아직 입장 전) */
     private val slotReserved = BooleanArray(targetCount)
 
-    private class Pending(val delay: Float, val species: Species, val slot: Int)
+    private class Pending(val species: Species, val slot: Int) {
+        var delay = 0f
+    }
 
     private val joinQueue = ArrayDeque<Pending>()
+
+    /**
+     * 무리 구성(누가 무대에 있고 누가 들어올 예정인지)이 바뀔 때마다 올라가는 번호.
+     * 스프라이트 캐시가 이 번호를 보고 필요한 종만 읽고, 빠진 종의 비트맵을 해제한다.
+     */
+    var rosterVersion = 0
+        private set
+
+    private val liveSpecies = LinkedHashSet<String>()
+    private var liveVersion = -1
+
+    /** 지금 무대에 있거나 곧 들어올 종 — 이 종의 스프라이트만 메모리에 있으면 된다. */
+    val liveSpeciesIds: Set<String>
+        get() {
+            if (liveVersion != rosterVersion) {
+                liveSpecies.clear()
+                runners.forEach { if (it.state != RunnerState.DEAD) liveSpecies += it.species.id }
+                joinQueue.forEach { liveSpecies += it.species.id }
+                liveVersion = rosterVersion
+            }
+            return liveSpecies
+        }
 
     var cycleTimer = 6f + rnd.nextFloat() * 4f
         private set
@@ -75,6 +99,7 @@ class Herd(
             runners += runner
             slotOwner[index] = runner
         }
+        rosterVersion++
     }
 
     private fun slotAngleAt(i: Int): Float = slotBase + i * slotSpan
@@ -205,25 +230,23 @@ class Herd(
         cycleTimer -= dt
         if (cycleTimer <= 0f) startTransition()
 
-        // 대기 중인 새 포켓몬을 하나씩 들여보낸다
+        // 대기 중인 새 포켓몬을 하나씩 들여보낸다 (지연만 줄여 쓴다 — 매 프레임 새 객체를 만들지 않는다)
         val head = joinQueue.firstOrNull()
         if (head != null) {
-            val next = head.delay - dt
-            if (next <= 0f) {
+            head.delay -= dt
+            if (head.delay <= 0f) {
                 joinQueue.removeFirst()
                 admit(head)
-            } else {
-                joinQueue.removeFirst()
-                joinQueue.addFirst(Pending(next, head.species, head.slot))
             }
         }
 
         for (r in runners) r.update(dt, stage, runners)
-        runners.removeAll { it.state == RunnerState.DEAD }
+        if (runners.removeAll { it.state == RunnerState.DEAD }) rosterVersion++
 
         // 혹시 무리가 비면 즉시 채운다 (전환 중 오류 대비)
         while (runners.size + joinQueue.size < targetCount - 1) {
-            joinQueue.addLast(Pending(0.3f, nextSpeciesForBalance(), reserveSlot()))
+            joinQueue.addLast(Pending(nextSpeciesForBalance(), reserveSlot()).apply { delay = 0.3f })
+            rosterVersion++
         }
     }
 
@@ -255,6 +278,7 @@ class Herd(
             runner.assignSlot(atan2(spot.second - stage.cy, spot.first - stage.cx), slotSpan)
         }
         runners += runner
+        rosterVersion++
     }
 
     /** 일부만 먼저 점프해 나가고, 새 세대가 0.3~0.5초 간격으로 하나씩 들어온다. */
@@ -271,12 +295,21 @@ class Herd(
 
         var delay = 0.35f + rnd.nextFloat() * 0.3f
         repeat(leaveCount) {
-            joinQueue.addLast(Pending(delay, nextSpeciesForBalance(), reserveSlot()))
+            joinQueue.addLast(Pending(nextSpeciesForBalance(), reserveSlot()).apply { this.delay = delay })
             delay += 0.28f + rnd.nextFloat() * 0.3f
         }
+        rosterVersion++
         transitions++
         cyclePeriod = 18f + rnd.nextFloat() * 7f
         cycleTimer = cyclePeriod
+    }
+
+    /** 화면 그리기 순서: 뒤(위)에 있는 것부터. 프레임마다 새 리스트·비교기를 만들지 않는다. */
+    fun sortedInto(out: MutableList<Runner>): MutableList<Runner> {
+        out.clear()
+        for (r in runners) if (r.isVisible()) out += r
+        out.sortWith(BY_Y)
+        return out
     }
 
     /** 화면 그리기 순서: 뒤(위)에 있는 것부터. */
@@ -315,6 +348,9 @@ class Herd(
     companion object {
         /** 머리가 유난히 큰 포켓몬은 무대 위아래 좁은 구역에 설 자리가 없어 한 번에 몇 마리까지만 쓴다. */
         const val MAX_TALL = 3
+
+        /** y 값이 작은(뒤쪽) 포켓몬부터 그린다 — 정렬할 때마다 비교기를 새로 만들지 않는다. */
+        private val BY_Y = Comparator<Runner> { a, b -> a.y.compareTo(b.y) }
 
         private val Species.isTall: Boolean get() = headDots >= 30
     }

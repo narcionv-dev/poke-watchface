@@ -12,8 +12,8 @@ android {
         minSdk = 30
         // 갤럭시 워치5(웨어OS 3.5~5) 사이드로딩 호환을 위해 targetSdk는 33으로 둔다.
         targetSdk = 33
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
     }
 
     buildTypes {

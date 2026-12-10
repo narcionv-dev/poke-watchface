@@ -4,6 +4,7 @@ import com.kkabi.pokewatchface.core.GlyphMetrics
 import com.kkabi.pokewatchface.core.Layout
 import com.kkabi.pokewatchface.core.LineLayout
 import com.kkabi.pokewatchface.core.Scene
+import com.kkabi.pokewatchface.core.SpriteCache
 import com.kkabi.pokewatchface.core.TextComposer
 import java.awt.AlphaComposite
 import java.awt.BasicStroke
@@ -29,7 +30,8 @@ import kotlin.random.Random
 /**
  * 실제 워치페이스 렌더링을 그대로 옮긴 미리보기 렌더러 (JVM/Java2D).
  *
- * 앱과 같은 Scene·Layout·TextComposer·글리프 PNG를 쓰므로 미리보기가 곧 실제 화면이다.
+ * 앱과 같은 Scene·Layout·TextComposer·글리프 PNG, 같은 스프라이트 온디맨드 캐시를 쓰므로
+ * 미리보기가 곧 실제 화면이다.
  */
 object PreviewCanvas {
 
@@ -41,27 +43,59 @@ object PreviewCanvas {
     private const val SHADOW_ALPHA = 0.62f
     private const val SHADOW_OFFSET = 1.2f
 
+    /** 앱(PokeRenderer)과 같은 알록달록 팔레트 */
+    val TIME_PALETTE = intArrayOf(
+        0xFF8A65, 0x6FD3FF, 0xFFD75E, 0x7FE8B6, 0xB69CFF,
+    )
+    val CREAM = 0xFFF6E0
+    val CORAL = 0xFF8A65
+    val SKY = 0x6FD3FF
+    val MINT = 0x7FE8B6
+    val YELLOW = 0xFFD75E
+
     class Assets(
-        val sprites: Map<String, BufferedImage>,
+        /** 앱과 같은 온디맨드 LRU 캐시 (미리보기에서는 참조만 놓는다) */
+        val sprites: SpriteCache<BufferedImage>,
         val glyphs: Map<String, BufferedImage>,
         /** 글자 뒤에 까는 어두운 테(투명도만 남긴 검은 실루엣) */
         val glyphShadows: Map<String, BufferedImage>,
         val metrics: Map<String, GlyphMetrics>,
-    )
+    ) {
+        private val tinted = HashMap<Long, BufferedImage>()
+
+        /** 글리프 알파 모양에 색만 입힌 그림 (앱의 PorterDuff SRC_IN 과 같은 결과) */
+        fun tinted(glyph: String, rgb: Int): BufferedImage? {
+            val key = (glyph.hashCode().toLong() shl 24) or (rgb and 0xFFFFFF).toLong()
+            tinted[key]?.let { return it }
+            val src = glyphs[glyph] ?: return null
+            val out = BufferedImage(src.width, src.height, BufferedImage.TYPE_INT_ARGB)
+            for (y in 0 until src.height) {
+                for (x in 0 until src.width) {
+                    val a = (src.getRGB(x, y) ushr 24) and 0xFF
+                    out.setRGB(x, y, (a shl 24) or rgb)
+                }
+            }
+            tinted[key] = out
+            return out
+        }
+    }
 
     fun load(root: File): Assets {
         val base = File(root, "app/src/main/assets")
-        val sprites = mutableMapOf<String, BufferedImage>()
-        File(base, "sprites").listFiles()?.sortedBy { it.name }?.forEach {
-            sprites[it.name.removeSuffix(".png")] = ImageIO.read(it)
-        }
+        val spriteDir = File(base, "sprites")
+        val sprites = SpriteCache<BufferedImage>(
+            maxEntries = 72,
+            loader = { key ->
+                File(spriteDir, "$key.png").takeIf { it.isFile }?.let { ImageIO.read(it) }
+            },
+        )
         val glyphs = mutableMapOf<String, BufferedImage>()
         val glyphShadows = mutableMapOf<String, BufferedImage>()
         File(base, "glyphs").listFiles()?.sortedBy { it.name }?.forEach {
             val img = ImageIO.read(it)
             val name = it.name.removeSuffix(".png")
             glyphs[name] = img
-            glyphShadows[name] = silhouette(img)
+            glyphShadows[name] = silhouette(img, 0x03050A)
         }
         val metrics = mutableMapOf<String, GlyphMetrics>()
         val json = File(base, "glyphs.json").readText()
@@ -79,13 +113,13 @@ object PreviewCanvas {
         return Assets(sprites, glyphs, glyphShadows, metrics)
     }
 
-    /** 같은 모양의 검은 실루엣 — 글자 뒤 어두운 테를 깔 때 쓴다. */
-    private fun silhouette(src: BufferedImage): BufferedImage {
+    /** 같은 모양의 단색 실루엣 — 글자 뒤 테나 색 입히기에 쓴다. */
+    private fun silhouette(src: BufferedImage, rgb: Int): BufferedImage {
         val out = BufferedImage(src.width, src.height, BufferedImage.TYPE_INT_ARGB)
         for (y in 0 until src.height) {
             for (x in 0 until src.width) {
                 val a = (src.getRGB(x, y) ushr 24) and 0xFF
-                out.setRGB(x, y, (a shl 24) or 0x0003050A)
+                out.setRGB(x, y, (a shl 24) or (rgb and 0xFFFFFF))
             }
         }
         return out
@@ -98,6 +132,9 @@ object PreviewCanvas {
         zdt: ZonedDateTime,
         steps: Int,
         ambient: Boolean,
+        multicolor: Boolean = true,
+        weather: Int? = 8,
+        battery: Int? = 85,
         seed: Long = 20261210L,
     ): BufferedImage {
         val w = layout.w.toInt()
@@ -111,6 +148,8 @@ object PreviewCanvas {
         val clip = Ellipse2D.Float(0f, 0f, w.toFloat(), h.toFloat())
         g.clip = clip
 
+        assets.sprites.retainIfChanged(scene.herd.rosterVersion, scene.herd.liveSpeciesIds)
+
         if (ambient) {
             g.color = Color.BLACK
             g.fill(clip)
@@ -119,9 +158,10 @@ object PreviewCanvas {
             drawBackground(g, layout, seed)
             drawPokemon(g, assets, layout, scene)
             drawDate(g, assets, layout, zdt, scene)
+            drawStatus(g, assets, layout, scene, weather, battery)
+            drawSteps(g, assets, layout, steps, zdt, scene)
         }
-        drawTime(g, assets, layout, zdt, scene, ambient)
-        if (!ambient) drawSteps(g, assets, layout, steps, zdt, scene)
+        drawTime(g, assets, layout, zdt, scene, ambient, multicolor)
 
         g.dispose()
         return img
@@ -196,7 +236,7 @@ object PreviewCanvas {
         }
     }
 
-    /** 60칸 인덳스 눈금 — 12·3·6·9시만 조금 길고 밝다. */
+    /** 60칸 인덱스 눈금 — 12·3·6·9시만 조금 길고 밝다. */
     private fun drawIndexTicks(g: Graphics2D, layout: Layout, ambient: Boolean) {
         val cx = layout.cx.toDouble()
         val cy = layout.cy.toDouble()
@@ -240,11 +280,10 @@ object PreviewCanvas {
         )
     }
 
-
     // --------------------------------------------------------------- 포켓몬
     private fun drawPokemon(g: Graphics2D, assets: Assets, layout: Layout, scene: Scene) {
         for (r in scene.herd.sortedForDrawing()) {
-            val bmp = assets.sprites["${r.species.id}_${r.frame}"] ?: continue
+            val bmp = assets.sprites.get(r.spriteKeys[r.frame]) ?: continue
             val sc = layout.spriteScale * r.scale
             val feetY = r.y + r.bounce() + r.hop
 
@@ -275,6 +314,7 @@ object PreviewCanvas {
         zdt: ZonedDateTime,
         scene: Scene,
         ambient: Boolean,
+        multicolor: Boolean,
     ) {
         val variantSeed = zdt.dayOfYear * 37 + zdt.hour
         val ids = TextComposer.timeGlyphs(zdt.hour, zdt.minute, true, variantSeed)
@@ -289,7 +329,14 @@ object PreviewCanvas {
             scaleAt = { i -> scene.timeAnim.scale(i, scene.time) },
             dyAt = { i -> scene.timeAnim.dy(i, scene.time, layout.side * 0.002f) },
         )
-        drawGlyphs(g, assets, placed, if (ambient) 0.47f else 1f)
+        if (ambient) {
+            drawGlyphs(g, assets, placed, 0.47f, null, 0, placed.size, 0)
+        } else if (multicolor) {
+            // 자리마다 다른 크레파스 색 — 앱과 같은 규칙(인덱스 + 시)
+            drawGlyphs(g, assets, placed, 1f, TIME_PALETTE, 0, placed.size, zdt.hour)
+        } else {
+            drawGlyphs(g, assets, placed, 1f, null, 0, placed.size, 0)
+        }
     }
 
     private fun drawDate(g: Graphics2D, assets: Assets, layout: Layout, zdt: ZonedDateTime, scene: Scene) {
@@ -307,7 +354,46 @@ object PreviewCanvas {
             scaleAt = { i -> scene.dateAnim.scale(i, scene.time) },
             dyAt = { i -> scene.dateAnim.dy(i, scene.time, layout.side * 0.0012f) },
         )
-        drawGlyphs(g, assets, placed, 0.92f)
+        drawGlyphs(g, assets, placed, 0.92f, null, 0, placed.size, 0)
+    }
+
+    /** 날씨(온도) + 배터리 잔량 한 줄 — 앱(PokeRenderer.drawStatus)과 같은 규칙. */
+    private fun drawStatus(
+        g: Graphics2D,
+        assets: Assets,
+        layout: Layout,
+        scene: Scene,
+        weather: Int?,
+        battery: Int?,
+    ) {
+        val ids = TextComposer.statusGlyphs(weather, battery, 41 + (weather ?: 0) * 7)
+        if (ids.isEmpty()) return
+        scene.statusAnim.update(ids, scene.time)
+        val placed = LineLayout.place(
+            ids = ids,
+            metrics = assets.metrics,
+            em = layout.statusEm,
+            tracking = layout.statusTracking,
+            centerX = layout.cx,
+            baseline = layout.statusBaseline,
+            scaleAt = { i -> scene.statusAnim.scale(i, scene.time) },
+            dyAt = { i -> scene.statusAnim.dy(i, scene.time, layout.side * 0.0010f) },
+        )
+        val split = if (weather == null) 0 else weather.toString().length + 1
+        if (split > 0) {
+            drawGlyphs(g, assets, placed, 0.94f, intArrayOf(weatherColor(weather ?: 0)), 0, split, 0)
+        }
+        if (split < placed.size) {
+            val color = if ((battery ?: 100) <= 20) CORAL else CREAM
+            drawGlyphs(g, assets, placed, 0.92f, intArrayOf(color), split, placed.size, 0)
+        }
+    }
+
+    private fun weatherColor(temp: Int): Int = when {
+        temp <= 0 -> SKY
+        temp <= 10 -> MINT
+        temp <= 20 -> YELLOW
+        else -> CORAL
     }
 
     private fun drawSteps(g: Graphics2D, assets: Assets, layout: Layout, steps: Int, zdt: ZonedDateTime, scene: Scene) {
@@ -323,35 +409,49 @@ object PreviewCanvas {
             scaleAt = { i -> scene.stepsAnim.scale(i, scene.time) },
             dyAt = { i -> scene.stepsAnim.dy(i, scene.time, layout.side * 0.0012f) },
         )
-        drawGlyphs(g, assets, placed, 0.94f)
+        drawGlyphs(g, assets, placed, 0.94f, null, 0, placed.size, 0)
     }
 
-    private fun drawGlyphs(g: Graphics2D, assets: Assets, placed: List<LineLayout.Placed>, alpha: Float) {
+    private fun drawGlyphs(
+        g: Graphics2D,
+        assets: Assets,
+        placed: List<LineLayout.Placed>,
+        alpha: Float,
+        tints: IntArray?,
+        from: Int,
+        to: Int,
+        tintShift: Int,
+    ) {
         // 1) 글자 뒤 어두운 테 — 포켓몬 몸 위로 글자가 지나가도 또렷하게 읽힌다
         val sh = g.create() as Graphics2D
         sh.composite = AlphaComposite.getInstance(
             AlphaComposite.SRC_OVER, (alpha * SHADOW_ALPHA).coerceIn(0f, 1f),
         )
         val o = SHADOW_OFFSET
-        for (p in placed) {
+        for (i in from until to) {
+            val p = placed[i]
             val bmp = assets.glyphShadows[p.glyph] ?: continue
-            val dw = bmp.width * p.scale
-            val dh = bmp.height * p.scale
-            intArrayOf(-1, 1, 0, 0).forEachIndexed { i, sx ->
-                val sy = if (i < 2) 0f else if (i == 2) -o else o
-                val dx = if (i < 2) sx * o else 0f
-                sh.drawImage(bmp, (p.left + dx).toInt(), (p.top + sy).toInt(), dw.toInt(), dh.toInt(), null)
-            }
+            val dw = (bmp.width * p.scale).toInt()
+            val dh = (bmp.height * p.scale).toInt()
+            sh.drawImage(bmp, (p.left - o).toInt(), p.top.toInt(), dw, dh, null)
+            sh.drawImage(bmp, (p.left + o).toInt(), p.top.toInt(), dw, dh, null)
+            sh.drawImage(bmp, p.left.toInt(), (p.top - o).toInt(), dw, dh, null)
+            sh.drawImage(bmp, p.left.toInt(), (p.top + o).toInt(), dw, dh, null)
         }
         sh.dispose()
 
         val g2 = g.create() as Graphics2D
         g2.composite = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha.coerceIn(0f, 1f))
-        for (p in placed) {
-            val bmp = assets.glyphs[p.glyph] ?: continue
-            val dw = bmp.width * p.scale
-            val dh = bmp.height * p.scale
-            g2.drawImage(bmp, p.left.toInt(), p.top.toInt(), dw.toInt(), dh.toInt(), null)
+        for (i in from until to) {
+            val p = placed[i]
+            val bmp = if (tints == null) {
+                assets.glyphs[p.glyph]
+            } else {
+                assets.tinted(p.glyph, tints[(i - from + tintShift) % tints.size])
+            } ?: continue
+            val dw = (bmp.width * p.scale).toInt()
+            val dh = (bmp.height * p.scale).toInt()
+            g2.drawImage(bmp, p.left.toInt(), p.top.toInt(), dw, dh, null)
         }
         g2.dispose()
     }
@@ -363,7 +463,6 @@ object PreviewCanvas {
         val sheet = BufferedImage(w * 2 + pad * 3, h + pad * 2, BufferedImage.TYPE_INT_RGB)
         val g = sheet.createGraphics()
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
-        g.color = Color(0x0B0, false)
         g.color = Color(18, 22, 32)
         g.fillRect(0, 0, sheet.width, sheet.height)
         // 부드러운 배경 원
@@ -379,6 +478,29 @@ object PreviewCanvas {
         g.stroke = BasicStroke(2f)
         g.draw(Ellipse2D.Double(pad - 1.0, pad - 1.0, w + 2.0, h + 2.0))
         g.draw(Ellipse2D.Double((pad * 2 + w) - 1.0, pad - 1.0, w + 2.0, h + 2.0))
+        g.dispose()
+        return sheet
+    }
+
+    /** 네 장(알록달록·화이트·AOD·396)을 한 판에 붙인 검수 시트. */
+    fun contactSheet(images: List<Pair<String, BufferedImage>>, pad: Int = 18): BufferedImage {
+        val cols = 2
+        val cellW = images.maxOf { it.second.width } + pad * 2
+        val cellH = images.maxOf { it.second.height } + pad * 2 + 22
+        val rows = (images.size + cols - 1) / cols
+        val sheet = BufferedImage(cellW * cols, cellH * rows, BufferedImage.TYPE_INT_RGB)
+        val g = sheet.createGraphics()
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+        g.color = Color(18, 22, 32)
+        g.fillRect(0, 0, sheet.width, sheet.height)
+        g.font = g.font.deriveFont(13f)
+        images.forEachIndexed { i, (label, img) ->
+            val x = (i % cols) * cellW + pad
+            val y = (i / cols) * cellH + 22
+            g.color = Color(150, 162, 185)
+            g.drawString(label, x + 2, y - 7)
+            g.drawImage(img, x, y, null)
+        }
         g.dispose()
         return sheet
     }
