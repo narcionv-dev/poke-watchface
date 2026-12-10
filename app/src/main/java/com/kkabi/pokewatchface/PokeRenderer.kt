@@ -5,12 +5,14 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
 import android.graphics.RadialGradient
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
+import android.graphics.SweepGradient
 import android.text.format.DateFormat
 import android.view.SurfaceHolder
 import androidx.wear.watchface.ComplicationSlotsManager
@@ -35,9 +37,9 @@ import kotlin.random.Random
 /**
  * 갤럭시워치5용 캔버스 렌더러.
  *
- * - 인터랙티브: 별빛 스테이지 위에서 1·2세대 포켓몬 6~8마리가 뛰어다니고,
- *   중앙에 크레파스 손글씨 시간·날짜·걸음수가 표시된다.
- * - AOD: 배경/포켓몬을 모두 숨기고 시간만 낮은 휘도로 그린다.
+ * - 인터랙티브: 금속 베젤을 두른 검은 다이얼 위에서 1·2세대 포켓몬 9~12마리가
+ *   제 구역을 맡아 뛰어다니고, 중앙에 크레파스 손글씨 시간·날짜·걸음수가 표시된다.
+ * - AOD: 배경/포켓몬을 모두 숨기고, 가는 베젤 링과 12시 눈금, 시간만 낮은 휘도로 그린다.
  */
 class PokeRenderer(
     context: Context,
@@ -62,6 +64,12 @@ class PokeRenderer(
     private var lastNanos = 0L
 
     private val glyphPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+    // 포켓몬 몸 위로 글자가 지나갈 때도 읽히도록, 글자 뒤에 아주 얇은 어두운 테를 깐다
+    private val glyphShadowPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG).apply {
+        colorFilter = PorterDuffColorFilter(Color.rgb(3, 5, 10), PorterDuff.Mode.SRC_IN)
+    }
+    private val glyphDst = RectF()
+    private val glyphShadowDst = RectF()
     // 도트 스프라이트는 보간하지 않는다 — 픽셀을 섞으면 뭉개진다.
     private val spritePaint = Paint()
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK }
@@ -131,6 +139,7 @@ class PokeRenderer(
         if (ambient) {
             scene.setAmbient(true)
             canvas.drawColor(Color.BLACK)
+            drawAmbientDial(canvas, layout)
             drawTime(canvas, layout, sharedAssets, zonedDateTime, scene, ambient = true)
         } else {
             scene.setAmbient(false)
@@ -167,7 +176,7 @@ class PokeRenderer(
         return current
     }
 
-    // ------------------------------------------------------------ 배경
+    // ------------------------------------------------------------ 배경 (OLED 다이얼)
     private fun backgroundFor(w: Float, h: Float, layout: Layout): Bitmap {
         val cached = background
         if (cached != null && cached.width == w.toInt() && cached.height == h.toInt()) return cached
@@ -175,63 +184,99 @@ class PokeRenderer(
         val bmp = Bitmap.createBitmap(w.toInt(), h.toInt(), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        canvas.drawColor(Color.rgb(4, 6, 11))
 
-        // 1) 은은한 원형 무대 그라데이션
+        // 1) 중심에서 은은하게 번지는 딥 네이비 — OLED에서 검정에 가깝게, 그래도 깊이가 있게
         p.shader = RadialGradient(
-            layout.cx, layout.cy, layout.stageRadius * 1.02f,
-            intArrayOf(0xFF1C2540.toInt(), 0xFF121a2e.toInt(), 0xFF0A0E1A.toInt()),
-            floatArrayOf(0f, 0.66f, 1f),
+            layout.cx, layout.cy, layout.stageRadius * 1.10f,
+            intArrayOf(0xFF121C31.toInt(), 0xFF0A0F1B.toInt(), 0xFF05080F.toInt(), 0xFF03050A.toInt()),
+            floatArrayOf(0f, 0.52f, 0.86f, 1f),
             Shader.TileMode.CLAMP,
         )
-        canvas.drawCircle(layout.cx, layout.cy, layout.stageRadius, p)
+        canvas.drawCircle(layout.cx, layout.cy, layout.side * 0.5f, p)
         p.shader = null
 
-        // 2) 바깥쪽은 살짝 더 어둡게 (테두리 선 없이 무대 느낌만)
-        p.shader = RadialGradient(
-            layout.cx, layout.cy, layout.stageRadius * 1.18f,
-            intArrayOf(0x00000000, 0x00000000, 0xCC000000.toInt()),
-            floatArrayOf(0f, 0.82f, 1f),
-            Shader.TileMode.CLAMP,
-        )
-        canvas.drawCircle(layout.cx, layout.cy, layout.stageRadius * 1.2f, p)
-        p.shader = null
-
-        // 3) 잔디/모래 도트 — 무대 안쪽에 아주 옅게
+        // 2) 아주 옅은 별가루 — 크레파스 그림의 종이 느낌만 남기고 줄인다
         val rnd = Random(20261210)
-        val dots = (layout.stageRadius * 0.55f).toInt()
-        repeat(dots) {
+        repeat(24) {
             val ang = rnd.nextFloat() * 6.2831855f
-            val rad = layout.stageRadius * (0.18f + 0.80f * kotlin.math.sqrt(rnd.nextFloat()))
+            val rad = layout.stageRadius * (0.34f + 0.62f * kotlin.math.sqrt(rnd.nextFloat()))
             val x = layout.cx + cos(ang) * rad
             val y = layout.cy + sin(ang) * rad
-            val green = rnd.nextFloat() < 0.55f
-            val alpha = 14 + rnd.nextInt(30)
-            p.color = if (green) Color.argb(alpha, 120, 220, 150) else Color.argb(alpha, 130, 180, 255)
-            canvas.drawCircle(x, y, layout.side * (0.004f + rnd.nextFloat() * 0.006f), p)
+            p.color = Color.argb(7 + rnd.nextInt(14), 255, 246, 214)
+            canvas.drawCircle(x, y, layout.side * (0.0032f + rnd.nextFloat() * 0.0038f), p)
         }
 
-        // 4) 작은 별빛
-        repeat(18) {
-            val ang = rnd.nextFloat() * 6.2831855f
-            val rad = layout.stageRadius * (0.30f + 0.68f * rnd.nextFloat())
-            val x = layout.cx + cos(ang) * rad
-            val y = layout.cy + sin(ang) * rad
-            p.color = Color.argb(40 + rnd.nextInt(50), 255, 248, 220)
-            val s = layout.side * 0.006f
-            canvas.drawCircle(x, y, s, p)
-        }
-
-        // 5) 아래쪽 은은한 풀밭 느낌 (반원 아치)
-        val grass = Paint(Paint.ANTI_ALIAS_FLAG)
-        grass.shader = LinearGradient(
-            0f, layout.cy + layout.stageRadius * 0.25f, 0f, layout.cy + layout.stageRadius,
-            Color.argb(0, 60, 140, 100), Color.argb(26, 60, 160, 110), Shader.TileMode.CLAMP,
-        )
-        canvas.drawCircle(layout.cx, layout.cy, layout.stageRadius, grass)
+        // 3) 금속 베젤 링 + 인덱스 눈금
+        drawDialRings(canvas, layout, p, ambient = false)
+        drawIndexTicks(canvas, layout, p, ambient = false)
 
         background = bmp
         return bmp
     }
+
+    /** AOD: 배경 없이 가는 베젤 링과 12시 눈금만 아주 낮은 휘도로 (번인 방지). */
+    private fun drawAmbientDial(canvas: Canvas, layout: Layout) {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        drawDialRings(canvas, layout, p, ambient = true)
+        drawIndexTicks(canvas, layout, p, ambient = true)
+    }
+
+    /** 금·은이 번갈아 도는 가는 베젤 링. 휘도를 낮춰 과하지 않게. */
+    private fun drawDialRings(canvas: Canvas, layout: Layout, p: Paint, ambient: Boolean) {
+        val r = layout.stageRadius + layout.side * 0.006f
+        val light = if (ambient) 0.20f else 1f
+
+        // 바깥 테 — 가장 밝은 선
+        p.style = Paint.Style.STROKE
+        p.shader = SweepGradient(layout.cx, layout.cy, metalColors(light), METAL_POSITIONS)
+        p.strokeWidth = layout.side * (if (ambient) 0.0022f else 0.0042f)
+        p.strokeCap = Paint.Cap.BUTT
+        canvas.drawCircle(layout.cx, layout.cy, r, p)
+
+        // 안쪽 헤어라인 — 조금 어둡게, 링이 두 겹으로 보이게
+        p.shader = SweepGradient(layout.cx, layout.cy, metalColors(light * 0.38f), METAL_POSITIONS)
+        p.strokeWidth = layout.side * 0.0014f
+        canvas.drawCircle(layout.cx, layout.cy, r - layout.side * 0.013f, p)
+        p.shader = null
+    }
+
+    /** 60칸 인덳스 눈금 — 12·3·6·9시만 조금 길고 밝다. */
+    private fun drawIndexTicks(canvas: Canvas, layout: Layout, p: Paint, ambient: Boolean) {
+        p.style = Paint.Style.STROKE
+        p.shader = null
+        p.strokeCap = Paint.Cap.ROUND
+        val rOuter = layout.stageRadius + layout.side * 0.0015f
+        val minorLen = layout.side * 0.0085f
+        val majorLen = layout.side * 0.019f
+        for (i in 0 until 60) {
+            val major = i % 5 == 0
+            if (ambient && !major) continue
+            val a = Math.toRadians(i * 6.0 - 90.0).toFloat()
+            val len = if (major) majorLen else minorLen
+            val x0 = layout.cx + cos(a) * rOuter
+            val y0 = layout.cy + sin(a) * rOuter
+            val x1 = layout.cx + cos(a) * (rOuter - len)
+            val y1 = layout.cy + sin(a) * (rOuter - len)
+            p.color = when {
+                ambient -> Color.argb(46, 226, 203, 152)
+                major -> Color.argb(168, 232, 210, 160)
+                else -> Color.argb(66, 198, 178, 132)
+            }
+            p.strokeWidth = if (major) layout.side * 0.0030f else layout.side * 0.0017f
+            canvas.drawLine(x0, y0, x1, y1, p)
+        }
+    }
+
+    /** 금은 메탈 색을 [light]만큼 밝기만 조절해 돌려 쓴다. */
+    private fun metalColors(light: Float): IntArray = IntArray(METAL_BASE.size) { i ->
+        val c = METAL_BASE[i]
+        Color.argb(
+            (Color.alpha(c) * light).toInt().coerceIn(0, 255),
+            Color.red(c), Color.green(c), Color.blue(c),
+        )
+    }
+
 
     // ------------------------------------------------------------ 포켓몬
     private fun drawPokemon(canvas: Canvas, layout: Layout, assets: SharedAssets, scene: Scene) {
@@ -345,10 +390,21 @@ class PokeRenderer(
     }
 
     private fun drawGlyphs(canvas: Canvas, placed: List<LineLayout.Placed>, assets: SharedAssets) {
+        val shadowAlpha = (glyphPaint.alpha * SHADOW_ALPHA).toInt().coerceIn(0, 255)
         for (g in placed) {
             val bmp = assets.glyphs[g.glyph] ?: continue
-            val dst = RectF(g.left, g.top, g.left + bmp.width * g.scale, g.top + bmp.height * g.scale)
-            canvas.drawBitmap(bmp, null, dst, glyphPaint)
+            val w = bmp.width * g.scale
+            val h = bmp.height * g.scale
+            glyphShadowPaint.alpha = shadowAlpha
+            val o = SHADOW_OFFSET
+            for (i in 0 until 4) {
+                val dx = if (i == 0) -o else if (i == 1) o else 0f
+                val dy = if (i == 2) -o else if (i == 3) o else 0f
+                glyphShadowDst.set(g.left + dx, g.top + dy, g.left + w + dx, g.top + h + dy)
+                canvas.drawBitmap(bmp, null, glyphShadowDst, glyphShadowPaint)
+            }
+            glyphDst.set(g.left, g.top, g.left + w, g.top + h)
+            canvas.drawBitmap(bmp, null, glyphDst, glyphPaint)
         }
     }
 
@@ -368,5 +424,16 @@ class PokeRenderer(
     companion object {
         const val DEFAULT_STEPS = 4520
         const val AMBIENT_ALPHA = 120
+
+        /** 글자 뒤 어두운 테 — 포켓몬 위에서도 크레파스 글자가 또렷하게 */
+        private const val SHADOW_ALPHA = 0.62f
+        private const val SHADOW_OFFSET = 1.2f
+
+        /** 베젤 금속색 — 12시 방향 금, 3시 은, 6시 금, 9시 은 … 으로 도는 느낌. */
+        private val METAL_BASE = intArrayOf(
+            0xFFF7ECCC.toInt(), 0xFFBFCBD9.toInt(), 0xFFE2C68D.toInt(),
+            0xFFA7B4C6.toInt(), 0xFFF7ECCC.toInt(),
+        )
+        private val METAL_POSITIONS = floatArrayOf(0f, 0.22f, 0.50f, 0.74f, 1f)
     }
 }

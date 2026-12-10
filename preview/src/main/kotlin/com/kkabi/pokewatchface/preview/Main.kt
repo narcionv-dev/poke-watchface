@@ -1,6 +1,7 @@
 package com.kkabi.pokewatchface.preview
 
 import com.kkabi.pokewatchface.core.Layout
+import com.kkabi.pokewatchface.core.RunnerState
 import com.kkabi.pokewatchface.core.Scene
 import java.io.File
 import java.time.ZoneId
@@ -22,7 +23,7 @@ fun main(args: Array<String>) {
 
     val layout = Layout(450f, 450f)
     val scene = Scene(layout, seed = 20261210L)
-    scene.warmUp(9.8f)
+    settle(scene)
 
     val zdt = ZonedDateTime.of(2026, 12, 10, 12, 35, 0, 0, ZoneId.of("Asia/Seoul"))
     val interactive = PreviewCanvas.renderFace(assets, layout, scene, zdt, steps = 4520, ambient = false)
@@ -43,7 +44,7 @@ fun main(args: Array<String>) {
     // 396x396 (갤럭시워치5 40mm)에서도 배치가 무너지지 않는지 확인
     val small = Layout(396f, 396f)
     val smallScene = Scene(small, seed = 77L)
-    smallScene.warmUp(8.2f)
+    settle(smallScene)
     ImageIO.write(
         PreviewCanvas.renderFace(assets, small, smallScene, zdt, steps = 4520, ambient = false),
         "png",
@@ -55,4 +56,32 @@ fun main(args: Array<String>) {
     println("preview written: ${out.absolutePath}")
     println("canvas 450: ${interactive.width}x${interactive.height}, sheet: ${sheet.width}x${sheet.height}")
     println("herd: ${scene.herd.summary()}")
+}
+
+/** 첫 교체가 끝나고 모두 자기 구역으로 돌아가 뛰는 순간까지 미리 돌린다. */
+private fun settle(scene: Scene) {
+    var t = 0f
+    while (t < 40f) {
+        scene.update(1f / 30f)
+        t += 1f / 30f
+        if (t < 12f) continue
+        val herd = scene.herd
+        val calm = herd.pendingCount == 0 &&
+            herd.runners.all { it.state == RunnerState.RUNNING } &&
+            herd.runners.all { r ->
+                val deg = Math.toDegrees(
+                    kotlin.math.atan2(
+                        (r.y - scene.layout.cy).toDouble(),
+                        (r.x - scene.layout.cx).toDouble(),
+                    ),
+                )
+                val slotDeg = Math.toDegrees(r.slotAngle.toDouble())
+                var d = (deg - slotDeg) % 360.0
+                if (d > 180) d -= 360.0
+                if (d < -180) d += 360.0
+                kotlin.math.abs(d) < 12.0
+            }
+        if (calm && herd.closestPairDistance() > scene.layout.spriteHalf * 2.0f) break
+    }
+    scene.warmUp(1.0f)
 }
