@@ -116,6 +116,7 @@ EDGE_MARGIN = C - (SAFE_MAX + HALF)   # 10px
 # 위→아래 네 층: 날짜(35) · 시간(110) · 날씨·배터리(25) · 걸음수(25)
 DATE_SIZE = 35
 DATE_BASELINE = 152.0
+DATE_COLOR = "#fff7eccc"       # 날짜·요일 크림색
 TIME_SIZE = 110
 TIME_Y = 172                   # 시간 글자 상자 위 — baseline ≈ 267 (잉크 가운데 = 225)
 INFO_SIZE = 26
@@ -187,6 +188,16 @@ TIME_COLORS = (
     "[CONFIGURATION.timeColor.2]",   # 분 십의 자리 — 노랑
     "[CONFIGURATION.timeColor.3]",   # 분 일의 자리 — 민트
 )
+
+# 잔디 배경을 켰을 때 밝은 풀밭 위에서도 글자가 읽히도록 까는 어두운 그림자.
+# 시간 숫자(110px)는 3px, 날짜·하단 글자(35·26px)는 2px 아래·오른쪽으로 비껴 그린다.
+# WFF v2 에는 글자 테두리(shadow) 속성이 없어서, 같은 글자를 진초록 반투명으로 한 번 더
+# 그려 그림자로 쓴다. 잔디를 끈 기본 다크 다이얼에서는 어두운 바탕과 거의 같은 색이라
+# 눈에 띄지 않는다(그래서 조건 없이 늘 깔아 둔다 — 레이어·조건을 늘리지 않는다).
+SHADOW_COLOR = "#99103312"       # AARRGGBB — 진초록 60%
+TIME_SHADOW = 3                  # 시간 숫자 테두리 두께(px)
+INFO_SHADOW = 2                  # 날짜·날씨·걸음수 테두리 두께(px)
+SHADOW_RING = ((-1, 0), (1, 0), (0, -1), (0, 1))   # 단위 테두리 방향 — 아래에서 두께를 곱한다
 
 HOP_RATES = (30.0, 60.0, 90.0, 120.0, 150.0, 180.0, 240.0)   # 도/초 — 모두 6의 배수
 SWING_PERIODS = (5.0, 6.0, 7.5, 10.0, 12.0, 15.0, 20.0, 30.0)  # 초 — 모두 60의 약수
@@ -729,71 +740,93 @@ def steps_layout() -> dict:
     }
 
 
+def _text_part(x, y, w, h, template, color, indent) -> str:
+    """PartText 한 벌 — 가운데 정렬, BitmapFont size=h(글자 상자 높이와 같다)."""
+    return (f'{indent}<PartText x="{int(round(x))}" y="{int(round(y))}" width="{w}" height="{h}">\n'
+            f'{indent}  <Text align="CENTER">\n'
+            f'{indent}    <BitmapFont family="crayon" size="{h}" color="{color}">\n'
+            f'{indent}      <Template>{template}</Template>\n'
+            f'{indent}    </BitmapFont>\n'
+            f'{indent}  </Text>\n'
+            f'{indent}</PartText>\n')
+
+
+def _ring_text(x, y, w, h, template, color, indent, ring=INFO_SHADOW) -> str:
+    """글자 하나를 진초록 테두리(네 방향) + 본 글자로 — 밝은 잔디에서도 또렷하게."""
+    out = [_text_part(x + dx * ring, y + dy * ring, w, h, template, SHADOW_COLOR, indent)
+           for dx, dy in SHADOW_RING]
+    out.append(_text_part(x, y, w, h, template, color, indent))
+    return "".join(out)
+
+
+def _ring_icon(res, x, y, w, h, indent, ring=INFO_SHADOW) -> str:
+    """픽셀 아이콘도 같은 테두리 — 진초록 실루엣을 네 방향으로 한 번씩 깐다."""
+    out = [f'{indent}<PartImage x="{x + dx * ring}" y="{y + dy * ring}" width="{w}" height="{h}" '
+           f'tintColor="{SHADOW_COLOR}"><Image resource="{res}"/></PartImage>\n'
+           for dx, dy in SHADOW_RING]
+    out.append(f'{indent}<PartImage x="{x}" y="{y}" width="{w}" height="{h}">'
+               f'<Image resource="{res}"/></PartImage>\n')
+    return "".join(out)
+
+
 def info_row_block() -> str:
     """날씨·배터리 줄과 걸음수 줄 — 작은 픽셀 아이콘 + 숫자.
 
     줄마다 아이콘과 숫자 상자를 통째로 가운데 정렬해 두어, 온도가 -12° 가 되거나
     잔량이 100% 가 되어도 좌우가 비슷하게 남는다.
+    흰·파스텔 글자는 밝은 잔디 위에서 묻히기 쉬워, 숫자·아이콘마다 같은 것을 진초록으로
+    INFO_SHADOW px 네 방향에 깔아 테두리처럼 쓴다(다크 다이얼에서는 거의 안 보인다).
     """
     st, sp = status_layout(), steps_layout()
     sun_w, sun_h = ICON_SUN
     bat_w, bat_h = ICON_BATTERY
     paw_w, paw_h = ICON_PAW
     temp_color = "#ffe8dcc0"
+    temp_tpl = '%s°<Parameter expression=\'numberFormat("#", [WEATHER.TEMPERATURE])\'/>'
+    batt_tpl = '%s%%<Parameter expression=\'numberFormat("#", [BATTERY_PERCENT])\'/>'
+    steps_tpl = '%s<Parameter expression=\'numberFormat("#,###", [STEP_COUNT])\'/>'
+    body = "          "
     out = []
     out.append("      <Condition>\n")
     out.append("        <Expressions>\n")
     out.append('          <Expression name="weather_ready"><![CDATA[[WEATHER.IS_AVAILABLE]]]></Expression>\n')
     out.append("        </Expressions>\n")
     out.append('        <Compare expression="weather_ready">\n')
-    out.append(f'          <PartImage x="{st["sun"][0]}" y="{st["sun"][1]}" width="{sun_w}" '
-               f'height="{sun_h}"><Image resource="icon_sun_v0"/></PartImage>\n')
-    out.append(f'          <PartText x="{st["temp"][0]}" y="{INFO_Y}" width="{TEMP_BOX}" '
-               f'height="{INFO_SIZE}">\n'
-               f'            <Text align="CENTER">\n'
-               f'              <BitmapFont family="crayon" size="{INFO_SIZE}" color="{temp_color}">\n'
-               f'                <Template>%s°<Parameter expression=\'numberFormat("#", '
-               f'[WEATHER.TEMPERATURE])\'/></Template>\n'
-               f'              </BitmapFont>\n'
-               f'            </Text>\n'
-               f'          </PartText>\n')
-    out.append(f'          <PartImage x="{st["battery"][0]}" y="{st["battery"][1]}" width="{bat_w}" '
-               f'height="{bat_h}"><Image resource="icon_battery_v0"/></PartImage>\n')
-    out.append(f'          <PartText x="{st["batt_text"][0]}" y="{INFO_Y}" width="{BATT_BOX}" '
-               f'height="{INFO_SIZE}">\n'
-               f'            <Text align="CENTER">\n'
-               f'              <BitmapFont family="crayon" size="{INFO_SIZE}" color="{temp_color}">\n'
-               f'                <Template>%s%%<Parameter expression=\'numberFormat("#", '
-               f'[BATTERY_PERCENT])\'/></Template>\n'
-               f'              </BitmapFont>\n'
-               f'            </Text>\n'
-               f'          </PartText>\n')
+    out.append(_ring_icon("icon_sun_v0", st["sun"][0], st["sun"][1], sun_w, sun_h, body))
+    out.append(_ring_text(st["temp"][0], INFO_Y, TEMP_BOX, INFO_SIZE, temp_tpl, temp_color, body))
+    out.append(_ring_icon("icon_battery_v0", st["battery"][0], st["battery"][1], bat_w, bat_h, body))
+    out.append(_ring_text(st["batt_text"][0], INFO_Y, BATT_BOX, INFO_SIZE, batt_tpl, temp_color, body))
     out.append("        </Compare>\n")
     out.append("        <Default>\n")
-    out.append(f'          <PartImage x="{st["only_x"]}" y="{st["battery"][1]}" width="{bat_w}" '
-               f'height="{bat_h}"><Image resource="icon_battery_v0"/></PartImage>\n')
-    out.append(f'          <PartText x="{st["only_x"] + bat_w + ICON_GAP}" y="{INFO_Y}" '
-               f'width="{BATT_BOX}" height="{INFO_SIZE}">\n'
-               f'            <Text align="CENTER">\n'
-               f'              <BitmapFont family="crayon" size="{INFO_SIZE}" color="{temp_color}">\n'
-               f'                <Template>%s%%<Parameter expression=\'numberFormat("#", '
-               f'[BATTERY_PERCENT])\'/></Template>\n'
-               f'              </BitmapFont>\n'
-               f'            </Text>\n'
-               f'          </PartText>\n')
+    out.append(_ring_icon("icon_battery_v0", st["only_x"], st["battery"][1], bat_w, bat_h, body))
+    out.append(_ring_text(st["only_x"] + bat_w + ICON_GAP, INFO_Y, BATT_BOX, INFO_SIZE,
+                          batt_tpl, temp_color, body))
     out.append("        </Default>\n")
     out.append("      </Condition>\n")
-    out.append(f'      <PartImage x="{sp["paw"][0]}" y="{sp["paw"][1]}" width="{paw_w}" '
-               f'height="{paw_h}"><Image resource="icon_paw_v0"/></PartImage>\n')
-    out.append(f'      <PartText x="{sp["text"][0]}" y="{STEPS_Y}" width="{STEPS_BOX}" '
-               f'height="{INFO_SIZE}">\n'
-               f'        <Text align="CENTER">\n'
-               f'          <BitmapFont family="crayon" size="{INFO_SIZE}" color="{temp_color}">\n'
-               f'            <Template>%s<Parameter expression=\'numberFormat("#,###", '
-               f'[STEP_COUNT])\'/></Template>\n'
-               f'          </BitmapFont>\n'
-               f'        </Text>\n'
-               f'      </PartText>\n')
+    out.append(_ring_icon("icon_paw_v0", sp["paw"][0], sp["paw"][1], paw_w, paw_h, "      "))
+    out.append(_ring_text(sp["text"][0], STEPS_Y, STEPS_BOX, INFO_SIZE, steps_tpl,
+                          temp_color, "      "))
+    return "".join(out)
+
+
+def date_row_block() -> str:
+    """날짜·요일 `12.10 (목)` — [DAY_OF_WEEK](1=일 … 7=토) 일곱 갈래 Condition.
+
+    기기 언어에 따라 "목"·"목요일"·"Thu" 로 달라지는 [DAY_OF_WEEK_S] 대신 숫자로 갈라
+    우리 크레파스 글리프만 쓴다. 갈래마다 진초록 테두리를 먼저 깔고 본 글자를 얹는다.
+    """
+    days = [("1", "일"), ("2", "월"), ("3", "화"), ("4", "수"), ("5", "목"), ("6", "금"), ("7", "토")]
+    out = ["      <Condition>\n", "        <Expressions>\n"]
+    for num, _ in days:
+        out.append(f'          <Expression name="wd_{num}"><![CDATA[[DAY_OF_WEEK] == {num}]]></Expression>\n')
+    out.append("        </Expressions>\n")
+    for num, ch in days:
+        tpl = (f'%s.%s ({ch})<Parameter expression="[MONTH]"/>'
+               f'<Parameter expression="[DAY]"/>')
+        out.append(f'        <Compare expression="wd_{num}">\n')
+        out.append(_ring_text(0, 122, 450, DATE_SIZE, tpl, DATE_COLOR, "          "))
+        out.append("        </Compare>\n")
+    out.append("      </Condition>\n")
     return "".join(out)
 
 
@@ -814,7 +847,14 @@ def text_rects() -> list[tuple[str, float, float, float, float]]:
     ]
 
 
-def time_digits_block() -> str:
+def time_digits_block(shadow: bool = False) -> str:
+    """시·분 네 자리 + 콜론.
+
+    shadow=True 면 같은 글자를 진초록으로 TIME_SHADOW px 네 방향에 한 번씩 찍어
+    테두리로 쓴다 — 밝은 잔디 배경에서도 파스텔 숫자가 또렷하게 읽힌다.
+    그림자 파트는 이름만 `shadow0_digit_h1` 처럼 다르고 식·좌표는 본 글자와 똑같으며,
+    같은 흔들림 식을 쓰므로 글자가 꾸물거려도 테두리가 같이 움직인다.
+    """
     digits = [
         "floor([HOUR_0_23] / 10)",
         "[HOUR_0_23] % 10",
@@ -833,53 +873,56 @@ def time_digits_block() -> str:
     ]
     names = ["digit_h1", "digit_h2", "colon", "digit_m1", "digit_m2"]
     values = [digits[0], digits[1], ":", digits[2], digits[3]]
-    comments = [
-        "시 십의 자리 — 코랄",
-        "시 일의 자리 — 하늘",
-        "콜론 — 연보라",
-        "분 십의 자리 — 노랑",
-        "분 일의 자리 — 민트",
-    ]
-    out = []
-    for k in range(5):
+    comments = ["시 십의 자리 — 코랄", "시 일의 자리 — 하늘", "콜론 — 연보라",
+                "분 십의 자리 — 노랑", "분 일의 자리 — 민트"]
+
+    def part(k: int, name: str, tint: str, ox: int, oy: int) -> str:
         ax, ay, aa, fx, fy, ph = WOBBLE[k]
         wob_x = f" + {_num(ax)} * sin(rad({_num(fx)} * [SECOND_MILLISECOND] + {_num(ph)}))"
         wob_y = f" + {_num(ay)} * sin(rad({_num(fy)} * [SECOND_MILLISECOND] + {_num(ph + 33)}))"
         sign = "" if aa >= 0 else "-"
         wob_a = (f"{sign}{_num(abs(aa))} * sin(rad({_num(fx + 18)} * [SECOND_MILLISECOND]"
                  f" + {_num(ph + 11)}))")
-        out.append(f"      <!-- {comments[k]} -->\n")
+        dx = f" - {abs(ox)}" if ox < 0 else (f" + {ox}" if ox else "")
+        dy = f" - {abs(oy)}" if oy < 0 else (f" + {oy}" if oy else "")
         if values[k] == ":":
             # Template 은 Parameter 가 하나는 있어야 해서(XSD), 콜론은 글리프 그림을 그대로
-            # 놓고 tintColor 로 색을 준다. 글자 상자(97) 그대로라 baseline 이 맞는다.
-            # renderMode="MASK" 를 쓰면 안 된다 — 기기에서 알파 마스크로만 쓰여 화면에
-            # 아무것도 그려지지 않는다(2.2 실기기 버그). 기본값 DRAW 로 둔다.
-            out.append(
-                f'      <PartImage x="0" y="{TIME_Y}" width="{round(COLON_PX)}" height="{TIME_SIZE}"'
-                f' name="{names[k]}" tintColor="{TIME_COLORS[k]}">\n'
-                f'        <Image resource="glyph_colon_v0"/>\n'
-                f'        <Transform target="x" value="({centers[k]}) - {COLON_PX / 2:g}{wob_x}"/>\n'
-                f'        <Transform target="y" value="{TIME_Y}{wob_y}"/>\n'
-                f'        <Transform target="angle" value="{wob_a}"/>\n'
-                f"      </PartImage>\n"
-            )
-            continue
-        # 색은 바깥 <PartText tintColor="[CONFIGURATION.timeColor.N]"> 로 준다.
+            # 놓고 tintColor 로 색을 준다. renderMode="MASK" 는 쓰지 않는다 — 기기에서
+            # 알파 마스크로만 쓰여 아무것도 그려지지 않는다(2.2 실기기 버그).
+            return (f'      <PartImage x="0" y="{TIME_Y}" width="{round(COLON_PX)}" '
+                    f'height="{TIME_SIZE}" name="{name}" tintColor="{tint}">\n'
+                    f'        <Image resource="glyph_colon_v0"/>\n'
+                    f'        <Transform target="x" value="({centers[k]}) - {COLON_PX / 2:g}'
+                    f'{wob_x}{dx}"/>\n'
+                    f'        <Transform target="y" value="{TIME_Y}{wob_y}{dy}"/>\n'
+                    f'        <Transform target="angle" value="{wob_a}"/>\n'
+                    f'      </PartImage>\n')
+        # 색은 바깥 <PartText tintColor="..."> 로 준다.
         # <BitmapFont color="[CONFIGURATION…]"> 는 WFF v2 기기에서 지원되지 않아(v4부터)
         # 투명하게 그려져 시간이 통째로 사라진다 — 그래서 안쪽은 리터럴 흰색만 둔다.
-        out.append(
-            f'      <PartText x="0" y="{TIME_Y}" width="{DIGIT_BOX_W}" height="{TIME_SIZE}"'
-            f' name="{names[k]}" tintColor="{TIME_COLORS[k]}">\n'
-            f'        <Text align="CENTER">\n'
-            f'          <BitmapFont family="crayon" size="{TIME_SIZE}" color="#ffffffff">\n'
-            f'            <Template>%s<Parameter expression=\'numberFormat("#", {values[k]})\'/></Template>\n'
-            f"          </BitmapFont>\n"
-            f"        </Text>\n"
-            f'        <Transform target="x" value="({centers[k]}) - {DIGIT_BOX_W / 2:g}{wob_x}"/>\n'
-            f'        <Transform target="y" value="{TIME_Y}{wob_y}"/>\n'
-            f'        <Transform target="angle" value="{wob_a}"/>\n'
-            f"      </PartText>\n"
-        )
+        return (f'      <PartText x="0" y="{TIME_Y}" width="{DIGIT_BOX_W}" height="{TIME_SIZE}" '
+                f'name="{name}" tintColor="{tint}">\n'
+                f'        <Text align="CENTER">\n'
+                f'          <BitmapFont family="crayon" size="{TIME_SIZE}" color="#ffffffff">\n'
+                f'            <Template>%s<Parameter expression=\'numberFormat("#", {values[k]})\'/></Template>\n'
+                f'          </BitmapFont>\n'
+                f'        </Text>\n'
+                f'        <Transform target="x" value="({centers[k]}) - {DIGIT_BOX_W / 2:g}'
+                f'{wob_x}{dx}"/>\n'
+                f'        <Transform target="y" value="{TIME_Y}{wob_y}{dy}"/>\n'
+                f'        <Transform target="angle" value="{wob_a}"/>\n'
+                f'      </PartText>\n')
+
+    out = []
+    if shadow:
+        for i, (rx, ry) in enumerate(SHADOW_RING):
+            for k in range(5):
+                out.append(part(k, f"shadow{i}_{names[k]}", SHADOW_COLOR,
+                                rx * TIME_SHADOW, ry * TIME_SHADOW))
+        return "".join(out)
+    for k in range(5):
+        out.append(f"      <!-- {comments[k]} -->\n")
+        out.append(part(k, names[k], TIME_COLORS[k], 0, 0))
     return "".join(out)
 
 
@@ -894,7 +937,8 @@ def _replace_block(text: str, name: str, body: str) -> str:
 
 def main(argv: list[str]) -> int:
     text = open(WATCHFACE, encoding="utf-8").read()
-    stage, digits, info = stage_block(), time_digits_block(), info_row_block()
+    stage, digits, shadow = stage_block(), time_digits_block(), time_digits_block(shadow=True)
+    info, date = info_row_block(), date_row_block()
     if "--check" in argv:
         print("무리:", [len(h) for h in herds()])
         print("stage", len(stage), "bytes / digits", len(digits), "bytes / info", len(info), "bytes")
@@ -903,6 +947,8 @@ def main(argv: list[str]) -> int:
             print(f"  herd {h}: {roles}")
         return 0
     text = _replace_block(text, "pokemon_stage", stage)
+    text = _replace_block(text, "date_row", date)
+    text = _replace_block(text, "time_shadow", shadow)
     text = _replace_block(text, "time_digits", digits)
     text = _replace_block(text, "info_row", info)
     open(WATCHFACE, "w", encoding="utf-8").write(text)

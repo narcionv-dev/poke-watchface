@@ -811,9 +811,11 @@
     <Group name="text_layer" x="0" y="0" width="450" height="450">
       <Variant mode="AMBIENT" target="alpha" value="0"/>
 
-      <!-- 날짜·요일: 12.10 (목)
-           [DAY_OF_WEEK_S] 는 기기 언어에 따라 "목"·"목요일"·"Thu" 로 달라진다.
-           그래서 숫자 [DAY_OF_WEEK](1=일 … 7=토)로 갈라 우리 글리프만 쓴다. -->
+      <!-- 날짜·요일 `12.10 (목)` — 기기 언어에 따라 달라지는 [DAY_OF_WEEK_S] 대신
+           [DAY_OF_WEEK](1=일 … 7=토) 숫자로 갈라 우리 크레파스 글리프만 쓴다.
+           갈래마다 진초록 테두리를 먼저 깔아 밝은 잔디 위에서도 읽히게 한다.
+           아래 내용은 tools/wff_gen.py 가 만든다 (직접 고치지 말 것). -->
+      <!-- BEGIN GENERATED: date_row (tools/wff_gen.py) -->
       <Condition>
         <Expressions>
           <Expression name="wd_1"><![CDATA[[DAY_OF_WEEK] == 1]]></Expression>
@@ -825,6 +827,34 @@
           <Expression name="wd_7"><![CDATA[[DAY_OF_WEEK] == 7]]></Expression>
         </Expressions>
         <Compare expression="wd_1">
+          <PartText x="-2" y="122" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (일)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="2" y="122" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (일)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="0" y="120" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (일)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="0" y="124" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (일)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
           <PartText x="0" y="122" width="450" height="35">
             <Text align="CENTER">
               <BitmapFont family="crayon" size="35" color="#fff7eccc">
@@ -834,6 +864,34 @@
           </PartText>
         </Compare>
         <Compare expression="wd_2">
+          <PartText x="-2" y="122" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (월)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="2" y="122" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (월)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="0" y="120" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (월)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="0" y="124" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (월)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
           <PartText x="0" y="122" width="450" height="35">
             <Text align="CENTER">
               <BitmapFont family="crayon" size="35" color="#fff7eccc">
@@ -843,6 +901,34 @@
           </PartText>
         </Compare>
         <Compare expression="wd_3">
+          <PartText x="-2" y="122" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (화)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="2" y="122" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (화)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="0" y="120" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (화)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="0" y="124" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (화)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
           <PartText x="0" y="122" width="450" height="35">
             <Text align="CENTER">
               <BitmapFont family="crayon" size="35" color="#fff7eccc">
@@ -852,6 +938,34 @@
           </PartText>
         </Compare>
         <Compare expression="wd_4">
+          <PartText x="-2" y="122" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (수)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="2" y="122" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (수)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="0" y="120" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (수)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="0" y="124" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (수)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
           <PartText x="0" y="122" width="450" height="35">
             <Text align="CENTER">
               <BitmapFont family="crayon" size="35" color="#fff7eccc">
@@ -861,6 +975,34 @@
           </PartText>
         </Compare>
         <Compare expression="wd_5">
+          <PartText x="-2" y="122" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (목)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="2" y="122" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (목)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="0" y="120" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (목)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="0" y="124" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (목)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
           <PartText x="0" y="122" width="450" height="35">
             <Text align="CENTER">
               <BitmapFont family="crayon" size="35" color="#fff7eccc">
@@ -870,6 +1012,34 @@
           </PartText>
         </Compare>
         <Compare expression="wd_6">
+          <PartText x="-2" y="122" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (금)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="2" y="122" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (금)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="0" y="120" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (금)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="0" y="124" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (금)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
           <PartText x="0" y="122" width="450" height="35">
             <Text align="CENTER">
               <BitmapFont family="crayon" size="35" color="#fff7eccc">
@@ -879,6 +1049,34 @@
           </PartText>
         </Compare>
         <Compare expression="wd_7">
+          <PartText x="-2" y="122" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (토)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="2" y="122" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (토)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="0" y="120" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (토)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="0" y="124" width="450" height="35">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="35" color="#99103312">
+                <Template>%s.%s (토)<Parameter expression="[MONTH]"/><Parameter expression="[DAY]"/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
           <PartText x="0" y="122" width="450" height="35">
             <Text align="CENTER">
               <BitmapFont family="crayon" size="35" color="#fff7eccc">
@@ -888,6 +1086,7 @@
           </PartText>
         </Compare>
       </Condition>
+      <!-- END GENERATED: date_row -->
 
       <!-- 하단 정보 — 작은 픽셀 아이콘(해·배터리·발도장) + 숫자.
            아이콘은 tools/glyphs.py 가 도트로 찍어 2배로 키운 22x22 · 24x14 PNG 이고,
@@ -899,7 +1098,39 @@
           <Expression name="weather_ready"><![CDATA[[WEATHER.IS_AVAILABLE]]]></Expression>
         </Expressions>
         <Compare expression="weather_ready">
+          <PartImage x="142" y="287" width="22" height="22" tintColor="#99103312"><Image resource="icon_sun_v0"/></PartImage>
+          <PartImage x="146" y="287" width="22" height="22" tintColor="#99103312"><Image resource="icon_sun_v0"/></PartImage>
+          <PartImage x="144" y="285" width="22" height="22" tintColor="#99103312"><Image resource="icon_sun_v0"/></PartImage>
+          <PartImage x="144" y="289" width="22" height="22" tintColor="#99103312"><Image resource="icon_sun_v0"/></PartImage>
           <PartImage x="144" y="287" width="22" height="22"><Image resource="icon_sun_v0"/></PartImage>
+          <PartText x="168" y="285" width="47" height="26">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="26" color="#99103312">
+                <Template>%s°<Parameter expression='numberFormat("#", [WEATHER.TEMPERATURE])'/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="172" y="285" width="47" height="26">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="26" color="#99103312">
+                <Template>%s°<Parameter expression='numberFormat("#", [WEATHER.TEMPERATURE])'/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="170" y="283" width="47" height="26">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="26" color="#99103312">
+                <Template>%s°<Parameter expression='numberFormat("#", [WEATHER.TEMPERATURE])'/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="170" y="287" width="47" height="26">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="26" color="#99103312">
+                <Template>%s°<Parameter expression='numberFormat("#", [WEATHER.TEMPERATURE])'/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
           <PartText x="170" y="285" width="47" height="26">
             <Text align="CENTER">
               <BitmapFont family="crayon" size="26" color="#ffe8dcc0">
@@ -907,7 +1138,39 @@
               </BitmapFont>
             </Text>
           </PartText>
+          <PartImage x="224" y="291" width="24" height="14" tintColor="#99103312"><Image resource="icon_battery_v0"/></PartImage>
+          <PartImage x="228" y="291" width="24" height="14" tintColor="#99103312"><Image resource="icon_battery_v0"/></PartImage>
+          <PartImage x="226" y="289" width="24" height="14" tintColor="#99103312"><Image resource="icon_battery_v0"/></PartImage>
+          <PartImage x="226" y="293" width="24" height="14" tintColor="#99103312"><Image resource="icon_battery_v0"/></PartImage>
           <PartImage x="226" y="291" width="24" height="14"><Image resource="icon_battery_v0"/></PartImage>
+          <PartText x="252" y="285" width="52" height="26">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="26" color="#99103312">
+                <Template>%s%%<Parameter expression='numberFormat("#", [BATTERY_PERCENT])'/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="256" y="285" width="52" height="26">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="26" color="#99103312">
+                <Template>%s%%<Parameter expression='numberFormat("#", [BATTERY_PERCENT])'/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="254" y="283" width="52" height="26">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="26" color="#99103312">
+                <Template>%s%%<Parameter expression='numberFormat("#", [BATTERY_PERCENT])'/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="254" y="287" width="52" height="26">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="26" color="#99103312">
+                <Template>%s%%<Parameter expression='numberFormat("#", [BATTERY_PERCENT])'/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
           <PartText x="254" y="285" width="52" height="26">
             <Text align="CENTER">
               <BitmapFont family="crayon" size="26" color="#ffe8dcc0">
@@ -917,7 +1180,39 @@
           </PartText>
         </Compare>
         <Default>
+          <PartImage x="183" y="291" width="24" height="14" tintColor="#99103312"><Image resource="icon_battery_v0"/></PartImage>
+          <PartImage x="187" y="291" width="24" height="14" tintColor="#99103312"><Image resource="icon_battery_v0"/></PartImage>
+          <PartImage x="185" y="289" width="24" height="14" tintColor="#99103312"><Image resource="icon_battery_v0"/></PartImage>
+          <PartImage x="185" y="293" width="24" height="14" tintColor="#99103312"><Image resource="icon_battery_v0"/></PartImage>
           <PartImage x="185" y="291" width="24" height="14"><Image resource="icon_battery_v0"/></PartImage>
+          <PartText x="211" y="285" width="52" height="26">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="26" color="#99103312">
+                <Template>%s%%<Parameter expression='numberFormat("#", [BATTERY_PERCENT])'/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="215" y="285" width="52" height="26">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="26" color="#99103312">
+                <Template>%s%%<Parameter expression='numberFormat("#", [BATTERY_PERCENT])'/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="213" y="283" width="52" height="26">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="26" color="#99103312">
+                <Template>%s%%<Parameter expression='numberFormat("#", [BATTERY_PERCENT])'/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+          <PartText x="213" y="287" width="52" height="26">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="26" color="#99103312">
+                <Template>%s%%<Parameter expression='numberFormat("#", [BATTERY_PERCENT])'/></Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
           <PartText x="213" y="285" width="52" height="26">
             <Text align="CENTER">
               <BitmapFont family="crayon" size="26" color="#ffe8dcc0">
@@ -927,7 +1222,39 @@
           </PartText>
         </Default>
       </Condition>
+      <PartImage x="170" y="319" width="22" height="22" tintColor="#99103312"><Image resource="icon_paw_v0"/></PartImage>
+      <PartImage x="174" y="319" width="22" height="22" tintColor="#99103312"><Image resource="icon_paw_v0"/></PartImage>
+      <PartImage x="172" y="317" width="22" height="22" tintColor="#99103312"><Image resource="icon_paw_v0"/></PartImage>
+      <PartImage x="172" y="321" width="22" height="22" tintColor="#99103312"><Image resource="icon_paw_v0"/></PartImage>
       <PartImage x="172" y="319" width="22" height="22"><Image resource="icon_paw_v0"/></PartImage>
+      <PartText x="196" y="317" width="80" height="26">
+        <Text align="CENTER">
+          <BitmapFont family="crayon" size="26" color="#99103312">
+            <Template>%s<Parameter expression='numberFormat("#,###", [STEP_COUNT])'/></Template>
+          </BitmapFont>
+        </Text>
+      </PartText>
+      <PartText x="200" y="317" width="80" height="26">
+        <Text align="CENTER">
+          <BitmapFont family="crayon" size="26" color="#99103312">
+            <Template>%s<Parameter expression='numberFormat("#,###", [STEP_COUNT])'/></Template>
+          </BitmapFont>
+        </Text>
+      </PartText>
+      <PartText x="198" y="315" width="80" height="26">
+        <Text align="CENTER">
+          <BitmapFont family="crayon" size="26" color="#99103312">
+            <Template>%s<Parameter expression='numberFormat("#,###", [STEP_COUNT])'/></Template>
+          </BitmapFont>
+        </Text>
+      </PartText>
+      <PartText x="198" y="319" width="80" height="26">
+        <Text align="CENTER">
+          <BitmapFont family="crayon" size="26" color="#99103312">
+            <Template>%s<Parameter expression='numberFormat("#,###", [STEP_COUNT])'/></Template>
+          </BitmapFont>
+        </Text>
+      </PartText>
       <PartText x="198" y="317" width="80" height="26">
         <Text align="CENTER">
           <BitmapFont family="crayon" size="26" color="#ffe8dcc0">
@@ -948,6 +1275,195 @@
          ================================================================ -->
     <Group name="time_layer" x="0" y="0" width="450" height="450">
       <Variant mode="AMBIENT" target="alpha" value="0"/>
+      <!-- 시간 숫자 그림자 — 같은 글자를 3px 비껴 진초록 반투명으로 먼저 찍는다.
+           꾸미기의 잔디 배경처럼 밝은 바탕에서도 파스텔 숫자가 또렷하게 읽히게.
+           다크 다이얼에서는 바탕과 거의 같은 어둠이라 눈에 띄지 않는다. -->
+      <!-- BEGIN GENERATED: time_shadow (tools/wff_gen.py) -->
+      <PartText x="0" y="172" width="72" height="110" name="shadow0_digit_h1" tintColor="#99103312">
+        <Text align="CENTER">
+          <BitmapFont family="crayon" size="110" color="#ffffffff">
+            <Template>%s<Parameter expression='numberFormat("#", floor([HOUR_0_23] / 10))'/></Template>
+          </BitmapFont>
+        </Text>
+        <Transform target="x" value="(225 - (([HOUR_0_23] % 10 == 1 ? 26.1 : ([HOUR_0_23] % 10 == 2 ? 57.8 : 52.2)) + 30.6 + (floor([MINUTE] / 10) == 1 ? 26.1 : (floor([MINUTE] / 10) == 2 ? 57.8 : 52.2)) + ([MINUTE] % 10 == 1 ? 26.1 : ([MINUTE] % 10 == 2 ? 57.8 : 52.2))) / 2) - 36 + 1.1 * sin(rad(48 * [SECOND_MILLISECOND] + 20)) - 3"/>
+        <Transform target="y" value="172 + 2.2 * sin(rad(66 * [SECOND_MILLISECOND] + 53))"/>
+        <Transform target="angle" value="2.6 * sin(rad(66 * [SECOND_MILLISECOND] + 31))"/>
+      </PartText>
+      <PartText x="0" y="172" width="72" height="110" name="shadow0_digit_h2" tintColor="#99103312">
+        <Text align="CENTER">
+          <BitmapFont family="crayon" size="110" color="#ffffffff">
+            <Template>%s<Parameter expression='numberFormat("#", [HOUR_0_23] % 10)'/></Template>
+          </BitmapFont>
+        </Text>
+        <Transform target="x" value="(225 + ((floor([HOUR_0_23] / 10) == 1 ? 26.1 : (floor([HOUR_0_23] / 10) == 2 ? 57.8 : 52.2)) - 30.6 - (floor([MINUTE] / 10) == 1 ? 26.1 : (floor([MINUTE] / 10) == 2 ? 57.8 : 52.2)) - ([MINUTE] % 10 == 1 ? 26.1 : ([MINUTE] % 10 == 2 ? 57.8 : 52.2))) / 2) - 36 + 0.9 * sin(rad(66 * [SECOND_MILLISECOND] + 140)) - 3"/>
+        <Transform target="y" value="172 + 1.8 * sin(rad(48 * [SECOND_MILLISECOND] + 173))"/>
+        <Transform target="angle" value="-2.2 * sin(rad(84 * [SECOND_MILLISECOND] + 151))"/>
+      </PartText>
+      <PartImage x="0" y="172" width="31" height="110" name="shadow0_colon" tintColor="#99103312">
+        <Image resource="glyph_colon_v0"/>
+        <Transform target="x" value="(225 + ((floor([HOUR_0_23] / 10) == 1 ? 26.1 : (floor([HOUR_0_23] / 10) == 2 ? 57.8 : 52.2)) + ([HOUR_0_23] % 10 == 1 ? 26.1 : ([HOUR_0_23] % 10 == 2 ? 57.8 : 52.2)) - (floor([MINUTE] / 10) == 1 ? 26.1 : (floor([MINUTE] / 10) == 2 ? 57.8 : 52.2)) - ([MINUTE] % 10 == 1 ? 26.1 : ([MINUTE] % 10 == 2 ? 57.8 : 52.2))) / 2) - 15.3 + 1.2 * sin(rad(78 * [SECOND_MILLISECOND] + 250)) - 3"/>
+        <Transform target="y" value="172 + 2.4 * sin(rad(60 * [SECOND_MILLISECOND] + 283))"/>
+        <Transform target="angle" value="2.4 * sin(rad(96 * [SECOND_MILLISECOND] + 261))"/>
+      </PartImage>
+      <PartText x="0" y="172" width="72" height="110" name="shadow0_digit_m1" tintColor="#99103312">
+        <Text align="CENTER">
+          <BitmapFont family="crayon" size="110" color="#ffffffff">
+            <Template>%s<Parameter expression='numberFormat("#", floor([MINUTE] / 10))'/></Template>
+          </BitmapFont>
+        </Text>
+        <Transform target="x" value="(225 + ((floor([HOUR_0_23] / 10) == 1 ? 26.1 : (floor([HOUR_0_23] / 10) == 2 ? 57.8 : 52.2)) + ([HOUR_0_23] % 10 == 1 ? 26.1 : ([HOUR_0_23] % 10 == 2 ? 57.8 : 52.2)) + 30.6 - ([MINUTE] % 10 == 1 ? 26.1 : ([MINUTE] % 10 == 2 ? 57.8 : 52.2))) / 2) - 36 + 1 * sin(rad(54 * [SECOND_MILLISECOND] + 310)) - 3"/>
+        <Transform target="y" value="172 + 2 * sin(rad(72 * [SECOND_MILLISECOND] + 343))"/>
+        <Transform target="angle" value="-2.6 * sin(rad(72 * [SECOND_MILLISECOND] + 321))"/>
+      </PartText>
+      <PartText x="0" y="172" width="72" height="110" name="shadow0_digit_m2" tintColor="#99103312">
+        <Text align="CENTER">
+          <BitmapFont family="crayon" size="110" color="#ffffffff">
+            <Template>%s<Parameter expression='numberFormat("#", [MINUTE] % 10)'/></Template>
+          </BitmapFont>
+        </Text>
+        <Transform target="x" value="(225 + ((floor([HOUR_0_23] / 10) == 1 ? 26.1 : (floor([HOUR_0_23] / 10) == 2 ? 57.8 : 52.2)) + ([HOUR_0_23] % 10 == 1 ? 26.1 : ([HOUR_0_23] % 10 == 2 ? 57.8 : 52.2)) + 30.6 + (floor([MINUTE] / 10) == 1 ? 26.1 : (floor([MINUTE] / 10) == 2 ? 57.8 : 52.2))) / 2) - 36 + 0.8 * sin(rad(60 * [SECOND_MILLISECOND] + 80)) - 3"/>
+        <Transform target="y" value="172 + 1.6 * sin(rad(54 * [SECOND_MILLISECOND] + 113))"/>
+        <Transform target="angle" value="2 * sin(rad(78 * [SECOND_MILLISECOND] + 91))"/>
+      </PartText>
+      <PartText x="0" y="172" width="72" height="110" name="shadow1_digit_h1" tintColor="#99103312">
+        <Text align="CENTER">
+          <BitmapFont family="crayon" size="110" color="#ffffffff">
+            <Template>%s<Parameter expression='numberFormat("#", floor([HOUR_0_23] / 10))'/></Template>
+          </BitmapFont>
+        </Text>
+        <Transform target="x" value="(225 - (([HOUR_0_23] % 10 == 1 ? 26.1 : ([HOUR_0_23] % 10 == 2 ? 57.8 : 52.2)) + 30.6 + (floor([MINUTE] / 10) == 1 ? 26.1 : (floor([MINUTE] / 10) == 2 ? 57.8 : 52.2)) + ([MINUTE] % 10 == 1 ? 26.1 : ([MINUTE] % 10 == 2 ? 57.8 : 52.2))) / 2) - 36 + 1.1 * sin(rad(48 * [SECOND_MILLISECOND] + 20)) + 3"/>
+        <Transform target="y" value="172 + 2.2 * sin(rad(66 * [SECOND_MILLISECOND] + 53))"/>
+        <Transform target="angle" value="2.6 * sin(rad(66 * [SECOND_MILLISECOND] + 31))"/>
+      </PartText>
+      <PartText x="0" y="172" width="72" height="110" name="shadow1_digit_h2" tintColor="#99103312">
+        <Text align="CENTER">
+          <BitmapFont family="crayon" size="110" color="#ffffffff">
+            <Template>%s<Parameter expression='numberFormat("#", [HOUR_0_23] % 10)'/></Template>
+          </BitmapFont>
+        </Text>
+        <Transform target="x" value="(225 + ((floor([HOUR_0_23] / 10) == 1 ? 26.1 : (floor([HOUR_0_23] / 10) == 2 ? 57.8 : 52.2)) - 30.6 - (floor([MINUTE] / 10) == 1 ? 26.1 : (floor([MINUTE] / 10) == 2 ? 57.8 : 52.2)) - ([MINUTE] % 10 == 1 ? 26.1 : ([MINUTE] % 10 == 2 ? 57.8 : 52.2))) / 2) - 36 + 0.9 * sin(rad(66 * [SECOND_MILLISECOND] + 140)) + 3"/>
+        <Transform target="y" value="172 + 1.8 * sin(rad(48 * [SECOND_MILLISECOND] + 173))"/>
+        <Transform target="angle" value="-2.2 * sin(rad(84 * [SECOND_MILLISECOND] + 151))"/>
+      </PartText>
+      <PartImage x="0" y="172" width="31" height="110" name="shadow1_colon" tintColor="#99103312">
+        <Image resource="glyph_colon_v0"/>
+        <Transform target="x" value="(225 + ((floor([HOUR_0_23] / 10) == 1 ? 26.1 : (floor([HOUR_0_23] / 10) == 2 ? 57.8 : 52.2)) + ([HOUR_0_23] % 10 == 1 ? 26.1 : ([HOUR_0_23] % 10 == 2 ? 57.8 : 52.2)) - (floor([MINUTE] / 10) == 1 ? 26.1 : (floor([MINUTE] / 10) == 2 ? 57.8 : 52.2)) - ([MINUTE] % 10 == 1 ? 26.1 : ([MINUTE] % 10 == 2 ? 57.8 : 52.2))) / 2) - 15.3 + 1.2 * sin(rad(78 * [SECOND_MILLISECOND] + 250)) + 3"/>
+        <Transform target="y" value="172 + 2.4 * sin(rad(60 * [SECOND_MILLISECOND] + 283))"/>
+        <Transform target="angle" value="2.4 * sin(rad(96 * [SECOND_MILLISECOND] + 261))"/>
+      </PartImage>
+      <PartText x="0" y="172" width="72" height="110" name="shadow1_digit_m1" tintColor="#99103312">
+        <Text align="CENTER">
+          <BitmapFont family="crayon" size="110" color="#ffffffff">
+            <Template>%s<Parameter expression='numberFormat("#", floor([MINUTE] / 10))'/></Template>
+          </BitmapFont>
+        </Text>
+        <Transform target="x" value="(225 + ((floor([HOUR_0_23] / 10) == 1 ? 26.1 : (floor([HOUR_0_23] / 10) == 2 ? 57.8 : 52.2)) + ([HOUR_0_23] % 10 == 1 ? 26.1 : ([HOUR_0_23] % 10 == 2 ? 57.8 : 52.2)) + 30.6 - ([MINUTE] % 10 == 1 ? 26.1 : ([MINUTE] % 10 == 2 ? 57.8 : 52.2))) / 2) - 36 + 1 * sin(rad(54 * [SECOND_MILLISECOND] + 310)) + 3"/>
+        <Transform target="y" value="172 + 2 * sin(rad(72 * [SECOND_MILLISECOND] + 343))"/>
+        <Transform target="angle" value="-2.6 * sin(rad(72 * [SECOND_MILLISECOND] + 321))"/>
+      </PartText>
+      <PartText x="0" y="172" width="72" height="110" name="shadow1_digit_m2" tintColor="#99103312">
+        <Text align="CENTER">
+          <BitmapFont family="crayon" size="110" color="#ffffffff">
+            <Template>%s<Parameter expression='numberFormat("#", [MINUTE] % 10)'/></Template>
+          </BitmapFont>
+        </Text>
+        <Transform target="x" value="(225 + ((floor([HOUR_0_23] / 10) == 1 ? 26.1 : (floor([HOUR_0_23] / 10) == 2 ? 57.8 : 52.2)) + ([HOUR_0_23] % 10 == 1 ? 26.1 : ([HOUR_0_23] % 10 == 2 ? 57.8 : 52.2)) + 30.6 + (floor([MINUTE] / 10) == 1 ? 26.1 : (floor([MINUTE] / 10) == 2 ? 57.8 : 52.2))) / 2) - 36 + 0.8 * sin(rad(60 * [SECOND_MILLISECOND] + 80)) + 3"/>
+        <Transform target="y" value="172 + 1.6 * sin(rad(54 * [SECOND_MILLISECOND] + 113))"/>
+        <Transform target="angle" value="2 * sin(rad(78 * [SECOND_MILLISECOND] + 91))"/>
+      </PartText>
+      <PartText x="0" y="172" width="72" height="110" name="shadow2_digit_h1" tintColor="#99103312">
+        <Text align="CENTER">
+          <BitmapFont family="crayon" size="110" color="#ffffffff">
+            <Template>%s<Parameter expression='numberFormat("#", floor([HOUR_0_23] / 10))'/></Template>
+          </BitmapFont>
+        </Text>
+        <Transform target="x" value="(225 - (([HOUR_0_23] % 10 == 1 ? 26.1 : ([HOUR_0_23] % 10 == 2 ? 57.8 : 52.2)) + 30.6 + (floor([MINUTE] / 10) == 1 ? 26.1 : (floor([MINUTE] / 10) == 2 ? 57.8 : 52.2)) + ([MINUTE] % 10 == 1 ? 26.1 : ([MINUTE] % 10 == 2 ? 57.8 : 52.2))) / 2) - 36 + 1.1 * sin(rad(48 * [SECOND_MILLISECOND] + 20))"/>
+        <Transform target="y" value="172 + 2.2 * sin(rad(66 * [SECOND_MILLISECOND] + 53)) - 3"/>
+        <Transform target="angle" value="2.6 * sin(rad(66 * [SECOND_MILLISECOND] + 31))"/>
+      </PartText>
+      <PartText x="0" y="172" width="72" height="110" name="shadow2_digit_h2" tintColor="#99103312">
+        <Text align="CENTER">
+          <BitmapFont family="crayon" size="110" color="#ffffffff">
+            <Template>%s<Parameter expression='numberFormat("#", [HOUR_0_23] % 10)'/></Template>
+          </BitmapFont>
+        </Text>
+        <Transform target="x" value="(225 + ((floor([HOUR_0_23] / 10) == 1 ? 26.1 : (floor([HOUR_0_23] / 10) == 2 ? 57.8 : 52.2)) - 30.6 - (floor([MINUTE] / 10) == 1 ? 26.1 : (floor([MINUTE] / 10) == 2 ? 57.8 : 52.2)) - ([MINUTE] % 10 == 1 ? 26.1 : ([MINUTE] % 10 == 2 ? 57.8 : 52.2))) / 2) - 36 + 0.9 * sin(rad(66 * [SECOND_MILLISECOND] + 140))"/>
+        <Transform target="y" value="172 + 1.8 * sin(rad(48 * [SECOND_MILLISECOND] + 173)) - 3"/>
+        <Transform target="angle" value="-2.2 * sin(rad(84 * [SECOND_MILLISECOND] + 151))"/>
+      </PartText>
+      <PartImage x="0" y="172" width="31" height="110" name="shadow2_colon" tintColor="#99103312">
+        <Image resource="glyph_colon_v0"/>
+        <Transform target="x" value="(225 + ((floor([HOUR_0_23] / 10) == 1 ? 26.1 : (floor([HOUR_0_23] / 10) == 2 ? 57.8 : 52.2)) + ([HOUR_0_23] % 10 == 1 ? 26.1 : ([HOUR_0_23] % 10 == 2 ? 57.8 : 52.2)) - (floor([MINUTE] / 10) == 1 ? 26.1 : (floor([MINUTE] / 10) == 2 ? 57.8 : 52.2)) - ([MINUTE] % 10 == 1 ? 26.1 : ([MINUTE] % 10 == 2 ? 57.8 : 52.2))) / 2) - 15.3 + 1.2 * sin(rad(78 * [SECOND_MILLISECOND] + 250))"/>
+        <Transform target="y" value="172 + 2.4 * sin(rad(60 * [SECOND_MILLISECOND] + 283)) - 3"/>
+        <Transform target="angle" value="2.4 * sin(rad(96 * [SECOND_MILLISECOND] + 261))"/>
+      </PartImage>
+      <PartText x="0" y="172" width="72" height="110" name="shadow2_digit_m1" tintColor="#99103312">
+        <Text align="CENTER">
+          <BitmapFont family="crayon" size="110" color="#ffffffff">
+            <Template>%s<Parameter expression='numberFormat("#", floor([MINUTE] / 10))'/></Template>
+          </BitmapFont>
+        </Text>
+        <Transform target="x" value="(225 + ((floor([HOUR_0_23] / 10) == 1 ? 26.1 : (floor([HOUR_0_23] / 10) == 2 ? 57.8 : 52.2)) + ([HOUR_0_23] % 10 == 1 ? 26.1 : ([HOUR_0_23] % 10 == 2 ? 57.8 : 52.2)) + 30.6 - ([MINUTE] % 10 == 1 ? 26.1 : ([MINUTE] % 10 == 2 ? 57.8 : 52.2))) / 2) - 36 + 1 * sin(rad(54 * [SECOND_MILLISECOND] + 310))"/>
+        <Transform target="y" value="172 + 2 * sin(rad(72 * [SECOND_MILLISECOND] + 343)) - 3"/>
+        <Transform target="angle" value="-2.6 * sin(rad(72 * [SECOND_MILLISECOND] + 321))"/>
+      </PartText>
+      <PartText x="0" y="172" width="72" height="110" name="shadow2_digit_m2" tintColor="#99103312">
+        <Text align="CENTER">
+          <BitmapFont family="crayon" size="110" color="#ffffffff">
+            <Template>%s<Parameter expression='numberFormat("#", [MINUTE] % 10)'/></Template>
+          </BitmapFont>
+        </Text>
+        <Transform target="x" value="(225 + ((floor([HOUR_0_23] / 10) == 1 ? 26.1 : (floor([HOUR_0_23] / 10) == 2 ? 57.8 : 52.2)) + ([HOUR_0_23] % 10 == 1 ? 26.1 : ([HOUR_0_23] % 10 == 2 ? 57.8 : 52.2)) + 30.6 + (floor([MINUTE] / 10) == 1 ? 26.1 : (floor([MINUTE] / 10) == 2 ? 57.8 : 52.2))) / 2) - 36 + 0.8 * sin(rad(60 * [SECOND_MILLISECOND] + 80))"/>
+        <Transform target="y" value="172 + 1.6 * sin(rad(54 * [SECOND_MILLISECOND] + 113)) - 3"/>
+        <Transform target="angle" value="2 * sin(rad(78 * [SECOND_MILLISECOND] + 91))"/>
+      </PartText>
+      <PartText x="0" y="172" width="72" height="110" name="shadow3_digit_h1" tintColor="#99103312">
+        <Text align="CENTER">
+          <BitmapFont family="crayon" size="110" color="#ffffffff">
+            <Template>%s<Parameter expression='numberFormat("#", floor([HOUR_0_23] / 10))'/></Template>
+          </BitmapFont>
+        </Text>
+        <Transform target="x" value="(225 - (([HOUR_0_23] % 10 == 1 ? 26.1 : ([HOUR_0_23] % 10 == 2 ? 57.8 : 52.2)) + 30.6 + (floor([MINUTE] / 10) == 1 ? 26.1 : (floor([MINUTE] / 10) == 2 ? 57.8 : 52.2)) + ([MINUTE] % 10 == 1 ? 26.1 : ([MINUTE] % 10 == 2 ? 57.8 : 52.2))) / 2) - 36 + 1.1 * sin(rad(48 * [SECOND_MILLISECOND] + 20))"/>
+        <Transform target="y" value="172 + 2.2 * sin(rad(66 * [SECOND_MILLISECOND] + 53)) + 3"/>
+        <Transform target="angle" value="2.6 * sin(rad(66 * [SECOND_MILLISECOND] + 31))"/>
+      </PartText>
+      <PartText x="0" y="172" width="72" height="110" name="shadow3_digit_h2" tintColor="#99103312">
+        <Text align="CENTER">
+          <BitmapFont family="crayon" size="110" color="#ffffffff">
+            <Template>%s<Parameter expression='numberFormat("#", [HOUR_0_23] % 10)'/></Template>
+          </BitmapFont>
+        </Text>
+        <Transform target="x" value="(225 + ((floor([HOUR_0_23] / 10) == 1 ? 26.1 : (floor([HOUR_0_23] / 10) == 2 ? 57.8 : 52.2)) - 30.6 - (floor([MINUTE] / 10) == 1 ? 26.1 : (floor([MINUTE] / 10) == 2 ? 57.8 : 52.2)) - ([MINUTE] % 10 == 1 ? 26.1 : ([MINUTE] % 10 == 2 ? 57.8 : 52.2))) / 2) - 36 + 0.9 * sin(rad(66 * [SECOND_MILLISECOND] + 140))"/>
+        <Transform target="y" value="172 + 1.8 * sin(rad(48 * [SECOND_MILLISECOND] + 173)) + 3"/>
+        <Transform target="angle" value="-2.2 * sin(rad(84 * [SECOND_MILLISECOND] + 151))"/>
+      </PartText>
+      <PartImage x="0" y="172" width="31" height="110" name="shadow3_colon" tintColor="#99103312">
+        <Image resource="glyph_colon_v0"/>
+        <Transform target="x" value="(225 + ((floor([HOUR_0_23] / 10) == 1 ? 26.1 : (floor([HOUR_0_23] / 10) == 2 ? 57.8 : 52.2)) + ([HOUR_0_23] % 10 == 1 ? 26.1 : ([HOUR_0_23] % 10 == 2 ? 57.8 : 52.2)) - (floor([MINUTE] / 10) == 1 ? 26.1 : (floor([MINUTE] / 10) == 2 ? 57.8 : 52.2)) - ([MINUTE] % 10 == 1 ? 26.1 : ([MINUTE] % 10 == 2 ? 57.8 : 52.2))) / 2) - 15.3 + 1.2 * sin(rad(78 * [SECOND_MILLISECOND] + 250))"/>
+        <Transform target="y" value="172 + 2.4 * sin(rad(60 * [SECOND_MILLISECOND] + 283)) + 3"/>
+        <Transform target="angle" value="2.4 * sin(rad(96 * [SECOND_MILLISECOND] + 261))"/>
+      </PartImage>
+      <PartText x="0" y="172" width="72" height="110" name="shadow3_digit_m1" tintColor="#99103312">
+        <Text align="CENTER">
+          <BitmapFont family="crayon" size="110" color="#ffffffff">
+            <Template>%s<Parameter expression='numberFormat("#", floor([MINUTE] / 10))'/></Template>
+          </BitmapFont>
+        </Text>
+        <Transform target="x" value="(225 + ((floor([HOUR_0_23] / 10) == 1 ? 26.1 : (floor([HOUR_0_23] / 10) == 2 ? 57.8 : 52.2)) + ([HOUR_0_23] % 10 == 1 ? 26.1 : ([HOUR_0_23] % 10 == 2 ? 57.8 : 52.2)) + 30.6 - ([MINUTE] % 10 == 1 ? 26.1 : ([MINUTE] % 10 == 2 ? 57.8 : 52.2))) / 2) - 36 + 1 * sin(rad(54 * [SECOND_MILLISECOND] + 310))"/>
+        <Transform target="y" value="172 + 2 * sin(rad(72 * [SECOND_MILLISECOND] + 343)) + 3"/>
+        <Transform target="angle" value="-2.6 * sin(rad(72 * [SECOND_MILLISECOND] + 321))"/>
+      </PartText>
+      <PartText x="0" y="172" width="72" height="110" name="shadow3_digit_m2" tintColor="#99103312">
+        <Text align="CENTER">
+          <BitmapFont family="crayon" size="110" color="#ffffffff">
+            <Template>%s<Parameter expression='numberFormat("#", [MINUTE] % 10)'/></Template>
+          </BitmapFont>
+        </Text>
+        <Transform target="x" value="(225 + ((floor([HOUR_0_23] / 10) == 1 ? 26.1 : (floor([HOUR_0_23] / 10) == 2 ? 57.8 : 52.2)) + ([HOUR_0_23] % 10 == 1 ? 26.1 : ([HOUR_0_23] % 10 == 2 ? 57.8 : 52.2)) + 30.6 + (floor([MINUTE] / 10) == 1 ? 26.1 : (floor([MINUTE] / 10) == 2 ? 57.8 : 52.2))) / 2) - 36 + 0.8 * sin(rad(60 * [SECOND_MILLISECOND] + 80))"/>
+        <Transform target="y" value="172 + 1.6 * sin(rad(54 * [SECOND_MILLISECOND] + 113)) + 3"/>
+        <Transform target="angle" value="2 * sin(rad(78 * [SECOND_MILLISECOND] + 91))"/>
+      </PartText>
+      <!-- END GENERATED: time_shadow -->
       <!-- BEGIN GENERATED: time_digits (tools/wff_gen.py) -->
       <!-- 시 십의 자리 — 코랄 -->
       <PartText x="0" y="172" width="72" height="110" name="digit_h1" tintColor="[CONFIGURATION.timeColor.0]">

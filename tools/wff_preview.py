@@ -50,6 +50,12 @@ AOD_TIME = "#9c8f78"
 DATE_COLOR = "#f7eccc"
 STATUS_COLOR = "#e8dcc0"
 
+# watchface.xml 의 그림자 파트와 같은 값 — 밝은 잔디 위에서 글자가 묻히지 않도록
+# 같은 글자를 진초록으로 네 방향(위·아래·왼·오른)에 한 번씩 깔아 테두리처럼 쓴다.
+SHADOW = (0x10, 0x33, 0x12, 0x99)     # 진초록 60% (AARRGGBB #99103312)
+TIME_SHADOW = 3                        # 시간 숫자(110px) 테두리 두께
+INFO_SHADOW = 2                        # 날짜·날씨·걸음수 테두리 두께
+
 _cache: dict[str, Image.Image] = {}
 
 
@@ -69,10 +75,23 @@ def tinted(ch: str, size: float, color: str) -> Image.Image:
 
 
 def draw_text(img: Image.Image, text: str, size: float, baseline: float, color,
-              left: float | None = None, colors: list[str] | None = None) -> None:
+              left: float | None = None, colors: list[str] | None = None,
+              shadow: int = 0) -> None:
+    """shadow>0 이면 같은 글자를 SHADOW 색으로 네 방향에 shadow px 씩 깔아 테두리로 쓴다."""
     width = sum(glyph(ch).width * size / 97.0 for ch in text)
-    x = C - width / 2 if left is None else left
+    x0 = C - width / 2 if left is None else left
     top = baseline - 84 * size / 97.0
+    for dx, dy in ((0, 0),) if not shadow else (
+            ((-shadow, 0), (shadow, 0), (0, -shadow), (0, shadow))):
+        if (dx, dy) == (0, 0):
+            continue
+        x = x0
+        for ch in text:
+            if ch != " ":
+                g = tinted(ch, size, SHADOW)
+                img.alpha_composite(g, (round(x + dx), round(top + dy)))
+            x += glyph(ch).width * size / 97.0
+    x = x0
     for i, ch in enumerate(text):
         if ch == " ":
             x += glyph(" ").width * size / 97.0
@@ -139,27 +158,36 @@ def draw_time(img: Image.Image, hour: int, minute: int, colors: list[str],
         draw_text(img, f"{hour:02d}:{minute:02d}", gen.TIME_SIZE, BASELINE, colors[0])
         return
     chars = [str(hour // 10), str(hour % 10), ":", str(minute // 10), str(minute % 10)]
+    box_top = BASELINE - 84 * gen.TIME_SIZE / 97.0
     for k, (ch, cx) in enumerate(zip(chars, digit_centers(hour, minute))):
         ax, ay, aa, fx, fy, ph = gen.WOBBLE[k]
         t = seconds % 60
         dx = ax * math.sin(math.radians(fx * t + ph))
         dy = ay * math.sin(math.radians(fy * t + ph + 33))
         ang = aa * math.sin(math.radians((fx + 18) * t + ph + 11))
-        g = tinted(ch, gen.TIME_SIZE, colors[SLOTS[k]])
-        box_top = BASELINE - 84 * gen.TIME_SIZE / 97.0
-        if abs(ang) > 0.01:
-            rot = g.rotate(-ang, resample=Image.BICUBIC, expand=True)
-            img.alpha_composite(
-                rot, (round(cx + dx - rot.width / 2),
-                      round(box_top + g.height / 2 + dy - rot.height / 2)))
-        else:
-            img.alpha_composite(g, (round(cx + dx - g.width / 2), round(box_top + dy)))
+        # 테두리 먼저 — watchface.xml 의 shadow*_digit_* 파트와 같은 네 방향 3px
+        ring = [(-TIME_SHADOW, 0), (TIME_SHADOW, 0), (0, -TIME_SHADOW), (0, TIME_SHADOW)]
+        for color, ox, oy in [(SHADOW, ox, oy) for ox, oy in ring] + [(colors[SLOTS[k]], 0, 0)]:
+            g = tinted(ch, gen.TIME_SIZE, color)
+            if abs(ang) > 0.01:
+                rot = g.rotate(-ang, resample=Image.BICUBIC, expand=True)
+                img.alpha_composite(
+                    rot, (round(cx + dx + ox - rot.width / 2),
+                          round(box_top + g.height / 2 + dy + oy - rot.height / 2)))
+            else:
+                img.alpha_composite(g, (round(cx + dx + ox - g.width / 2),
+                                        round(box_top + dy + oy)))
 
 
-def draw_icon(img: Image.Image, resource: str, x: int, y: int, w: int, h: int) -> None:
+def draw_icon(img: Image.Image, resource: str, x: int, y: int, w: int, h: int,
+              color=None) -> None:
     ic = Image.open(os.path.join(DRAW, f"{resource}.png")).convert("RGBA")
     if ic.size != (w, h):
         ic = ic.resize((w, h), Image.NEAREST)
+    if color is not None:                    # 그림자 — 아이콘 모양 그대로 진초록 실루엣
+        solid = Image.new("RGBA", ic.size, color)
+        solid.putalpha(ic.getchannel("A"))
+        ic = solid
     img.alpha_composite(ic, (x, y))
 
 
@@ -181,26 +209,36 @@ def draw_info_row(img: Image.Image, status: str, steps: str) -> None:
     bat_w, bat_h = gen.ICON_BATTERY
     paw_w, paw_h = gen.ICON_PAW
     parts = status.split("  ") if status else []
+    d = INFO_SHADOW
+    ring = [(-d, 0), (d, 0), (0, -d), (0, d)]
+
+    def icon(resource, x, y, w, h):
+        for dx, dy in ring:
+            draw_icon(img, resource, x + dx, y + dy, w, h, SHADOW)
+        draw_icon(img, resource, x, y, w, h)
+
     if len(parts) >= 2:
         temp, batt = parts[0], parts[1]
-        draw_icon(img, "icon_sun_v0", st["sun"][0], st["sun"][1], sun_w, sun_h)
+        icon("icon_sun_v0", st["sun"][0], st["sun"][1], sun_w, sun_h)
         draw_text(img, temp, gen.INFO_SIZE, gen.INFO_BASELINE, STATUS_COLOR,
-                  left=st["temp"][0])
-        draw_icon(img, "icon_battery_v0", st["battery"][0], st["battery"][1], bat_w, bat_h)
+                  left=st["temp"][0], shadow=d)
+        icon("icon_battery_v0", st["battery"][0], st["battery"][1], bat_w, bat_h)
         draw_text(img, batt, gen.INFO_SIZE, gen.INFO_BASELINE, STATUS_COLOR,
-                  left=st["batt_text"][0])
+                  left=st["batt_text"][0], shadow=d)
     elif parts:
-        draw_icon(img, "icon_battery_v0", st["only_x"], st["only_battery_y"], bat_w, bat_h)
+        icon("icon_battery_v0", st["only_x"], st["only_battery_y"], bat_w, bat_h)
         draw_text(img, parts[0], gen.INFO_SIZE, gen.INFO_BASELINE, STATUS_COLOR,
-                  left=st["only_x"] + bat_w + gen.ICON_GAP)
+                  left=st["only_x"] + bat_w + gen.ICON_GAP, shadow=d)
 
-    draw_icon(img, "icon_paw_v0", sp["paw"][0], sp["paw"][1], paw_w, paw_h)
-    draw_text(img, steps, gen.INFO_SIZE, gen.STEPS_BASELINE, STATUS_COLOR, left=sp["text"][0])
+    icon("icon_paw_v0", sp["paw"][0], sp["paw"][1], paw_w, paw_h)
+    draw_text(img, steps, gen.INFO_SIZE, gen.STEPS_BASELINE, STATUS_COLOR,
+              left=sp["text"][0], shadow=d)
 
 
 def draw_text_layer(img: Image.Image, month: int, day: int, weekday: str,
                     status: str, steps: str) -> None:
-    draw_text(img, f"{month}.{day} ({weekday})", gen.DATE_SIZE, gen.DATE_BASELINE, DATE_COLOR)
+    draw_text(img, f"{month}.{day} ({weekday})", gen.DATE_SIZE, gen.DATE_BASELINE, DATE_COLOR,
+              shadow=INFO_SHADOW)
     draw_info_row(img, status, steps)
 
 

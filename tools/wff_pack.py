@@ -39,7 +39,7 @@ SPACE_W = 14  # 띄어쓰기 글리프 폭(px)
 # WFF 가 그릴 때 다시 줄이지 않도록 PNG 자체를 74px 로 넣어 픽셀 가장자리를 또렷하게 둔다.
 SPRITE_PX = 74
 
-# 꾸미기 '잔디 배경' 토글용 450×450 도트 밤 잔디 — tools/gen_assets.py background 로 굽는다.
+# 꾸미기 '잔디 배경' 토글용 450×450 도트 연두 풀밭 — tools/gen_assets.py background 로 굽는다.
 BG_SRC = os.path.join(SRC, "bg_grass.png")
 BG_NAME = "bg_grass_v0"
 

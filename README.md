@@ -40,7 +40,7 @@ WFF 는 구글·삼성이 정한 XML 규격으로, APK 안에 `res/raw/watchface
 `android:hasCode="false"` 여야 한다. 그래서 v1.3 의 Kotlin 렌더러·WallpaperService·안내 Activity 는
 APK 에서 빠지고 `legacy/v1-engine/` 에 참고용으로만 남아 있다.
 
-## 지금 들어 있는 것 (2.2, versionCode 8)
+## 지금 들어 있는 것 (2.2.1, versionCode 9)
 
 | 항목 | 내용 |
 |---|---|
@@ -57,7 +57,8 @@ APK 에서 빠지고 `legacy/v1-engine/` 에 참고용으로만 남아 있다.
 | 겹침 | 잉크 폭만큼 자리를 나눠 갖는 배치(kerning) + 이웃과의 여유 안에서만 흔들기 → 산책끼리는 거의 겹치지 않는다. 겹침은 로밍 두 마리가 무리를 지나갈 때뿐(뒤 레이어) |
 | 연속성 | 주파수는 6°/s 의 배수, 삼각파 주기는 60의 약수, 시간식은 `[MINUTE]*60 + [SECOND_MILLISECOND]` → 분·시 경계에서 튀지 않는다 (`tools/wff_check.py` 가 검사) |
 | 리소스 | 1·2세대 54종 × 2프레임 = 108장(74px), 크레파스 글리프 79장(숫자 4변형·요일 3변형 포함) + 픽셀 아이콘 6장 |
-| 잔디 배경 | 꾸미기에서 켜고 끄는 450×450 도트 밤 잔디(`bg_grass_v0`, `BooleanConfiguration grassBg`, 기본 꺼짐) — 다이얼 위·포켓몬 아래. **AOD 에서는 언제나 숨김** |
+| 잔디 배경 | 꾸미기에서 켜고 끄는 450×450 도트 **포켓몬 슬립 스타일 연두 풀밭**(`bg_grass_v0`, `BooleanConfiguration grassBg`, 기본 꺼짐) — 위 `#7cd962`→아래 `#4cb845` 그라데이션 + 풀포기·데이지·잔디 결. 다이얼 위·포켓몬 아래. **AOD 에서는 언제나 숨김** |
+| 글자 테두리 | 시간·날짜·하단 정보마다 같은 글자를 진초록(`#99103312`)으로 네 방향에 깔아 테두리로 쓴다 — 밝은 잔디 위에서도 또렷하게 (다크 다이얼에서는 거의 안 보임) |
 | AOD | 포켓몬·글자·흔들리는 시간을 모두 숨기고 저휘도 단색 시간만 (번인·배터리) |
 
 ## 저장소 구조
@@ -69,6 +70,7 @@ app/src/main/
   res/xml/watch_face_info.xml  # 시계 화면 목록 미리보기 포인터
   res/drawable-nodpi/      # spr_<종>_<프레임>.png · glyph_*.png · bg_grass_v0.png (WFF 가 읽는 유일한 그림 위치)
   res/drawable/            # preview.png(목록 미리보기) · ic_launcher.png
+app/debug.keystore         # 고정 debug 서명 키(공개 테스트용) — 로컬·CI 가 같은 서명으로 빌드
   src/test/java/…/WffSkeletonTest.java  # WFF 패키지 검사(단위 테스트)
 legacy/v1-engine/          # v1.3 Kotlin 엔진·WallpaperService·안내 Activity (빌드 제외, 참고용)
 preview/                   # JVM(Java2D) 미리보기 — legacy 엔진 그대로 v1.3 화면을 다시 그려 본다
@@ -108,7 +110,7 @@ unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -c classes.dex   # 0 �
 
 # 3) 서명 (기존 v1.3 과 같은 debug 키 → 덮어 설치 가능)
 apksigner verify --print-certs app/build/outputs/apk/debug/app-debug.apk
-#    SHA-256 8e5232fe…628e8
+#    SHA-256 dc447b94…795b  (app/debug.keystore, CN=Android Debug)
 ```
 
 - `compileSdk 34`, `minSdk 33`, `targetSdk 34`
@@ -116,9 +118,15 @@ apksigner verify --print-certs app/build/outputs/apk/debug/app-debug.apk
   (WFF 번들에는 어떤 코드도 들어가면 안 된다.)
 - CI(`.github/workflows/build.yml`)는 `testDebugUnitTest` → `assembleDebug` → 아티팩트 업로드.
 
-## 설치 (같은 서명이라 v1.3 위에 덮어 설치)
+## 설치 (2.2.1 부터는 같은 서명으로 덮어 설치)
+
+2.2.1 부터는 저장소에 함께 둔 **고정 debug 키**(`app/debug.keystore`)로 서명한다.
+예전에는 CI 러너가 매번 새 `~/.android/debug.keystore` 를 만들어 서명해서, 새 APK 가
+예전 것을 덮어쓰지 못했다(`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). 이제 로컬·CI 가 같은 키로 빌드한다.
+랜덤 키로 서명된 예전 APK 가 이미 설치돼 있다면 **한 번만 지우고** 설치한다.
 
 ```bash
+adb uninstall com.kkabi.pokewatchface  # (예전 키로 설치돼 있을 때 한 번)
 adb install -r app-debug.apk          # 워치에 연결된 adb
 ```
 폰만 있으면 **Wear Installer 2**(또는 Bugjaeger)로 워치에 무선 디버깅 연결 후 APK 를 전송한다.

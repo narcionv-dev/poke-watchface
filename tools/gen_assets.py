@@ -4,6 +4,7 @@
   python3 gen_assets.py glyphs     # assets/glyphs, glyphs.json (크레파스 손글씨, 매번 조금씩 다름)
   python3 gen_assets.py contact    # downloads/poke-watchface-sprites-v2.png (스프라이트 검수)
   python3 gen_assets.py digits     # preview-out/digits.png (글리프 검수)
+  python3 gen_assets.py background # 잔디 배경(tools/assets-src/bg_grass.png) — 포켓몬 슬립 스타일 연두 풀밭
 
 포켓몬 스프라이트는 msikma/pokesprite 의 정통 픽셀 아이콘을 그대로 쓴다(투명 PNG,
 굵은 검정 외곽선). 자세한 규칙은 tools/sprites.py 참고.
@@ -129,79 +130,105 @@ def cmd_digits_only(digits=None):
 
 
 def cmd_background():
-    """450×450 도트 밤 잔디 배경(bg_grass) — 꾸미기 '잔디 배경' 토글용.
+    """450×450 도트 잔디 배경(bg_grass) — 포켓몬 슬립(Pokémon Sleep) 스타일의 밝고 상큼한 풀밭.
 
-    시간 숫자(110px 파스텔)와 날짜·아이콘을 이기지 않도록 어두운 톤으로만 그린다:
-    위 2/3 는 딥 네이비 밤하늘(별 몇 개 + 흐린 달), 아래 1/3 은 딥 그린 잔디(풀포기·작은 꽃).
-    도트 한 칸을 3px 로 두고 마지막에 NEAREST 로 3배 확대해 모서리가 또렷한 픽셀 그림이 된다.
+    밤하늘·달 없이 화면 전체가 연두→초록 풀밭이다. 위쪽은 연한 연두(#74d15a),
+    아래쪽은 싱그러운 초록(#48ad42)으로 부드럽게 잇고, 그 위에 도트 풀포기·작은
+    흰/노랑/분홍 꽃·은은한 잔디 결을 얹는다. 한 칸을 3px(150×150)로 찍고 마지막에
+    NEAREST 로 3배 확대해 모서리가 또렷한 픽셀 그림이 된다.
+
+    밝은 바탕에서도 흰·파스텔 글자가 읽히도록 톤은 '중명도 파스텔 그린'에 두고,
+    시간·날짜·하단 글자 뒤에는 watchface.xml 이 은은한 어두운 그림자를 깐다
+    (그림자 몫까지 계산해 배경 자체는 너무 밝히지 않는다).
     """
     import math
     import random
 
-    rnd = random.Random(20221210)
+    rnd = random.Random(20261210)
     cell = 3
     n = 450 // cell
-    horizon = 96
 
-    def grass_top(x: int) -> int:
-        """들쭉날쭉한 잔디 경계 — 완전한 수평선을 피한다."""
-        return horizon + int(round(3 * math.sin(x / 9.0) + 2 * math.sin(x / 17.0 + 1.3)))
+    top = (0x7C, 0xD9, 0x62)       # 위 — 연한 연두
+    bottom = (0x4C, 0xB8, 0x45)    # 아래 — 싱그러운 초록
+    # 4×4 베이어 행렬 — 8비트 단계 사이를 도트로 섞어 띠가 보이지 않게 한다
+    bayer = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
 
-    px = Image.new("RGB", (n, n), (0, 0, 0)).load()
-
+    px = [[(0, 0, 0)] * n for _ in range(n)]
     for x in range(n):
-        top = grass_top(x)
         for y in range(n):
-            if y < top:
-                t = y / max(1, horizon - 1)
-                px[x, y] = (round(5 + 11 * t), round(9 + 17 * t), round(18 + 26 * t))
-            else:
-                t = (y - top) / max(1, n - 1 - top)
-                band = 3 if (y - top) % 6 < 3 else 0          # 가로 줄무늬로 잔디 결
-                px[x, y] = (20 - round(13 * t) + band,
-                            44 - round(24 * t) + band,
-                            33 - round(18 * t) + band)
+            t = (y / (n - 1)) ** 0.92
+            d = (bayer[y % 4][x % 4] / 16.0 - 0.5) * 4.0
+            px[y][x] = tuple(round(top[i] + (bottom[i] - top[i]) * t + d) for i in range(3))
 
-    # 별 — 밤하늘 위쪽에만, 은은하게
-    star_colors = [(52, 66, 96), (52, 66, 96), (70, 88, 120), (92, 112, 148)]
-    for _ in range(46):
-        sx = rnd.randrange(4, n - 4)
-        sy = rnd.randrange(4, horizon - 14)
-        px[sx, sy] = rnd.choice(star_colors)
+    # 잔디 결 — 가로로 지나가는 아주 옅은 밝고 어두운 결
+    for _ in range(210):
+        gy = rnd.randrange(n)
+        gx = rnd.randrange(n)
+        length = rnd.randrange(4, 15)
+        shade = 2 if rnd.random() < 0.5 else -2
+        for k in range(length):
+            xx = gx + k
+            if xx < n:
+                r, g, b = px[gy][xx]
+                px[gy][xx] = (r + shade, g + shade, b + shade)
 
-    # 달 — 오른쪽 위, 흐린 크림빛(중앙 시간보다 어둡게)
-    mx, my, mr = 116, 24, 4
-    for dy in range(-mr - 1, mr + 2):
-        for dx in range(-mr - 1, mr + 2):
-            d = math.hypot(dx, dy)
-            if d <= mr - 1:
-                px[mx + dx, my + dy] = (126, 122, 98)
-            elif d <= mr:
-                px[mx + dx, my + dy] = (96, 94, 78)
-            elif d <= mr + 1:
-                px[mx + dx, my + dy] = (40, 48, 60)
-
-    # 잔디 포기 — 경계에서 아래로 2~4칸 자란 밝은 초록
-    for x in range(2, n - 2):
-        if rnd.random() < 0.42:
-            top = grass_top(x)
-            height = rnd.randrange(2, 5)
-            for k in range(height):
-                if top + k < n:
-                    shade = 62 - 8 * k
-                    px[x, top + k] = (shade - 30, shade, shade - 16)
-
-    # 작은 꽃·풀씨 — 아주 드물게, 채도를 낮춰서
-    flower_colors = [(118, 92, 116), (122, 110, 80), (100, 120, 110), (110, 86, 96)]
-    for _ in range(18):
+    # 도트 풀포기 — 가운데 잎은 곧게, 양옆 잎은 바깥으로 기운 세 갈래 부챗살.
+    # (세로획만 세우면 'ㅜ' 처럼 보여서, 잎마다 한 칸씩 옆으로 비켜 가며 자라게 한다.)
+    dark = (0x45, 0xA2, 0x3B)
+    deep = (0x3D, 0x93, 0x36)
+    light = (0x9A, 0xE6, 0x78)
+    for _ in range(105):
         fx = rnd.randrange(3, n - 3)
-        fy = rnd.randrange(grass_top(fx) + 6, n - 3)
-        px[fx, fy] = rnd.choice(flower_colors)
-        if rnd.random() < 0.5:
-            px[fx, fy + 1] = (18, 40, 30)
+        fy = rnd.randrange(6, n - 1)
+        col = deep if rnd.random() < 0.32 else dark
+        tip = light if rnd.random() < 0.65 else col
+        tall = rnd.randrange(3, 6)
+        for k in range(tall):                        # 가운데 잎
+            px[fy - k][fx] = tip if k == tall - 1 else col
+        for side in (-1, 1):                         # 양옆 잎 — 낮고, 끝으로 갈수록 바깥으로
+            h = max(2, tall - rnd.randrange(1, 3))
+            for k in range(h):
+                dx = side * (1 if k < h - 1 else 2)
+                px[fy - k][fx + dx] = tip if k == h - 1 else col
+        if rnd.random() < 0.35:                      # 옆에 아주 작은 새순
+            px[fy][fx + 3 * (1 if rnd.random() < 0.5 else -1)] = light
+
+    # 작은 꽃 — 흰 꽃잎+노란 꽃술, 분홍 꽃, 노란 꽃. 가운데 글자 자리는 피해 한두 송이만.
+    def flower(cx: int, cy: int, petal, heart):
+        """꽃잎 여덟 장이 가운데 꽃술을 둘러싼 5×5 데이지 — 15px 라 꽃으로 또렷하게 읽힌다."""
+        for dx, dy in ((0, -2), (-1, -1), (1, -1), (-2, 0), (2, 0), (-1, 1), (1, 1), (0, 2)):
+            px[cy + dy][cx + dx] = petal
+        px[cy][cx] = heart
+        if rnd.random() < 0.6:                       # 꽃 아래 작은 잎 한 장
+            px[cy + 3][cx] = dark
+
+    white_petal, pink_petal, yellow_petal = (0xF7, 0xFB, 0xEE), (0xF4, 0xA8, 0xC4), (0xFF, 0xE2, 0x79)
+    heart_yellow, heart_orange = (0xFF, 0xD2, 0x4E), (0xF5, 0x9A, 0x54)
+
+    placed = []
+    for _ in range(30):
+        for _try in range(40):
+            fx = rnd.randrange(6, n - 6)
+            fy = rnd.randrange(6, n - 6)
+            r = math.hypot(fx - n / 2, fy - n / 2)
+            if r < 30:
+                continue                         # 시계 한가운데는 비워 둔다
+            if any(math.hypot(fx - a, fy - b) < 12 for a, b in placed):
+                continue
+            break
+        else:
+            continue
+        placed.append((fx, fy))
+        roll = rnd.random()
+        if roll < 0.5:
+            flower(fx, fy, white_petal, heart_yellow)
+        elif roll < 0.78:
+            flower(fx, fy, pink_petal, heart_yellow)
+        else:
+            flower(fx, fy, yellow_petal, heart_orange)
 
     img = Image.new("RGB", (n, n))
-    img.putdata([px[x, y] for y in range(n) for x in range(n)])
+    img.putdata([px[y][x] for y in range(n) for x in range(n)])
     big = img.resize((450, 450), Image.NEAREST)
     big.save(os.path.join(ASSETS, "bg_grass.png"))
     print("background:", big.size, os.path.join(ASSETS, "bg_grass.png"))

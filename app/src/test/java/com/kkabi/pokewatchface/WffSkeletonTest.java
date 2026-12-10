@@ -31,7 +31,7 @@ import org.w3c.dom.NodeList;
  * aapt2 규칙(소문자·숫자·밑줄, 숫자로 시작 금지)을 지키는지 4) BitmapFont 글리프 상자 높이가 모두
  * 같은지 (베이스라인 정렬이 깨지면 기기에서 기호가 엉뚱한 높이에 붙는다)
  *
- * <p>2.2 (versionCode 8) — 모던 픽셀·파스텔 리디자인: 64px 스프라이트 · 110px 시간 · 35px 날짜 ·
+ * <p>2.2.1 (versionCode 9) — 모던 픽셀·파스텔 리디자인: 64px 스프라이트 · 110px 시간 · 35px 날짜 ·
  * 하단 정보의 픽셀 아이콘(해·배터리·발도장)을 검사한다.
  */
 public class WffSkeletonTest {
@@ -554,7 +554,7 @@ public class WffSkeletonTest {
 
 
     // ------------------------------------------------------------------
-    // 2.2 — 모던 픽셀·파스텔 리디자인 (versionCode 8)
+    // 2.2 — 모던 픽셀·파스텔 리디자인 (2.2.1 은 versionCode 9)
     // ------------------------------------------------------------------
 
     @Test
@@ -670,12 +670,72 @@ public class WffSkeletonTest {
         }
     }
 
+    @Test
+    public void everyClockTextGetsADarkOutlineForTheBrightGrass() throws Exception {
+        // 잔디 배경은 밝은 연두 풀밭이라 흰·파스텔 글자가 묻히기 쉽다.
+        // 시간·날짜·하단 정보마다 같은 것을 진초록(#99103312)으로 네 방향에 깔아 테두리로 쓴다.
+        Document doc = parse(WATCHFACE);
+        String ink = "#99103312";
+
+        // 시간 — 자리 다섯(콜론 포함) 모두 shadow0..3 파트가 본 글자와 같은 tint 로 있어야 한다
+        for (String slot : new String[]{"digit_h1", "digit_h2", "colon", "digit_m1", "digit_m2"}) {
+            Element main = partByName(doc, slot);
+            assertNotNull("시간 파트가 없다: " + slot, main);
+            for (int i = 0; i < 4; i++) {
+                Element shadow = partByName(doc, "shadow" + i + "_" + slot);
+                assertNotNull("테두리 파트가 없다: shadow" + i + "_" + slot, shadow);
+                assertEquals("테두리는 진초록: " + slot, ink, shadow.getAttribute("tintColor"));
+                assertEquals("테두리는 본 글자와 같은 상자: " + slot,
+                        main.getAttribute("height"), shadow.getAttribute("height"));
+            }
+            assertNotEquals("본 글자는 테두리 색이 아니다: " + slot,
+                    ink, main.getAttribute("tintColor"));
+        }
+
+        // 날짜 — 일~토 일곱 갈래마다 테두리 4 + 본 글자 1
+        int branches = 0;
+        NodeList conditions = doc.getElementsByTagName("Condition");
+        for (int i = 0; i < conditions.getLength(); i++) {
+            for (Element compare : children((Element) conditions.item(i), "Compare")) {
+                if (!compare.getAttribute("expression").startsWith("wd_")) {
+                    continue;
+                }
+                branches++;
+                List<Element> texts = children(compare, "PartText");
+                int shadows = 0;
+                for (Element text : texts) {
+                    Element font = (Element) text.getElementsByTagName("BitmapFont").item(0);
+                    if (font != null && ink.equals(font.getAttribute("color"))) {
+                        shadows++;
+                    }
+                }
+                assertEquals("날짜 갈래마다 테두리 네 방향", 4, shadows);
+                assertEquals("날짜 갈래마다 본 글자 하나", 5, texts.size());
+            }
+        }
+        assertEquals("날짜는 일~토 일곱 갈래", 7, branches);
+
+        // 하단 정보(26px) — 글자마다 테두리 네 방향
+        int outlined = 0;
+        NodeList all = doc.getElementsByTagName("PartText");
+        for (int i = 0; i < all.getLength(); i++) {
+            Element el = (Element) all.item(i);
+            if ("26".equals(el.getAttribute("height"))) {
+                Element font = (Element) el.getElementsByTagName("BitmapFont").item(0);
+                if (font != null && ink.equals(font.getAttribute("color"))) {
+                    outlined++;
+                }
+            }
+        }
+        assertTrue("하단 정보 테두리가 모자란다: " + outlined, outlined >= 12);
+    }
+
     // ---------------------------------------------------------------- 도우미
 
     @Test
     public void grassBackgroundIsOffByDefaultAndTogglesInTheEditor() throws Exception {
         // 꾸미기 '잔디 배경' — BooleanConfiguration grassBg(기본 FALSE).
-        // 켜면 450×450 도트 밤 잔디(bg_grass_v0)가 다이얼 위에 깔리고, AOD 에서는 늘 숨김.
+        // 켜면 450×450 도트 연두 풀밭(bg_grass_v0)이 다이얼 위에 깔리고, AOD 에서는 늘 숨김.
         Document doc = parse(WATCHFACE);
         NodeList list = doc.getElementsByTagName("BooleanConfiguration");
         assertEquals("BooleanConfiguration 은 grassBg 하나", 1, list.getLength());
