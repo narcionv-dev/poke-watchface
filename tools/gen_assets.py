@@ -120,9 +120,10 @@ def _checker(w: int, h: int, cell: int) -> Image.Image:
 
 
 def cmd_contact():
-    """24종 × 2프레임을 5배 확대한 검수 시트 (downloads/)."""
-    out = os.path.join(ROOT, "..", "..", "downloads")
-    out = os.path.abspath(out)
+    """전체 종 × 2프레임을 확대한 검수 시트 — docs/sprites.png와 downloads/ 사본."""
+    docs = os.path.join(ROOT, "docs")
+    os.makedirs(docs, exist_ok=True)
+    out = os.path.abspath(os.path.join(ROOT, "..", "..", "downloads"))
     os.makedirs(out, exist_ok=True)
     zoom, cols = 5, 6
     cell_w, cell_h = sprites.CANVAS * zoom * 2 + 26, sprites.CANVAS * zoom + 30
@@ -137,9 +138,9 @@ def cmd_contact():
             big = img.resize((img.width * zoom, img.height * zoom), Image.NEAREST)
             sheet.paste(big, (cx + 8 + f * (sprites.CANVAS * zoom + 10), cy + 24), big)
         d.text((cx + 10, cy + 5), f"{ko} {en} · {gen}세대", font=font, fill=(30, 30, 40))
-    path = os.path.join(out, "poke-watchface-sprites-v2.png")
-    sheet.save(path)
-    print("contact:", path, sheet.size)
+    sheet.save(os.path.join(docs, "sprites.png"))
+    sheet.save(os.path.join(out, "poke-watchface-sprites-v3.png"))
+    print("sprites sheet:", sheet.size, f"{len(sprites.SPECIES)}종")
 
 
 def cmd_digits():

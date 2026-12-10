@@ -22,10 +22,12 @@ class SpeciesCatalogTest {
 
     @Test
     fun onlyFirstAndSecondGeneration() {
-        assertEquals(24, SpeciesCatalog.all.size)
+        assertTrue("50종 이상", SpeciesCatalog.all.size >= 50)
+        assertEquals(54, SpeciesCatalog.all.size)
         assertTrue("3세대 이후는 쓰지 않는다", SpeciesCatalog.all.all { it.gen == 1 || it.gen == 2 })
-        assertEquals(13, SpeciesCatalog.gen1.size)
-        assertEquals(11, SpeciesCatalog.gen2.size)
+        assertEquals(30, SpeciesCatalog.gen1.size)
+        assertEquals(24, SpeciesCatalog.gen2.size)
+        assertEquals("id는 겹치지 않는다", SpeciesCatalog.all.size, SpeciesCatalog.all.map { it.id }.toSet().size)
     }
 
     @Test
@@ -36,8 +38,55 @@ class SpeciesCatalogTest {
             "chikorita", "cyndaquil", "totodile", "togepi", "marill",
             "mareep", "furret", "pichu",
             "charizard", "magikarp", "mewtwo", "heracross", "skarmory", "lugia",
+            // 50종 확장분
+            "meowth", "vulpix", "arcanine", "slowpoke", "lapras", "dragonite",
+            "ditto", "vaporeon", "jolteon", "flareon", "blastoise", "venusaur",
+            "gyarados", "mew", "gastly", "koffing", "farfetchd",
+            "typhlosion", "meganium", "feraligatr", "espeon", "umbreon", "wooper",
+            "quagsire", "ampharos", "scizor", "corsola", "celebi", "porygon2", "tyranitar",
         )
         required.forEach { assertNotNull("$it 스프라이트 정의가 없다", SpeciesCatalog.byId(it)) }
+    }
+
+    @Test
+    fun headDotsMatchTheSpriteBody() {
+        // headDots = 48도트 캔버스에서 발바닥 줄(46) 위로 솟은 높이. 스프라이트를 다시 만들면 여기서 어긋난다
+        // (키 큰 포켓몬이 무대 위쪽에서 화면 밖으로 머리를 내미는 걸 막는 값이라 정확해야 한다).
+        val dir = File("src/main/assets/sprites")
+        SpeciesCatalog.all.forEach { s ->
+            val img = Png.read(File(dir, "${s.id}_1.png"))
+            assertEquals("캔버스는 48x48: ${s.id}", 48, img.width)
+            var top = -1
+            for (y in 0 until img.height) {
+                for (x in 0 until img.width) {
+                    if (img.alpha(x, y) > 0) { top = y; break }
+                }
+                if (top >= 0) break
+            }
+            assertTrue("빈 스프라이트: ${s.id}", top >= 0)
+            assertEquals("${s.id} headDots", 46 - top, s.headDots)
+        }
+    }
+
+    @Test
+    fun spritesSitCenteredOnTheGroundLine() {
+        // 투명 여백만 크롭하고, 리사이즈 없이 가로 중앙·발바닥 줄 46에 정수로 놓였는지
+        val dir = File("src/main/assets/sprites")
+        SpeciesCatalog.all.forEach { s ->
+            val img = Png.read(File(dir, "${s.id}_0.png"))
+            var minX = img.width
+            var maxX = -1
+            var maxY = -1
+            for (y in 0 until img.height) for (x in 0 until img.width) {
+                if (img.alpha(x, y) > 0) {
+                    if (x < minX) minX = x
+                    if (x > maxX) maxX = x
+                    if (y > maxY) maxY = y
+                }
+            }
+            assertEquals("${s.id} 발바닥은 46줄", 45, maxY)
+            assertTrue("${s.id} 가로 중앙", abs((minX + maxX) - 47) <= 2)
+        }
     }
 
     @Test

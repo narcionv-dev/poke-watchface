@@ -56,6 +56,40 @@ SPECIES = [
     ("heracross", "heracross", "헤라크로스", "Heracross", 2),
     ("skarmory", "skarmory", "무장조", "Skarmory", 2),
     ("lugia", "lugia", "루기아", "Lugia", 2),
+    # ── 50종 확장 (v1.3) — 1·2세대만. 3세대 이후는 넣지 않는다.
+    # 1세대 — 관동
+    ("meowth", "meowth", "냐옹", "Meowth", 1),
+    ("vulpix", "vulpix", "식스테일", "Vulpix", 1),
+    ("arcanine", "arcanine", "윈디", "Arcanine", 1),
+    ("slowpoke", "slowpoke", "야돈", "Slowpoke", 1),
+    ("lapras", "lapras", "라프라스", "Lapras", 1),
+    ("dragonite", "dragonite", "망나뇽", "Dragonite", 1),
+    ("ditto", "ditto", "메타몽", "Ditto", 1),
+    ("vaporeon", "vaporeon", "샤미드", "Vaporeon", 1),
+    ("jolteon", "jolteon", "쥬피썬더", "Jolteon", 1),
+    ("flareon", "flareon", "부스터", "Flareon", 1),
+    ("blastoise", "blastoise", "거북왕", "Blastoise", 1),
+    ("venusaur", "venusaur", "이상해꽃", "Venusaur", 1),
+    ("gyarados", "gyarados", "갸라도스", "Gyarados", 1),
+    ("mew", "mew", "뮤", "Mew", 1),
+    ("gastly", "gastly", "고오스", "Gastly", 1),
+    ("koffing", "koffing", "또가스", "Koffing", 1),
+    ("farfetchd", "farfetchd", "파오리", "Farfetch'd", 1),
+    # 2세대 — 성도
+    ("typhlosion", "typhlosion", "블레이범", "Typhlosion", 2),
+    ("meganium", "meganium", "메가니움", "Meganium", 2),
+    ("feraligatr", "feraligatr", "장크로다일", "Feraligatr", 2),
+    ("espeon", "espeon", "에브이", "Espeon", 2),
+    ("umbreon", "umbreon", "블래키", "Umbreon", 2),
+    ("wooper", "wooper", "우파", "Wooper", 2),
+    ("quagsire", "quagsire", "누오", "Quagsire", 2),
+    ("ampharos", "ampharos", "전룡", "Ampharos", 2),
+    ("scizor", "scizor", "핫삼", "Scizor", 2),
+    ("corsola", "corsola", "코리갑", "Corsola", 2),
+    ("celebi", "celebi", "세레비", "Celebi", 2),
+    # 칠색조(46x49)는 48x45 본문 한계를 넘어 리사이즈 없이는 못 넣는다 → 폴리곤2로 대체
+    ("porygon2", "porygon2", "폴리곤2", "Porygon2", 2),
+    ("tyranitar", "tyranitar", "마기라스", "Tyranitar", 2),
 ]
 
 

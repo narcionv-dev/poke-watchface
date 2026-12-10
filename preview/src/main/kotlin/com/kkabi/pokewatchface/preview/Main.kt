@@ -3,6 +3,7 @@ package com.kkabi.pokewatchface.preview
 import com.kkabi.pokewatchface.core.Layout
 import com.kkabi.pokewatchface.core.RunnerState
 import com.kkabi.pokewatchface.core.Scene
+import com.kkabi.pokewatchface.core.SpeciesCatalog
 import java.io.File
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -71,7 +72,7 @@ fun main(args: Array<String>) {
 
     println("layout: dateEm=${layout.dateEm} timeEm=${layout.timeEm} statusEm=${layout.statusEm} stepsEm=${layout.stepsEm}")
     println("herd(450)=${layout.herdCount()} herd(396)=${small.herdCount()} herd(466)=${Layout(466f, 466f).herdCount()}")
-    println("sprites loaded=${assets.sprites.size} (전체 48장 중 무대분만)")
+    println("sprites loaded=${assets.sprites.size} (전체 ${SpeciesCatalog.all.size * 2}장 중 무대분만)")
     println("preview written: ${out.absolutePath}")
     println("canvas 450: ${multicolor.width}x${multicolor.height}, sheet: ${sheet.width}x${sheet.height}")
     println("herd: ${scene.herd.summary()}")
