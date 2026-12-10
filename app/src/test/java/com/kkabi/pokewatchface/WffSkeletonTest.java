@@ -228,22 +228,81 @@ public class WffSkeletonTest {
     }
 
     @Test
-    public void orbitRadiusStaysInsideDesignRange() throws Exception {
+    public void orbitRadiusUsesTheWideFreeBand() throws Exception {
+        // 2.2+ — 반지름 밴드를 128~183px 로 크게 넓혔다. 파동의 끝(R0 ± A)이 125~184 안이고,
+        // 진폭은 아이마다 14~26px 로 크게 다르다.
         Document doc = parse(WATCHFACE);
         NodeList parts = doc.getElementsByTagName("PartAnimatedImage");
         Pattern radius = Pattern.compile(
                 "^193 \\+ \\(([0-9.]+) \\+ ([0-9.]+) \\* sin\\(rad\\(");
+        double minAmp = 1e9;
+        double maxAmp = 0.0;
+        double innermost = 1e9;
+        double outermost = 0.0;
+        Set<String> amplitudes = new TreeSet<>();
         for (int i = 0; i < parts.getLength(); i++) {
             Element part = (Element) parts.item(i);
             Matcher m = radius.matcher(transform(part, "x"));
             assertTrue("반지름 식을 읽지 못했다: " + part.getAttribute("name"), m.find());
             double r0 = Double.parseDouble(m.group(1));
             double amp = Double.parseDouble(m.group(2));
-            assertTrue(part.getAttribute("name") + " 반지름 안쪽 끝이 158px 미만: " + (r0 - amp),
-                    r0 - amp >= 158.0);
-            assertTrue(part.getAttribute("name") + " 반지름 바깥쪽 끝이 178px 초과: " + (r0 + amp),
-                    r0 + amp <= 178.0);
+            assertTrue(part.getAttribute("name") + " 반지름 안쪽 끝이 125px 미만: " + (r0 - amp),
+                    r0 - amp >= 125.0);
+            assertTrue(part.getAttribute("name") + " 반지름 바깥쪽 끝이 184px 초과: " + (r0 + amp),
+                    r0 + amp <= 184.0);
+            assertTrue(part.getAttribute("name") + " 진폭이 14px 미만: " + amp, amp >= 14.0);
+            assertTrue(part.getAttribute("name") + " 진폭이 26px 초과: " + amp, amp <= 26.0);
+            minAmp = Math.min(minAmp, amp);
+            maxAmp = Math.max(maxAmp, amp);
+            innermost = Math.min(innermost, r0 - amp);
+            outermost = Math.max(outermost, r0 + amp);
+            amplitudes.add(String.valueOf(Math.round(amp)));
         }
+        assertTrue("진폭이 한두 가지면 다 같이 움직인다: " + amplitudes, amplitudes.size() >= 4);
+        assertTrue("진폭의 폭이 좁다: " + minAmp + "~" + maxAmp, maxAmp - minAmp >= 6.0);
+        assertTrue("시계 근처까지 들어오는 아이가 없다: " + innermost, innermost <= 133.0);
+        assertTrue("바깥까지 나가는 아이가 없다: " + outermost, outermost >= 178.0);
+    }
+
+    @Test
+    public void twoRoamersPerHerdRunOppositeWays() throws Exception {
+        // 2.2+ — 무리마다 로밍이 두 마리, 서로 반대 방향으로 큰 원을 돈다.
+        Document doc = parse(WATCHFACE);
+        List<Element> parts = iterable(doc.getElementsByTagName("PartAnimatedImage"));
+        int roaming = 0;
+        int clockwise = 0;
+        int counter = 0;
+        for (Element part : parts) {
+            String x = transform(part, "x");
+            int angleAt = x.lastIndexOf("* sin(rad(") + "* sin(rad(".length();
+            String angle = x.substring(angleAt);
+            if (angle.matches("^-?[0-9.]+ \\* \\(.*")) {
+                roaming++;
+                if (angle.startsWith("-")) {
+                    counter++;
+                } else {
+                    clockwise++;
+                }
+            }
+        }
+        assertTrue("로밍이 무리마다 두 마리(모두 10마리)여야 한다: " + roaming, roaming >= 10);
+        assertTrue("시계 방향 로밍이 없다", clockwise >= 4);
+        assertTrue("반시계 방향 로밍이 없다", counter >= 4);
+    }
+
+    @Test
+    public void pokemonStageIsDrawnBehindTheClockText() throws Exception {
+        // 포켓몬이 시간 숫자 코앞까지 들어와도 숫자·날짜·아이콘이 가려지지 않도록
+        // pokemon_stage 는 text_layer·time_layer 보다 **먼저**(뒤에) 선언돼야 한다.
+        Document doc = parse(WATCHFACE);
+        int stage = groupIndex(doc, "pokemon_stage");
+        int text = groupIndex(doc, "text_layer");
+        int time = groupIndex(doc, "time_layer");
+        assertTrue("pokemon_stage 묶음이 없다", stage >= 0);
+        assertTrue("text_layer 묶음이 없다", text >= 0);
+        assertTrue("time_layer 묶음이 없다", time >= 0);
+        assertTrue("pokemon_stage 는 text_layer 보다 먼저(뒤에 그려져야 한다)", stage < text);
+        assertTrue("pokemon_stage 는 time_layer 보다 먼저(뒤에 그려져야 한다)", stage < time);
     }
 
     @Test
@@ -281,7 +340,7 @@ public class WffSkeletonTest {
             }
         }
         assertTrue("한 바퀴 크게 도는 로밍이 무리마다 있어야 한다", roaming >= 5);
-        assertTrue("제 호를 왕복하는 산책이 대부분이어야 한다", pacing >= 40);
+        assertTrue("제 호를 왕복하는 산책이 대부분이어야 한다", pacing >= 30);
         assertTrue("로밍 속도가 한 가지면 회전목마와 같다: " + speeds, speeds.size() >= 2);
         assertTrue("시계·반시계가 섞여야 한다: " + speeds, speeds.contains("-12") || speeds.contains("-18")
                 || speeds.contains("-24"));
@@ -486,10 +545,10 @@ public class WffSkeletonTest {
 
     @Test
     public void spritesAreSmallEnoughToLeaveTheEdgeClear() throws Exception {
-        // 64px 상자 · 궤도 바깥 끝 178px → 원(반지름 225)까지 15px 여유 (지시: ≥ 14px)
+        // 64px 상자 · 궤도 바깥 끝 183px → 원(반지름 225)까지 10px 여유 (지시: R + 32 <= 215)
         double half = 64 / 2.0;
-        double margin = 225.0 - (178.0 + half);
-        assertTrue("가장자리 여유가 14px 미만: " + margin, margin >= 14.0);
+        double margin = 225.0 - (183.0 + half);
+        assertTrue("가장자리 여유가 10px 미만: " + margin, margin >= 10.0);
 
         Document doc = parse(WATCHFACE);
         NodeList parts = doc.getElementsByTagName("PartAnimatedImage");
@@ -602,6 +661,18 @@ public class WffSkeletonTest {
             }
         }
         return null;
+    }
+
+    /** XML 문서 순서(먼저 선언 = 뒤에 그려짐)에서 묶음의 위치. */
+    private static int groupIndex(Document doc, String name) {
+        NodeList groups = doc.getElementsByTagName("Group");
+        for (int i = 0; i < groups.getLength(); i++) {
+            Element el = (Element) groups.item(i);
+            if (name.equals(el.getAttribute("name"))) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private static Element partByName(Document doc, String name) {

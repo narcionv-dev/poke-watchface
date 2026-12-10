@@ -4,8 +4,10 @@
 `tools/wff_gen.py` 가 만든 x·y·scaleX 문자열을 **WFF 산술식 파서**로 읽어 시간을 흘려 보내며
 다음을 확인한다. 미리보기 그림이 아니라 기기에서 평가될 그 식을 그대로 계산하는 것이 요점이다.
 
-  1) 반지름이 152~174 (지시 안전 범위) 안에 있는가
-  2) 스프라이트 잉크가 중앙 글자(안전 타원)를 침범하지 않는가
+  1) 반지름이 125~184 (지시 하한·상한) 안에 있고 원형 가장자리(225)를 넘지 않는가 —
+     상한은 스프라이트 상자까지 따져 R + 32 <= 215 (R <= 183) 를 본다
+  2) 스프라이트 잉크가 중앙 글자와 얼마나 가까이 오는가 (참고 — 2.2+ 는 숫자 코앞까지
+     들어오는 것을 허용하고, 글자는 앞 레이어라 가려지지 않는다)
   3) 60초·분·시 경계에서 순간이동하지 않는가 (연속성)
   4) scaleX 가 실제 진행 방향(dx/dt 부호)과 맞는가 — 그림은 왼쪽을 보므로 오른쪽 진행이 −1
   5) 이웃과 잉크가 겹치는 시간 (참고 통계)
@@ -32,7 +34,9 @@ import wff_gen as GEN  # noqa: E402 — 무대 기하·글자 자리는 생성�
 
 C = GEN.C
 HALF = GEN.HALF               # 32 — 64px 스프라이트 상자의 반지름
-SAFE_MIN, SAFE_MAX = GEN.SAFE_MIN, GEN.SAFE_MAX
+SAFE_MIN, SAFE_MAX = GEN.SAFE_MIN, GEN.SAFE_MAX      # 지시 밴드 128~183
+HARD_MIN, HARD_MAX = 125.0, 184.0                    # 검사 허용 범위 (홉 포함 실측)
+EDGE_LIMIT = 225.0 - 10.0                             # R + 32 <= 215 → 원형 가장자리 여유 10px
 STEP = 0.1                   # 검사 시간 간격(초)
 
 
@@ -327,17 +331,18 @@ def check() -> int:
                     max_radius = (r, f"{p['species']}@{t:.1f}s")
                 if r < min_radius[0]:
                     min_radius = (r, f"{p['species']}@{t:.1f}s")
-                if r < SAFE_MIN - 0.5 or r > SAFE_MAX + 0.5:
+                if r < HARD_MIN or r > HARD_MAX:
                     problems.append(
-                        f"반지름 {r:.2f}px 가 {SAFE_MIN:g}~{SAFE_MAX:g} 밖: {p['species']} @{t:.1f}s")
+                        f"반지름 {r:.2f}px 가 {HARD_MIN:g}~{HARD_MAX:g} 밖: {p['species']} @{t:.1f}s")
+                if r + HALF > EDGE_LIMIT + 0.01:
+                    problems.append(
+                        f"원형 가장자리 침범: {p['species']} @{t:.1f}s "
+                        f"(R {r:.1f} + 32 > {EDGE_LIMIT:g})")
                 rect = ink_rect(x, y, p["species"])
                 rects.append((p["species"], rect))
                 for name, tx, ty, tw, th in texts:
+                    # 2.2+ 는 글자 코앞까지 들어오는 것을 허용한다 — 침범은 문제가 아니라 참고값.
                     gap = rect_gap(rect, (tx, ty, tw, th))
-                    if gap <= 0.0:
-                        problems.append(
-                            f"중앙 글자({name}) 침범: {p['species']} @{t:.1f}s "
-                            f"(겹침 {-gap:.1f}px)")
                     if gap < min_text_gap[0]:
                         min_text_gap = (gap, p["species"], name)
                 # 연속성 — 0.1초에 5px 넘게 튀면 순간이동
@@ -409,7 +414,7 @@ def check() -> int:
     print(f"반지름 {min_radius[0]:.2f}~{max_radius[0]:.2f}px "
           f"(최소 {min_radius[1]} · 최대 {max_radius[1]}) · "
           f"글자까지 최소 {min_text_gap[0]:.1f}px ({min_text_gap[1]} ↔ {min_text_gap[2]}) · "
-          f"한 걸음 최대 {max_step[0]:.2f}px")
+          f"한 걸음 최대 {max_step[0]:.2f}px · 가장자리 여유 {225 - max_radius[0] - HALF:.1f}px")
     for h in sorted(overlap):
         s = overlap[h]
         longest = max((v[1] for v in s["runs"].values()), default=0.0)
@@ -420,7 +425,7 @@ def check() -> int:
         for p in problems[:20]:
             print("   -", p)
         return 1
-    print("✅ 무대 검사 통과 — 반지름·글자 겹침·연속성·scaleX")
+    print("✅ 무대 검사 통과 — 반지름·가장자리·연속성·scaleX")
     return 0
 
 

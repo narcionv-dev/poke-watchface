@@ -17,21 +17,26 @@ watchface.xml 안의 표시 구역만 다시 채운다:
 
 2.1 — 회전목마를 걷어내고 마리마다 다른 움직임을 준다
 2.2 — 스프라이트 64px · 궤도 162~178px · 시간 110px · 하단 픽셀 아이콘 (움직임은 2.1 그대로)
+2.2+ — 궤도를 128~183px 로 크게 넓히고 로밍 두 마리 · 자유로운 궤적 (PR #5 후속)
 =====================================================
 2.0 은 54마리가 모두 6°/s 로 같은 방향으로 돌아 회전목마처럼 보였다. 2.1 은 세 가지
 역할을 섞어 "무리"가 아니라 "떼"처럼 보이게 한다.
 
-  · 로밍(roam)  — 한 바퀴 크게 도는 아이. 무리마다 1마리. 무리마다 속도(12·18·24°/s)와
-                  방향(시계/반시계)이 다르고, 안쪽 레인(R≈157~159)을 달린다.
+  · 로밍(roam)  — 한 바퀴 크게 도는 아이. 무리마다 **2마리**가 서로 반대 방향으로 돈다.
+                  속도는 12·18·24·30°/s 중 무리마다 다른 조합이고, 두 마리도 반지름 파동
+                  진폭·위상이 달라 서로 다른 높이에서 스쳐 지나간다.
   · 산책(pace)  — 제 호(弧)를 왕복하는 아이. 삼각파라 일정한 걸음 속도로 걷다가 끝에서
-                  돌아선다. 진폭·주기·위상·걸음 속도(1.6~4.6°/s)가 마리마다 다르고,
-                  절반은 잔떨림 성분을 하나 더 갖는다.
-  · 꼼지락(fidget) — 산책 진폭이 아주 작은 아이(1.5~3°). 반지름 파동과 홉이 커서 제자리에서
+                  돌아선다. 진폭(±3~15°)·주기(5~30초)·위상·걸음 속도(2~9°/s)가 마리마다
+                  다르고, 절반은 잔떨림 성분을, 셋 중 하나는 느린 두 번째 성분을 더 갖는다
+                  (호의 한가운데서 방향을 트는 자유로운 궤적).
+  · 꼼지락(fidget) — 산책 진폭이 아주 작은 아이. 반지름 파동과 홉이 커서 제자리에서
                   들썩인다.
 
 모든 아이가 함께 갖는 것
   · 반지름 파동 R = R0 + A·sin(rad(wr·T + pr)) — 원 궤도가 아니라 안팎으로 꼬물거린다.
-    162~178 안전 범위 안(가장자리 여유 15px), 중앙 글자 네모 침범 없음.
+    2.2+ 는 진폭 A = 14~25px 로 크게 키워 **128~183px 밴드**를 쓴다: 어떤 아이는 시계
+    숫자 코앞(≈130px)까지 쑥 들어왔다가 바깥(≈180px)까지 나가고, 어떤 아이는 밴드의
+    안쪽이나 바깥쪽만 크게 돈다. 원형 가장자리 여유는 R + 32 <= 215 (R <= 183) 로 지킨다.
   · 홉 — 마리마다 높이·주기·리듬이 다르다(부드러운 홉 / 딱딱 내려앉는 홉 / 두 번 튀는 홉).
   · 기울기(선택) — 걷는 동안 몸을 ±1~3.5° 살랑 기울인다.
 
@@ -93,12 +98,17 @@ BOX = C - HALF                 # 193 — WFF x·y 는 상자 좌상단
 # 연속 시간 — 분이 바뀌어도 이어진다 ([SECOND_MILLISECOND] 만 쓰면 60초마다 되감긴다)
 CLOCK = "([MINUTE] * 60 + [SECOND_MILLISECOND])"
 
-# 반지름 안전 범위(지시값) — 이 밖으로 나가면 글자나 베젤을 건드린다
-SAFE_MIN = 162.0
-SAFE_MAX = 178.0
-ORBIT_R_MEAN = 170.0           # 자리(kerning)를 나누는 기준 반지름
+# 반지름 안전 범위(지시값) — 이 밴드 안에서 시계 근처까지 쑥 들어왔다 바깥까지 나간다
+SAFE_MIN = 128.0
+SAFE_MAX = 183.0               # 원형 가장자리: R + 32 <= 215
+ORBIT_R_MEAN = 156.0           # 자리(kerning)를 나누는 기준 반지름
+# 파동의 실제 끝 — 홉(최대 2.5px)까지 더해도 실측 125~184 를 넘지 않도록 1.5px 안쪽
+R_INNER = 129.5
+R_OUTER = 180.5
+R_MIN_AMP = 14.0               # 반지름 파동 진폭 A — 아이마다 14~25px
+R_MAX_AMP = 25.0
 # 원형 가장자리(반지름 225)에서 스프라이트 상자 바깥까지 남는 여유
-EDGE_MARGIN = C - (SAFE_MAX + HALF)   # 15px
+EDGE_MARGIN = C - (SAFE_MAX + HALF)   # 10px
 
 # ---------------------------------------------------------------- 글자 배치
 # 위→아래 네 층: 날짜(35) · 시간(110) · 날씨·배터리(25) · 걸음수(25)
@@ -126,15 +136,16 @@ HERD_SECONDS = 16      # 무리 하나가 머무는 시간
 HERD_COUNT = 5
 HERD_SIZES = (11, 11, 11, 11, 10)   # 54 (1·2세대 전부)
 
-# 로밍 속도 — 무리마다 다른 조합. 시계(+)·반시계(−)를 섞고 크기도 다르게.
+# 로밍 속도 — 무리마다 두 마리, 서로 반대 방향. 시계(+)·반시계(−)를 섞고 크기도 다르게.
 ROAM_SPEEDS = (
-    (24.0,),
-    (-18.0,),
-    (18.0,),
-    (-24.0,),
-    (12.0,),
+    (30.0, -18.0),
+    (-24.0, 18.0),
+    (18.0, -30.0),
+    (-18.0, 24.0),
+    (24.0, -24.0),
 )
-ROAM_FRACTIONS = (0.5,)  # 무리 안에서 로밍이 서는 자리(비율) — 그 근처에서 가장 홀쭉한 아이
+# 무리 안에서 로밍 두 마리가 서는 자리(비율) — 그 근처에서 가장 홀쭉한 아이(반 바퀴 떨어져)
+ROAM_FRACTIONS = (0.25, 0.75)
 
 # 시간 숫자
 TIME_COLON_PX = 34 * TIME_SIZE / 97     # 콜론 글리프 폭(110 기준) — 아래에서 실제 PNG 폭으로 대신한다
@@ -301,9 +312,7 @@ class Member:
         return self.r0 + self.ra * math.sin(math.radians(self.wr * t + self.rp))
 
     def angle(self, t: float) -> float:
-        if self.role == "roam":
-            return self.speed * t + self.angle0
-        theta = self.angle0
+        theta = self.angle0 + (self.speed * t if self.role == "roam" else 0.0)
         for amp, period, phase in self.swings:
             theta += amp * _tri(t / period + phase)
         return theta
@@ -324,9 +333,7 @@ class Member:
 
     def d_angle(self, t: float) -> float:
         """θ′ (도/초) — scaleX 를 정확히 맞추기 위한 해석적 도함수."""
-        if self.role == "roam":
-            return self.speed
-        total = 0.0
+        total = self.speed if self.role == "roam" else 0.0
         for amp, period, phase in self.swings:
             u = t / period + phase
             total += amp * (4.0 / period) * (-1.0 if (u - math.floor(u)) < 0.5 else 1.0)
@@ -351,9 +358,8 @@ class Member:
 
     # ---------------------------------------------------------------- XML 식
     def expr_angle(self) -> str:
-        if self.role == "roam":
-            return f"{_num(self.speed)} * {CLOCK} + {_num(self.angle0)}"
-        terms = [_num(self.angle0)]
+        terms = [f"{_num(self.speed)} * {CLOCK} + {_num(self.angle0)}" if self.role == "roam"
+                 else _num(self.angle0)]
         for amp, period, phase in self.swings:
             terms.append(
                 f"{_num(amp)} * (4 * abs(fract({CLOCK} / {_num(period)} + {_num(phase)}) - 0.5) - 1)"
@@ -376,15 +382,15 @@ class Member:
                 f"+ {_num(self.hop_phase)})))")
 
     def expr_d_angle(self) -> str:
-        if self.role == "roam":
-            return _num(self.speed)
-        terms = []
+        terms = [_num(self.speed)] if self.role == "roam" else []
         for amp, period, phase in self.swings:
             terms.append(
                 f"{_num(amp)} * (4 / {_num(period)}) * "
                 f"(0.5 &gt; fract({CLOCK} / {_num(period)} + {_num(phase)}) ? -1 : 1)"
             )
-        return " + ".join(terms) if terms else "0"
+        if not terms:
+            return "0"
+        return " + ".join(terms).replace("+ -", "- ")
 
     def expr_vx(self) -> str:
         ang = self.expr_angle()
@@ -399,7 +405,7 @@ class Member:
     def describe(self) -> str:
         if self.role == "roam":
             way = "시계" if self.speed > 0 else "반시계"
-            head = f"로밍 {_num(abs(self.speed))}°/s {way}"
+            head = f"로밍 {_num(abs(self.speed))}°/s {way} + 흔들림 ±{_num(self.swings[0][0])}°"
         elif self.role == "fidget":
             amp, period, _ = self.swings[0]
             head = f"꼼지락 ±{_num(amp)}° / {_num(period)}초"
@@ -422,6 +428,13 @@ def _num(v: float) -> str:
     return s if s not in ("", "-0") else "0"
 
 
+def _radius_wave(amp: float, place: float) -> float:
+    """반지름 파동의 중심 — 안쪽 끝(R_INNER)과 바깥쪽 끝(R_OUTER) 사이 어디에 둘지."""
+    inner = R_INNER + amp
+    outer = R_OUTER - amp
+    return inner + (outer - inner) * place
+
+
 def make_member(name: str, role: str, angle0: float, roam_speed: float = 0.0,
                 amp_budget: float = 6.0) -> Member:
     """이름에서 결정적으로 뽑은 개성 — 같은 종은 언제나 같은 움직임."""
@@ -429,8 +442,9 @@ def make_member(name: str, role: str, angle0: float, roam_speed: float = 0.0,
         return _unit(name, salt)
 
     hop_kind = _pick(("soft", "snap", "double", "soft"), u("hop-kind"))
-    # 스프라이트가 작아진 만큼 홉도 낮춘다(64px 상자에서 3.5px 면 예전 82px 의 5.5px 과 같은 느낌)
-    hop_amp = (0.8 + 1.2 * u("hop-amp")) if role == "roam" else (1.0 + 2.5 * u("hop-amp"))
+    # 스프라이트가 작아진 만큼 홉도 낮춘다(64px 상자에서 2px 면 82px 의 3.5px 과 같은 느낌).
+    # 파동 측정 반지름에 홉이 더해지므로 상한을 2.5px 로 둔다.
+    hop_amp = (0.7 + 1.3 * u("hop-amp")) if role == "roam" else (0.8 + 1.7 * u("hop-amp"))
     hop_rate = _pick(HOP_RATES, u("hop-rate"))
     hop_phase = 360.0 * u("hop-phase")
     hop_rate2 = _pick(HOP_RATES, u("hop-rate2"))
@@ -438,18 +452,28 @@ def make_member(name: str, role: str, angle0: float, roam_speed: float = 0.0,
 
     tilt = 0.0
     tilt_rate = tilt_phase = 0.0
-    if u("tilt") < 0.55:
-        tilt = 1.0 + 2.0 * u("tilt-amp")
+    if u("tilt") < 0.6:
+        tilt = 1.0 + 3.0 * u("tilt-amp")
         tilt_rate = _pick((12.0, 18.0, 24.0, 30.0), u("tilt-rate"))
         tilt_phase = 360.0 * u("tilt-phase")
 
     wr = _pick(RADIUS_RATES, u("radius-rate"))
     rp = 360.0 * u("radius-phase")
 
+    # 반지름 파동 — 아이마다 진폭(14~25px)도, 밴드 안에서 어디를 크게 도는지(안쪽/바깥쪽)도
+    # 다르다. 어떤 아이는 시계 숫자 코앞(≈130px)까지 쑥 들어왔다 바깥(≈180px)까지 나가고,
+    # 어떤 아이는 밴드의 안쪽이나 바깥쪽만 크게 돈다.
+    r_amp = R_MIN_AMP + (R_MAX_AMP - R_MIN_AMP) * u("r-amp")
+    r0 = _radius_wave(r_amp, u("r-place"))
+
     if role == "roam":
+        # 큰 원을 돌면서도 각도가 천천히 흔들려 같은 자리를 정확히 다시 지나지 않는다.
+        weave = 4.0 + 6.0 * u("weave-amp")
+        swings = ((round(weave, 2), _pick((30.0, 60.0), u("weave-period")),
+                   round(u("weave-phase"), 4)),)
         return Member(
-            name=name, role=role, angle0=angle0, speed=roam_speed, swings=(),
-            r0=171.0 + 2.0 * u("r0"), ra=0.5 + 0.5 * u("ra"),
+            name=name, role=role, angle0=angle0, speed=roam_speed, swings=swings,
+            r0=r0, ra=r_amp,
             wr=wr, rp=rp,
             hop_amp=hop_amp, hop_rate=hop_rate, hop_phase=hop_phase, hop_kind=hop_kind,
             hop_rate2=hop_rate2, hop_phase2=hop_phase2,
@@ -457,23 +481,30 @@ def make_member(name: str, role: str, angle0: float, roam_speed: float = 0.0,
         )
 
     # 산책 진폭 — 이웃과의 여유(amp_budget) 안에서만. 그 안에서도 아이마다 다르게.
+    # 예산을 주 성분과 느린 성분으로 나눠 써서, 둘을 합쳐도 이웃 자리를 넘지 않는다.
     small = u("swing-amp")
-    amp1 = max(0.8, amp_budget * (0.35 + 0.65 * small ** 1.3))
-    # 걷는 속도(4·진폭/주기)가 1.6~4.6°/s 사이에서 아이마다 다르게 — 느긋한 애, 빠릿한 애
-    want = 1.6 + 3.0 * u("swing-speed")
-    period1 = min(SWING_PERIODS, key=lambda p_: abs(4.0 * amp1 / p_ - want))
+    main = max(1.0, amp_budget * (0.32 + 0.68 * small ** 1.25))
     phase1 = u("swing-phase")
-    swings = [(round(amp1, 2), period1, round(phase1, 4))]
+    # 걷는 속도(4·진폭/주기)가 2~9°/s — 느긋한 애, 빠릿한 애
+    want = 1.5 + 8.5 * u("swing-speed")
+    period1 = min(SWING_PERIODS, key=lambda p_: abs(4.0 * main / p_ - want))
+    swings = [(round(main, 2), period1, round(phase1, 4))]
 
-    if u("flutter") < 0.55:
-        amp2 = 0.7 + 1.6 * u("flutter-amp")
+    # 셋 중 하나 — 호의 한가운데서 방향을 트는 느린 두 번째 성분(자유로운 배회)
+    if u("wander") < 0.34:
+        drift = max(0.8, amp_budget * (0.22 + 0.18 * u("wander-amp")))
+        swings.append((round(drift, 2), _pick((20.0, 30.0, 60.0), u("wander-period")),
+                       round(u("wander-phase"), 4)))
+
+    if u("flutter") < 0.5:
+        amp2 = 0.6 + 1.4 * u("flutter-amp")
         period2 = _pick(FLUTTER_PERIODS, u("flutter-period"))
         swings.append((round(amp2, 2), period2, round(u("flutter-phase"), 4)))
 
     return Member(
-        name=name, role="fidget" if amp1 < 3.4 else "pace", angle0=angle0, speed=0.0,
+        name=name, role="fidget" if main < 4.0 else "pace", angle0=angle0, speed=0.0,
         swings=tuple(swings),
-        r0=167.0 + 3.0 * u("r0"), ra=0.6 + 0.9 * u("ra"),
+        r0=r0, ra=r_amp,
         wr=wr, rp=rp,
         hop_amp=hop_amp, hop_rate=hop_rate, hop_phase=hop_phase, hop_kind=hop_kind,
         hop_rate2=hop_rate2, hop_phase2=hop_phase2,
@@ -502,7 +533,7 @@ def herd_members() -> list[list[Member]]:
         for slot, name in enumerate(herd):
             if slot in roamers:
                 continue
-            budget = max(1.0, (budgets[slot] - 4.0) * 0.45) * 180.0 / (math.pi * ORBIT_R_MEAN)
+            budget = max(1.2, (budgets[slot] - 2.0) * 0.72) * 180.0 / (math.pi * ORBIT_R_MEAN)
             members.append(make_member(name, "pace", angles[slot], amp_budget=budget))
         out.append(members)
     return out
@@ -557,7 +588,8 @@ def stage_block() -> str:
         f"      <!-- 시간대별 무리 교대 — {HERD_SECONDS}초마다 다음 무리, "
         f"{HERD_SECONDS * HERD_COUNT}초에 한 바퀴.\n"
         f"           {len(species())}종이 {sizes}마리 {HERD_COUNT}무리로 나뉜다.\n"
-        f"           한 마리마다 속도·방향·호·반지름 파동·홉 리듬이 다르다 (2.1 움직임 · 2.2 64px). -->\n"
+        f"           한 마리마다 속도·방향·호·반지름 파동·홉 리듬이 다르다 "
+        f"(자유 왕복 128~183px · 로밍 2마리 · 2.2 64px). -->\n"
         "      <Condition>\n"
         "        <Expressions>\n"
     ]
