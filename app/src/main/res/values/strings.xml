@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">포켓몬 워치페이스</string>
+    <string name="watch_face_name">포켓몬 러닝</string>
+    <string name="watch_face_description">크레파스 손글씨 시계와 1·2세대 포켓몬이 뛰어다니는 워치페이스</string>
+    <string name="steps_slot_name">걸음수</string>
+    <string name="install_guide">워치페이스를 적용하려면\n시계 화면을 길게 누른 뒤\n[포켓몬 러닝]을 선택하세요.\n\n중앙에 크레파스 시간·날짜·걸음수가\n보이고, 1·2세대 포켓몬이\n주변을 뛰어다닙니다.</string>
+</resources>
