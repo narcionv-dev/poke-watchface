@@ -1,5 +1,0 @@
-WFF watchface.xml: Template 포맷 문자열 한 줄로 정리
-
-Template 은 mixed content 라 태그 사이 줄바꿈·들여쓰기가 포맷 문자열에 섞일 수 있다.
-날짜·상태줄·걸음수의 Template+Parameter 를 한 줄로 붙여 여분 공백 없이 출력되게 한다.
-(wff-validator 2 재통과, testDebugUnitTest·assembleDebug 성공)
