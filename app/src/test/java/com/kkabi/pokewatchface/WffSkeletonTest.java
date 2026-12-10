@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.io.File;
@@ -117,21 +118,40 @@ public class WffSkeletonTest {
     // ------------------------------------------------------------------
 
     @Test
-    public void stageHasFourHerdsOfTwelveToFourteen() throws Exception {
+    public void dialHasNoBezelRingOrIndexTicks() throws Exception {
+        // 2.1 — 바깥 베젤 링(금·은 스윕 두 줄)과 60칸 눈금을 걷어내고 OLED 다크 다이얼만 남긴다.
+        Document doc = parse(WATCHFACE);
+        assertNull("index_ticks 묶음은 없어야 한다", group(doc, "index_ticks"));
+        assertEquals("눈금 선(Line)은 하나도 없어야 한다", 0, doc.getElementsByTagName("Line").getLength());
+        Element scene = (Element) doc.getElementsByTagName("Scene").item(0);
+        List<Element> parts = children(scene, "PartDraw");
+        assertEquals("다이얼은 방사형 그라데이션 PartDraw 하나뿐이어야 한다", 1, parts.size());
+        Element dial = parts.get(0);
+        assertEquals(1, children(children(dial, "Ellipse").get(0), "Fill").size());
+        Element gradient = children(children(children(dial, "Ellipse").get(0), "Fill").get(0),
+                "RadialGradient").get(0);
+        assertEquals("가운데로 번지는 딥 네이비",
+                "#ff121c31 #ff0a0f1b #ff05080f #ff03050a", gradient.getAttribute("colors"));
+        assertEquals("링·눈금 색(SweepGradient)은 남지 않는다", 0,
+                doc.getElementsByTagName("SweepGradient").getLength());
+    }
+
+    @Test
+    public void stageHasFiveHerdsOfTenToEleven() throws Exception {
         Document doc = parse(WATCHFACE);
         Element stage = group(doc, "pokemon_stage");
         assertNotNull("pokemon_stage 묶음이 있어야 한다", stage);
         List<Element> conditions = children(stage, "Condition");
         assertEquals(1, conditions.size());
         List<Element> compares = children(conditions.get(0), "Compare");
-        assertEquals("무리 네 개(20초씩 교대)를 기대한다", 4, compares.size());
+        assertEquals("무리 다섯 개(16초씩 교대)를 기대한다", 5, compares.size());
 
         Set<String> all = new TreeSet<>();
         for (Element compare : compares) {
             Element herd = children(compare, "Group").get(0);
             List<Element> parts = children(herd, "PartAnimatedImage");
-            assertTrue("무리마다 12~14마리여야 한다: " + parts.size(),
-                    parts.size() >= 12 && parts.size() <= 14);
+            assertTrue("무리마다 10~11마리여야 한다: " + parts.size(),
+                    parts.size() >= 10 && parts.size() <= 11);
             for (Element part : parts) {
                 assertTrue("같은 종이 두 무리에 나오면 안 된다: " + part.getAttribute("name"),
                         all.add(part.getAttribute("name")));
@@ -146,11 +166,11 @@ public class WffSkeletonTest {
         Element stage = group(doc, "pokemon_stage");
         Element condition = children(stage, "Condition").get(0);
         List<Element> expressions = children(children(condition, "Expressions").get(0), "Expression");
-        assertEquals(4, expressions.size());
+        assertEquals(5, expressions.size());
         for (Element expression : expressions) {
             String text = expression.getTextContent();
             assertTrue("시간 기반이어야 한다: " + text,
-                    text.contains("[MINUTE]") && text.contains("[SECOND]") && text.contains("% 4 =="));
+                    text.contains("[MINUTE]") && text.contains("[SECOND]") && text.contains("% 5 =="));
         }
     }
 
@@ -179,7 +199,7 @@ public class WffSkeletonTest {
     }
 
     @Test
-    public void everySpriteOrbitsFlipsAndHops() throws Exception {
+    public void everySpriteMovesInItsOwnWayAndFacesItsTravel() throws Exception {
         Document doc = parse(WATCHFACE);
         NodeList parts = doc.getElementsByTagName("PartAnimatedImage");
         for (int i = 0; i < parts.getLength(); i++) {
@@ -188,12 +208,19 @@ public class WffSkeletonTest {
             String x = transform(part, "x");
             String y = transform(part, "y");
             String scaleX = transform(part, "scaleX");
-            assertTrue(where + " x 는 궤도(사인) 여야 한다", x.contains("* sin(rad("));
-            assertTrue(where + " y 는 궤도(코사인) 여야 한다", y.contains("* cos(rad("));
-            assertTrue(where + " y 에 홉(바운스)이 있어야 한다", y.contains("0.5 + 0.5 * sin("));
-            assertTrue(where + " scaleX 로 좌우 반전", scaleX.contains("floor(cos("));
-            assertTrue(where + " 2프레임 애니메이션은 초 단위로 움직인다",
-                    x.contains("[SECOND_MILLISECOND]"));
+            // 상자 좌상단(184 = 225 - 41) + 반지름 파동 + 각도 → 사인/코사인으로 돈다
+            assertTrue(where + " x 는 184(상자 좌상단)에서 시작해야 한다: " + x,
+                    x.startsWith("184 + ("));
+            assertTrue(where + " x 에 반지름 파동(R0 + A * sin) 이 있어야 한다",
+                    x.matches("^184 \\+ \\([0-9.]+ \\+ [0-9.]+ \\* sin\\(rad\\(.*"));
+            assertTrue(where + " x 는 각도(사인)로 움직인다", x.contains("* sin(rad("));
+            assertTrue(where + " y 는 각도(코사인)로 움직인다", y.contains("* cos(rad("));
+            assertTrue(where + " y 에 홉이 있어야 한다", y.contains("- (") && y.contains("sin(rad("));
+            // scaleX = 실제 진행 방향(dx/dt) 부호. 원본 그림이 왼쪽을 보므로 오른쪽 진행이 −1
+            assertTrue(where + " scaleX 는 dx/dt 부호로 정해야 한다: " + scaleX,
+                    scaleX.contains("cos(rad(") && scaleX.contains(" > 0 ? -1.0 : 1.0"));
+            assertTrue(where + " 는 연속 시간([MINUTE]*60 + 초)으로 움직여야 한다",
+                    x.contains("[MINUTE]") && x.contains("[SECOND_MILLISECOND]"));
         }
     }
 
@@ -201,16 +228,85 @@ public class WffSkeletonTest {
     public void orbitRadiusStaysInsideDesignRange() throws Exception {
         Document doc = parse(WATCHFACE);
         NodeList parts = doc.getElementsByTagName("PartAnimatedImage");
-        Pattern radius = Pattern.compile("([0-9.]+) \\+ (\\d+(?:\\.\\d+)?) \\* sin");
+        Pattern radius = Pattern.compile(
+                "^184 \\+ \\(([0-9.]+) \\+ ([0-9.]+) \\* sin\\(rad\\(");
         for (int i = 0; i < parts.getLength(); i++) {
             Element part = (Element) parts.item(i);
             Matcher m = radius.matcher(transform(part, "x"));
-            assertTrue("궤도 반지름을 읽지 못했다: " + part.getAttribute("name"), m.find());
-            // WFF 의 x·y 는 상자의 좌상단이다 — 82px 상자이므로 중심(225)에서 반지름 41 을 뺀 184 여야
-            // 스프라이트 중심이 궤도 위에 온다(빼먹으면 무대 전체가 오른쪽·아래로 41px 밀리고 원형 클립에 잘린다).
-            assertEquals(part.getAttribute("name") + " x 는 상자 좌상단(184 = 225 - 41)", "184", m.group(1));
-            double r = Double.parseDouble(m.group(2));
-            assertTrue("궤도 반지름은 155~170px: " + r, r >= 155 && r <= 170);
+            assertTrue("반지름 식을 읽지 못했다: " + part.getAttribute("name"), m.find());
+            double r0 = Double.parseDouble(m.group(1));
+            double amp = Double.parseDouble(m.group(2));
+            assertTrue(part.getAttribute("name") + " 반지름 안쪽 끝이 152px 미만: " + (r0 - amp),
+                    r0 - amp >= 152.0);
+            assertTrue(part.getAttribute("name") + " 반지름 바깥쪽 끝이 174px 초과: " + (r0 + amp),
+                    r0 + amp <= 174.0);
+        }
+    }
+
+    @Test
+    public void movementIsActuallyVaried() throws Exception {
+        Document doc = parse(WATCHFACE);
+        List<Element> parts = iterable(doc.getElementsByTagName("PartAnimatedImage"));
+
+        Set<String> speeds = new TreeSet<>();
+        Set<String> hopRates = new TreeSet<>();
+        Set<String> radiusRates = new TreeSet<>();
+        int roaming = 0;
+        int pacing = 0;
+        for (Element part : parts) {
+            String x = transform(part, "x");
+            // 각도 식 = x 의 마지막 "sin(rad(" 뒤
+            int angleAt = x.lastIndexOf("* sin(rad(") + "* sin(rad(".length();
+            String angle = x.substring(angleAt);
+            if (angle.matches("^-?[0-9.]+ \\* \\(.*")) {
+                roaming++;
+                speeds.add(angle.substring(0, angle.indexOf(" * ")));
+            } else {
+                pacing++;
+                assertTrue("산책은 삼각파(|fract|)로 제자리 호를 왕복해야 한다: " + angle,
+                        angle.contains("abs(fract("));
+            }
+            Matcher hop = Pattern.compile("sin\\(rad\\(([0-9.]+) \\* \\(")
+                    .matcher(transform(part, "y"));
+            while (hop.find()) {
+                hopRates.add(hop.group(1));
+            }
+            Matcher wave = Pattern.compile("sin\\(rad\\(([0-9.]+) \\* \\(")
+                    .matcher(x);
+            if (wave.find()) {
+                radiusRates.add(wave.group(1));
+            }
+        }
+        assertTrue("한 바퀴 크게 도는 로밍이 무리마다 있어야 한다", roaming >= 5);
+        assertTrue("제 호를 왕복하는 산책이 대부분이어야 한다", pacing >= 40);
+        assertTrue("로밍 속도가 한 가지면 회전목마와 같다: " + speeds, speeds.size() >= 2);
+        assertTrue("시계·반시계가 섞여야 한다: " + speeds, speeds.contains("-12") || speeds.contains("-18")
+                || speeds.contains("-24"));
+        assertTrue("홉 주기가 아이마다 달라야 한다: " + hopRates, hopRates.size() >= 3);
+        assertTrue("반지름 파동 주기가 아이마다 달라야 한다: " + radiusRates, radiusRates.size() >= 3);
+    }
+
+    @Test
+    public void everyFrequencyKeepsTheSixtySecondCycle() throws Exception {
+        // 60초 경계에서 값이 튀지 않으려면 주파수는 6°/s 의 배수, 삼각파 주기는 60의 약수여야 한다.
+        Document doc = parse(WATCHFACE);
+        NodeList parts = doc.getElementsByTagName("PartAnimatedImage");
+        Pattern rate = Pattern.compile("rad\\(([0-9.]+) \\* \\(");
+        Pattern period = Pattern.compile("fract\\(\\(\\[MINUTE\\] \\* 60 \\+ \\[SECOND_MILLISECOND\\]\\) / ([0-9.]+)");
+        for (int i = 0; i < parts.getLength(); i++) {
+            Element part = (Element) parts.item(i);
+            String text = transform(part, "x") + " " + transform(part, "y")
+                    + " " + transform(part, "scaleX") + " " + transform(part, "angle");
+            Matcher wave = rate.matcher(text);
+            while (wave.find()) {
+                double r = Double.parseDouble(wave.group(1));
+                assertEquals("주파수는 6°/s 의 배수여야 한다: " + r, 0.0, r % 6.0, 1e-9);
+            }
+            Matcher swing = period.matcher(text);
+            while (swing.find()) {
+                double p = Double.parseDouble(swing.group(1));
+                assertEquals("삼각파 주기는 60의 약수여야 한다: " + p, 0.0, 60.0 % p, 1e-9);
+            }
         }
     }
 

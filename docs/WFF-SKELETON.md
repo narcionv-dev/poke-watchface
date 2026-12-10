@@ -1,7 +1,7 @@
 # WFF 무대·시계 안내 — 까바(`@narcion-spec`) 이어서 손볼 때
 
 `app/src/main/res/raw/watchface.xml` 하나가 시계 화면 전부다.
-기준: **2.0 (versionCode 6)** — WFF v2, 코드 없는 리소스 전용 APK.
+기준: **2.1 (versionCode 7)** — WFF v2, 코드 없는 리소스 전용 APK.
 
 ---
 
@@ -17,6 +17,7 @@
 | 검증 | `java -jar wff-validator.jar 2 app/src/main/res/raw/watchface.xml` |
 | 꾸미기 | `watch_face_info.xml` 의 `<Editable value="true"/>` + `watchface.xml` 의 `<UserConfigurations>` |
 | 생성기 | `tools/wff_gen.py` — 포켓몬 무대(54마리)와 시간 숫자 5칸은 이 스크립트가 채운다 |
+| 검사기 | `tools/wff_check.py` — watchface.xml 의 식을 파이썬으로 계산해 반지름·연속성·scaleX·겹침 확인 |
 
 미리보기 그림은 `app/src/main/res/drawable/preview.png` (450×450) 이고 `res/xml/watch_face_info.xml` 이 가리킨다.
 `tools/wff_preview.py` 가 watchface.xml 과 **같은 계산**(`tools/wff_gen.py` 를 import)으로 그린 근사본이다 —
@@ -34,8 +35,7 @@
   </UserConfigurations>
   <BitmapFonts> crayon 26자 </BitmapFonts>
   <Scene backgroundColor="#ff04060b">
-    PartDraw …                                    다이얼(방사형 그라데이션) → 베젤 링 2줄
-    Group index_ticks                             눈금 60칸 (AOD 에서 alpha 120)
+    PartDraw …                                    다이얼(방사형 그라데이션)
     Group pokemon_stage   [AMBIENT alpha 0]       54마리 · 네 무리 (GENERATED)
     Group text_layer      [AMBIENT alpha 0]       날짜(요일 7갈래) · 날씨/배터리 · 걸음수
     Group time_layer      [AMBIENT alpha 0]       시간 숫자 5칸 (GENERATED)
@@ -47,38 +47,50 @@
 `<!-- BEGIN GENERATED: … -->` 와 `<!-- END GENERATED: … -->` 사이는 **손으로 고치지 않는다**.
 `python3 tools/wff_gen.py` 가 그 구역만 다시 채운다(나머지 구역은 그대로 둔다).
 
-## 2. 포켓몬 무대 (54종 · 20초마다 무리 교대)
+## 2. 포켓몬 무대 (54종 · 16초마다 무리 교대 · 마리마다 다른 움직임)
 
-- 54종을 **14 · 14 · 13 · 13마리** 네 무리로 나눈다. `floor(([MINUTE]*60 + [SECOND]) / 20) % 4` 가
-  0→1→2→3 을 돌아 **20초마다 다음 무리**, 80초에 54종이 한 바퀴.
+- 54종을 **11 · 11 · 11 · 11 · 10마리** 다섯 무리로 나눈다. `floor(([MINUTE]*60 + [SECOND]) / 16) % 5` 가
+  0→1→2→3→4 를 돌아 **16초마다 다음 무리**, 80초에 54종이 한 바퀴.
 - 한 마리 = `PartAnimatedImage` 한 덩어리:
   ```xml
-  <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_pikachu">
+  <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_chikorita">
     <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
     <SequenceImages frameRate="4">            <!-- PNG 2장은 SequenceImages (AnimatedImages 는 AGIF/WEBP 용) -->
-      <Image resource="spr_pikachu_0"/><Image resource="spr_pikachu_1"/>
+      <Image resource="spr_chikorita_0"/><Image resource="spr_chikorita_1"/>
     </SequenceImages>
-    <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 0))"/>
-    <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 0))
-                                    - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 137)))"/>
-    <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 0)) + 1) - 1"/>
+    <Transform target="x" value="184 + (157.8763 + 0.6196 * sin(rad(30 * T + 203.191))) * sin(rad(24 * T + 261.2114))"/>
+    <Transform target="y" value="184 - (…) * cos(rad(24 * T + 261.2114)) - (홉)"/>
+    <Transform target="scaleX" value="((A·wr·cos… ·sin θ + R·θ′·cos θ) &gt; 0 ? -1.0 : 1.0)"/>
+    <Transform target="angle" value="1.7896 * sin(rad(24 * T + 91.6246))"/>
   </PartAnimatedImage>
   ```
-  - `x/y` = 원 궤도(6°/s → 60초에 한 바퀴), `y` 의 두 번째 항 = 홉(2.4초 주기, 0~4.5px)
-  - **`x/y` 는 상자의 좌상단**이다(WFF 규격). 82px 상자라 중심(225)에서 반지름 41 을 뺀 **184** 가
-    기준값이다 — 빼먹으면 스프라이트 중심이 궤도보다 41px 오른쪽·아래에 놓여 무대가 치우치고
-    원형 클립에 잘린다(단위 테스트가 184 인지 검사한다). 시간 숫자도 같은 이유로 상자 폭/2 를 뺐다.
-  - `scaleX` = 진행 방향이 오른쪽이면 +1, 왼쪽이면 −1 (좌우 반전)
-- **겹치지 않게 하는 방법**: WFF 에는 충돌 계산이 없다. 그래서 자리를 미리 정한다.
-  - 한 바퀴 둘레(2πR)에서 각 아이의 **잉크 폭**을 빼고 남은 것을 똑같이 나눠 `gap` 으로 쓰고,
-    폭의 절반씩을 차지하며 한 바퀴를 채운다(**kerning**). 넓은 아이 옆에는 자동으로 넓은 각도가 간다.
-  - 폭이 55px 을 넘는 아이(lugia 77px 등)는 날개가 옆으로 뻗어서 **폭만큼(최대 +22px) 각도를 더** 준다.
-  - 궤도는 바깥 170 / 안쪽 166 두 줄을 번갈아 쓴다(둘 다 지시 범위 155~170).
-  - 계산으로 확인했다: 0.5초 간격 · 네 무리 전부에서 **겹치는 픽셀 0**.
-- 스프라이트 82×82 (48도트 × 1.7). 글자 안전 타원(가로 126 · 세로 116)은 침범하지 않는다
-  (안쪽 궤도 166 − 상자 반지름 41 = 125 … 잉크 기준으로는 20px 이상 여유).
-- 참고: 같은 방향·같은 속도라 무리끼리 상대 위치가 변하지 않는다. 무리마다 속도를 다르게 주면
-  시간이 지나며 서로 부딫히므로, 속도를 바꾸려면 자리 계산(`stage_slots`)도 같이 손봐야 한다.
+  (`T` = `([MINUTE] * 60 + [SECOND_MILLISECOND])` — 분이 바뀌어도 이어지는 연속 시간)
+
+- **2.1 의 움직임 — 세 가지 역할을 섞는다** (2.0 은 모두 6°/s 같은 방향이라 회전목마처럼 보였다)
+  - **로밍** (무리마다 1마리): θ = s·T + θ0. 속도는 무리마다 12·18·24°/s, 방향은 시계/반시계를 섞는다.
+    안쪽 레인(R≈157~159)을 한 바퀴 돈다. `x` 의 각도 식이 `숫자 * ([MINUTE]…)` 로 시작하면 로밍.
+  - **산책** (대부분): θ = θ0 + Σ H·(4·|fract(T/P + q) − 0.5| − 1) — 삼각파다. ±H 도를 **일정한 걸음
+    속도**(4H/P, 1.6~4.6°/s)로 걷다가 끝에서 돌아선다. 진폭·주기(5~30초)·위상이 마리마다 다르고,
+    절반은 잔떨림 성분을 하나 더 갖는다. 진폭은 **이웃 잉크와의 여유 안에서만** 정해진다(겹침 방지).
+  - **꼼지락**: 산책 진폭이 3.4° 미만인 아이. 반지름 파동과 홉이 커서 제자리에서 들썩인다.
+- **반지름 파동**: 모든 아이가 `R = R0 + A·sin(rad(wr·T + pr))` 로 안팎을 꼬물거린다.
+  실제 중심 반지름은 홉까지 더해져도 **152~174px** 안이고, 중앙 글자(안전 타원)를 침범하지 않는다.
+- **홉**: `y` 에 `−A·(0.5 + 0.5·sin(rad(w·T + p)))` — 부드러운 홉 / `|sin|` 로 딱 내려앉는 홉 /
+  두 성분을 곱해 두 번 튀는 홉. 높이·주기·위상이 아이마다 다르다.
+- **scaleX = 실제 진행 방향**: x 의 해석적 도함수
+  `vx ∝ A·wr·cos(rad(wr·T+pr))·sin θ + R·θ′·cos θ` 의 부호로 정한다
+  (`θ′` = 로밍은 s, 산책은 `Σ H·(4/P)·sign(0.5 − fract(T/P+q))`).
+  **원본 스프라이트가 왼쪽을 보므로** 오른쪽으로 갈 때 `−1`, 왼쪽으로 갈 때 `+1` 이다.
+- **60초 연속성**: 주파수는 모두 6°/s 의 배수, 삼각파 주기는 60의 약수, 시간식은 `[MINUTE]*60 + 초`
+  → 60초·분·시 경계에서 값이 그대로 이어진다(순간이동 없음). `tools/wff_check.py` 가 0.1초 간격으로
+  실제 식을 계산해 확인한다.
+- **자리(kerning)**: 한 바퀴 둘레에서 각 아이의 **잉크 폭**을 빼고 남은 것을 똑같이 나눠 `gap` 으로 쓰고,
+  폭의 절반씩을 차지하며 한 바퀴를 채운다. 넓은 아이 옆에는 자동으로 넓은 각도가 간다.
+  그 `gap` 의 45% 안에서만 흔들리므로 **산책하는 아이끼리는 겹치지 않는다**. 겹침은 로밍이
+  지나갈 때뿐이다(`wff_check.py` 가 무리마다 겹침 비율을 보고한다).
+- 스프라이트 82×82 (48도트 × 1.7), `x`·`y` 는 **상자의 좌상단**이다 — 82px 상자라 중심(225)에서
+  반지름 41 을 뺀 **184** 가 기준값이다. 빼먹으면 스프라이트 중심이 궤도보다 41px 오른쪽·아래에
+  놓여 무대가 치우치고 원형 클립에 잘린다(단위 테스트가 184 인지 검사한다).
 
 ## 3. 시간 숫자 (자리별 색 + 그림책 흔들림)
 
@@ -123,7 +135,7 @@
 
 | 태그 | 쓰임 | 이 파일의 예 |
 |---|---|---|
-| `<PartDraw>` + `<Ellipse>/<Line>` + `<Stroke>` | 배경·링·눈금 | `Stroke` 안에 `<RadialGradient>/<SweepGradient>` |
+| `<PartDraw>` + `<Ellipse>` + `<Fill>` | 배경 | `Fill` 안에 `<RadialGradient>` |
 | `angle` 속성 (PartDraw/Group/PartImage) | 회전. **pivot 기본값 = 요소 중심** | 450×450 PartDraw 에 `angle="30"` → 중심(225,225) 기준 |
 | `<Group>` | 묶어서 alpha/이동/회전 | `time_layer` 에 `Variant AMBIENT alpha=0` |
 | `<Variant mode="AMBIENT" target="…" value="…"/>` | AOD 에서 속성 바꾸기 | `alpha=0` 으로 숨기기 |
@@ -178,7 +190,10 @@ java -jar wff-validator.jar 2 app/src/main/res/raw/watchface.xml
 unzip -l app/build/outputs/apk/debug/app-debug.apk | grep classes.dex      # 아무것도 안 나와야 정상
 aapt2 dump badging app/build/outputs/apk/debug/app-debug.apk | head -8     # format.version=2
 
-# 4) 미리보기 갱신
+# 4) 무대 식 검사 (반지름·연속성·scaleX·겹침)
+python3 tools/wff_check.py
+
+# 5) 미리보기 갱신
 python3 tools/wff_gen.py            # GENERATED 구역 다시 채우기
 python3 tools/wff_preview.py        # preview.png · docs/preview.png
 ```

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  포켓몬 러닝 — Watch Face Format(WFF) v2 · 2.0 (versionCode 6)
+  포켓몬 러닝 — Watch Face Format(WFF) v2 · 2.1 (versionCode 7)
   ===========================================================================
   · 포맷 버전: 2  (AndroidManifest 의 com.google.wear.watchface.format.version=2)
     → Wear OS 4(API 33, 워치4) 이상에서 동작. 날씨 데이터([WEATHER.*])는 v2부터.
@@ -11,7 +11,7 @@
   ===========================================================================
   화면 배치(450 기준)                     안전 타원(가로 126 · 세로 116) 안에 글자가 들어간다
   ┌──────── 원형 무대 (r=213) ────────┐
-      포켓몬 14마리 — 궤도 r=170 / 166 을 60초에 한 바퀴
+      포켓몬 11마리 — 제각각 산책하고, 한 마리가 무리 둘레를 크게 돈다
        12.10 (목)   ← 날짜·요일  baseline 148.5
          12:35      ← 큰 시간    baseline 249.3  (자리마다 다른 색 · 그림책 흔들림)
        8°  85%      ← 날씨·배터리 baseline 291.6
@@ -94,909 +94,675 @@
       </Ellipse>
     </PartDraw>
 
-    <!-- 금·은이 번갈아 도는 베젤 링 두 줄 (r=216 / r=210.2) -->
-    <PartDraw x="0" y="0" width="450" height="450" alpha="200">
-      <Ellipse x="9" y="9" width="432" height="432">
-        <Stroke thickness="1.9" color="#ffffffff">
-          <SweepGradient centerX="216" centerY="216" startAngle="0" endAngle="360"
-                         colors="#fff7eccc #ffbfcbd9 #ffe2c68d #ffa7b4c6 #fff7eccc"
-                         positions="0 0.25 0.5 0.75 1"/>
-        </Stroke>
-      </Ellipse>
-    </PartDraw>
-    <PartDraw x="0" y="0" width="450" height="450" alpha="150">
-      <Ellipse x="9" y="9" width="432" height="432">
-        <Stroke thickness="1.6" color="#ffffffff">
-          <SweepGradient centerX="216" centerY="216" startAngle="0" endAngle="360"
-                         colors="#ffbfcbd9 #ffe2c68d #fff7eccc #ffa7b4c6 #ffbfcbd9"
-                         positions="0 0.25 0.5 0.75 1"/>
-        </Stroke>
-      </Ellipse>
-    </PartDraw>
-    <PartDraw x="0" y="0" width="450" height="450">
-      <Ellipse x="14.8" y="14.8" width="420.4" height="420.4">
-        <Stroke thickness="0.63" color="#66bfcbd9"/>
-      </Ellipse>
-    </PartDraw>
-
-    <!-- 60칸 인덱스 눈금 — 5분마다(12·3·6·9시 포함) 조금 길고 밝다.
-         한 칸 = PartDraw 450×450 안의 세로 선 + angle 회전(중심 225,225) -->
-    <Group name="index_ticks" x="0" y="0" width="450" height="450">
-      <Variant mode="AMBIENT" target="alpha" value="120"/>
-      <PartDraw x="0" y="0" width="450" height="450" angle="0">
-        <Line startX="225" startY="11.03" endX="225" endY="19.58">
-          <Stroke thickness="1.4" color="#a8e8d2a0" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="6">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="12">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="18">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="24">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="30">
-        <Line startX="225" startY="11.03" endX="225" endY="19.58">
-          <Stroke thickness="1.4" color="#a8e8d2a0" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="36">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="42">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="48">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="54">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="60">
-        <Line startX="225" startY="11.03" endX="225" endY="19.58">
-          <Stroke thickness="1.4" color="#a8e8d2a0" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="66">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="72">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="78">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="84">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="90">
-        <Line startX="225" startY="11.03" endX="225" endY="19.58">
-          <Stroke thickness="1.4" color="#a8e8d2a0" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="96">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="102">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="108">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="114">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="120">
-        <Line startX="225" startY="11.03" endX="225" endY="19.58">
-          <Stroke thickness="1.4" color="#a8e8d2a0" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="126">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="132">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="138">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="144">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="150">
-        <Line startX="225" startY="11.03" endX="225" endY="19.58">
-          <Stroke thickness="1.4" color="#a8e8d2a0" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="156">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="162">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="168">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="174">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="180">
-        <Line startX="225" startY="11.03" endX="225" endY="19.58">
-          <Stroke thickness="1.4" color="#a8e8d2a0" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="186">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="192">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="198">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="204">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="210">
-        <Line startX="225" startY="11.03" endX="225" endY="19.58">
-          <Stroke thickness="1.4" color="#a8e8d2a0" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="216">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="222">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="228">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="234">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="240">
-        <Line startX="225" startY="11.03" endX="225" endY="19.58">
-          <Stroke thickness="1.4" color="#a8e8d2a0" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="246">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="252">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="258">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="264">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="270">
-        <Line startX="225" startY="11.03" endX="225" endY="19.58">
-          <Stroke thickness="1.4" color="#a8e8d2a0" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="276">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="282">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="288">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="294">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="300">
-        <Line startX="225" startY="11.03" endX="225" endY="19.58">
-          <Stroke thickness="1.4" color="#a8e8d2a0" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="306">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="312">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="318">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="324">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="330">
-        <Line startX="225" startY="11.03" endX="225" endY="19.58">
-          <Stroke thickness="1.4" color="#a8e8d2a0" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="336">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="342">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="348">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-      <PartDraw x="0" y="0" width="450" height="450" angle="354">
-        <Line startX="225" startY="11.03" endX="225" endY="14.83">
-          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
-        </Line>
-      </PartDraw>
-    </Group>
-
     <!-- ================================================================
-         2) 포켓몬 무대 — 54종(1·2세대)이 14·14·13·13마리 네 무리로 20초씩 교대.
-         · 한 마리 = 2프레임(SequenceImages, 4fps) + 궤도 이동(x/y) + 방향 반전(scaleX) + 홉(y)
-         · 궤도 두 줄(170 / 167)에 위상을 반 칸 엇갈려 배치 — 부딫히지 않는다.
+         2) 포켓몬 무대 — 54종(1·2세대)이 11·11·11·11·10마리 다섯 무리로 16초씩 교대.
+         · 한 마리 = 2프레임(SequenceImages, 4fps) + 제 움직임(x/y) + 방향 반전(scaleX) + 홉(y)
+         · 2.1 — 마리마다 역할이 다르다: 한 바퀴 크게 도는 '로밍'(무리마다 1마리),
+           제 호를 오가는 '산책', 제자리에서 들썩이는 '꼼지락'. 반지름도 안팎으로 꼬물거리고
+           (R = R0 + A·sin …), 홉 높이·주기·리듬, 기울기까지 아이마다 다르다.
+         · 자리(kerning) 사이 여유 안에서만 흔들어 산책하는 아이끼리는 겹치지 않는다.
+           겹침은 로밍이 옆을 스쳐 지나갈 때뿐.
          · AOD 에서는 묶음째 alpha 0.
          · 아래 내용은 tools/wff_gen.py 가 만든다 (직접 고치지 말 것).
          ================================================================ -->
     <Group name="pokemon_stage" x="0" y="0" width="450" height="450">
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <!-- BEGIN GENERATED: pokemon_stage (tools/wff_gen.py) -->
-      <!-- 시간대별 무리 교대 — 20초마다 다음 무리, 80초에 한 바퀴.
-           54종이 14·14·13·13마리 네 무리로 나뉜다. -->
+      <!-- 시간대별 무리 교대 — 16초마다 다음 무리, 80초에 한 바퀴.
+           54종이 11·11·11·11·10마리 5무리로 나뉜다.
+           한 마리마다 속도·방향·호·반지름 파동·홉 리듬이 다르다 (2.1). -->
       <Condition>
         <Expressions>
-          <Expression name="herd_0"><![CDATA[floor(([MINUTE] * 60 + [SECOND]) / 20) % 4 == 0]]></Expression>
-          <Expression name="herd_1"><![CDATA[floor(([MINUTE] * 60 + [SECOND]) / 20) % 4 == 1]]></Expression>
-          <Expression name="herd_2"><![CDATA[floor(([MINUTE] * 60 + [SECOND]) / 20) % 4 == 2]]></Expression>
-          <Expression name="herd_3"><![CDATA[floor(([MINUTE] * 60 + [SECOND]) / 20) % 4 == 3]]></Expression>
+          <Expression name="herd_0"><![CDATA[floor(([MINUTE] * 60 + [SECOND]) / 16) % 5 == 0]]></Expression>
+          <Expression name="herd_1"><![CDATA[floor(([MINUTE] * 60 + [SECOND]) / 16) % 5 == 1]]></Expression>
+          <Expression name="herd_2"><![CDATA[floor(([MINUTE] * 60 + [SECOND]) / 16) % 5 == 2]]></Expression>
+          <Expression name="herd_3"><![CDATA[floor(([MINUTE] * 60 + [SECOND]) / 16) % 5 == 3]]></Expression>
+          <Expression name="herd_4"><![CDATA[floor(([MINUTE] * 60 + [SECOND]) / 16) % 5 == 4]]></Expression>
         </Expressions>
         <Compare expression="herd_0">
           <Group name="herd_0" x="0" y="0" width="450" height="450">
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_charizard">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_charizard_0"/>
-                <Image resource="spr_charizard_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 21.3102))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 21.3102)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 0)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 21.3102)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_ampharos">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_ampharos_0"/>
-                <Image resource="spr_ampharos_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 53.5003))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 53.5003)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 47)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 53.5003)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_arcanine">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_arcanine_0"/>
-                <Image resource="spr_arcanine_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 81.6121))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 81.6121)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 94)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 81.6121)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_bulbasaur">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_bulbasaur_0"/>
-                <Image resource="spr_bulbasaur_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 109.724))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 109.724)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 141)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 109.724)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_dragonite">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_dragonite_0"/>
-                <Image resource="spr_dragonite_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 137.253))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 137.253)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 188)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 137.253)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_cyndaquil">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_cyndaquil_0"/>
-                <Image resource="spr_cyndaquil_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 164.782))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 164.782)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 235)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 164.782)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_espeon">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_espeon_0"/>
-                <Image resource="spr_espeon_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 191.729))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 191.729)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 282)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 191.729)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_eevee">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_eevee_0"/>
-                <Image resource="spr_eevee_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 217.801))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 217.801)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 329)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 217.801)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_blastoise">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_blastoise_0"/>
-                <Image resource="spr_blastoise_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 243.291))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 243.291)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 16)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 243.291)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_ditto">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_ditto_0"/>
-                <Image resource="spr_ditto_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 268.49))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 268.49)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 63)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 268.49)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_charmander">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_charmander_0"/>
-                <Image resource="spr_charmander_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 289.376))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 289.376)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 110)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 289.376)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_chikorita">
+            <!-- 로밍 24°/s 시계 · r 157.8763±0.6196 · 홉 2.2211px/2.4초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_chikorita">
               <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
               <SequenceImages frameRate="4">
                 <Image resource="spr_chikorita_0"/>
                 <Image resource="spr_chikorita_1"/>
               </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 309.97))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 309.97)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 157)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 309.97)) + 1) - 1"/>
+              <Transform target="x" value="184 + (157.8763 + 0.6196 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 203.191))) * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 261.2114))"/>
+              <Transform target="y" value="184 - (157.8763 + 0.6196 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 203.191))) * cos(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 261.2114)) - (2.2211 * (0.5 + 0.5 * sin(rad(150 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 135.4512))) * (0.55 + 0.45 * sin(rad(90 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 327.4976))))"/>
+              <Transform target="scaleX" value="((0.6196 * 30 * cos(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 203.191)) * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 261.2114)) + (157.8763 + 0.6196 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 203.191))) * (24) * cos(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 261.2114))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="1.7896 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 91.6246))"/>
             </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_corsola">
+            <!-- 산책 ±6.72° / 10초 · r 166.1477±1.3872 · 홉 3.5788px/4초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_charizard">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_charizard_0"/>
+                <Image resource="spr_charizard_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (166.1477 + 1.3872 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 354.8693))) * sin(rad(25.3004 + 6.72 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.5589) - 0.5) - 1) + 1.57 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.0945) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (166.1477 + 1.3872 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 354.8693))) * cos(rad(25.3004 + 6.72 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.5589) - 0.5) - 1) + 1.57 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.0945) - 0.5) - 1))) - (3.5788 * abs(sin(rad(90 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 270.9671))))"/>
+              <Transform target="scaleX" value="((1.3872 * 24 * cos(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 354.8693)) * sin(rad(25.3004 + 6.72 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.5589) - 0.5) - 1) + 1.57 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.0945) - 0.5) - 1))) + (166.1477 + 1.3872 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 354.8693))) * (6.72 * (4 / 10) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.5589) ? -1 : 1) + 1.57 * (4 / 6) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.0945) ? -1 : 1)) * cos(rad(25.3004 + 6.72 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.5589) - 0.5) - 1) + 1.57 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.0945) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±4.47° / 5초 · r 165.6636±1.4074 · 홉 1.6943px/2초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_bulbasaur">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_bulbasaur_0"/>
+                <Image resource="spr_bulbasaur_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (165.6636 + 1.4074 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 88.2497))) * sin(rad(65.3452 + 4.47 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.4333) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (165.6636 + 1.4074 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 88.2497))) * cos(rad(65.3452 + 4.47 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.4333) - 0.5) - 1))) - (1.6943 * (0.5 + 0.5 * sin(rad(180 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 90.4232))))"/>
+              <Transform target="scaleX" value="((1.4074 * 24 * cos(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 88.2497)) * sin(rad(65.3452 + 4.47 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.4333) - 0.5) - 1))) + (165.6636 + 1.4074 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 88.2497))) * (4.47 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.4333) ? -1 : 1)) * cos(rad(65.3452 + 4.47 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.4333) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="1.5297 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 127.5936))"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±3.5° / 5초 · r 166.3284±1.7673 · 홉 3.9709px/3초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_arcanine">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_arcanine_0"/>
+                <Image resource="spr_arcanine_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (166.3284 + 1.7673 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 261.5598))) * sin(rad(101.2626 + 3.5 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.1098) - 0.5) - 1) + 0.84 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.8055) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (166.3284 + 1.7673 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 261.5598))) * cos(rad(101.2626 + 3.5 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.1098) - 0.5) - 1) + 0.84 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.8055) - 0.5) - 1))) - (3.9709 * abs(sin(rad(120 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 51.5101))))"/>
+              <Transform target="scaleX" value="((1.7673 * 18 * cos(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 261.5598)) * sin(rad(101.2626 + 3.5 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.1098) - 0.5) - 1) + 0.84 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.8055) - 0.5) - 1))) + (166.3284 + 1.7673 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 261.5598))) * (3.5 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.1098) ? -1 : 1) + 0.84 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.8055) ? -1 : 1)) * cos(rad(101.2626 + 3.5 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.1098) - 0.5) - 1) + 0.84 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.8055) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+            </PartAnimatedImage>
+            <!-- 꼼지락 ±3.16° / 5초 · r 165.8911±1.0049 · 홉 1.743px/4초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_cyndaquil">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_cyndaquil_0"/>
+                <Image resource="spr_cyndaquil_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (165.8911 + 1.0049 * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 262.7472))) * sin(rad(137.1799 + 3.16 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.6338) - 0.5) - 1) + 0.85 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.2644) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (165.8911 + 1.0049 * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 262.7472))) * cos(rad(137.1799 + 3.16 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.6338) - 0.5) - 1) + 0.85 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.2644) - 0.5) - 1))) - (1.743 * abs(sin(rad(90 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 348.5964))))"/>
+              <Transform target="scaleX" value="((1.0049 * 12 * cos(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 262.7472)) * sin(rad(137.1799 + 3.16 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.6338) - 0.5) - 1) + 0.85 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.2644) - 0.5) - 1))) + (165.8911 + 1.0049 * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 262.7472))) * (3.16 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.6338) ? -1 : 1) + 0.85 * (4 / 10) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.2644) ? -1 : 1)) * cos(rad(137.1799 + 3.16 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.6338) - 0.5) - 1) + 0.85 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.2644) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="1.0437 * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 284.8417))"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±6.01° / 10초 · r 166.1435±1.7407 · 홉 4.6791px/3초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_blastoise">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_blastoise_0"/>
+                <Image resource="spr_blastoise_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (166.1435 + 1.7407 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 152.5866))) * sin(rad(171.3284 + 6.01 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.18) - 0.5) - 1) + 1.58 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.4096) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (166.1435 + 1.7407 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 152.5866))) * cos(rad(171.3284 + 6.01 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.18) - 0.5) - 1) + 1.58 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.4096) - 0.5) - 1))) - (4.6791 * (0.5 + 0.5 * sin(rad(120 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 179.9093))))"/>
+              <Transform target="scaleX" value="((1.7407 * 30 * cos(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 152.5866)) * sin(rad(171.3284 + 6.01 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.18) - 0.5) - 1) + 1.58 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.4096) - 0.5) - 1))) + (166.1435 + 1.7407 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 152.5866))) * (6.01 * (4 / 10) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.18) ? -1 : 1) + 1.58 * (4 / 10) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.4096) ? -1 : 1)) * cos(rad(171.3284 + 6.01 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.18) - 0.5) - 1) + 1.58 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.4096) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="1.8726 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 183.4796))"/>
+            </PartAnimatedImage>
+            <!-- 꼼지락 ±3.03° / 5초 · r 165.758±1.4632 · 홉 4.3033px/2초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_ditto">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_ditto_0"/>
+                <Image resource="spr_ditto_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (165.758 + 1.4632 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 313.407))) * sin(rad(204.2975 + 3.03 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.4034) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (165.758 + 1.4632 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 313.407))) * cos(rad(204.2975 + 3.03 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.4034) - 0.5) - 1))) - (4.3033 * (0.5 + 0.5 * sin(rad(180 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 7.6111))) * (0.55 + 0.45 * sin(rad(180 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 297.9949))))"/>
+              <Transform target="scaleX" value="((1.4632 * 30 * cos(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 313.407)) * sin(rad(204.2975 + 3.03 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.4034) - 0.5) - 1))) + (165.758 + 1.4632 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 313.407))) * (3.03 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.4034) ? -1 : 1)) * cos(rad(204.2975 + 3.03 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.4034) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="1.4474 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 265.6274))"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±5° / 5초 · r 165.6238±1.5046 · 홉 2.7974px/4초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_charmander">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_charmander_0"/>
+                <Image resource="spr_charmander_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (165.6238 + 1.5046 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 98.7087))) * sin(rad(232.9019 + 5 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.6487) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (165.6238 + 1.5046 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 98.7087))) * cos(rad(232.9019 + 5 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.6487) - 0.5) - 1))) - (2.7974 * abs(sin(rad(90 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 147.0172))))"/>
+              <Transform target="scaleX" value="((1.5046 * 30 * cos(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 98.7087)) * sin(rad(232.9019 + 5 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.6487) - 0.5) - 1))) + (165.6238 + 1.5046 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 98.7087))) * (5 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.6487) ? -1 : 1)) * cos(rad(232.9019 + 5 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.6487) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="2.1712 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 177.2622))"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±4.8° / 5초 · r 164.5084±1.7928 · 홉 5.2162px/3초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_corsola">
               <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
               <SequenceImages frameRate="4">
                 <Image resource="spr_corsola_0"/>
                 <Image resource="spr_corsola_1"/>
               </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 330.565))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 330.565)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 204)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 330.565)) + 1) - 1"/>
+              <Transform target="x" value="184 + (164.5084 + 1.7928 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 279.4712))) * sin(rad(289.521 + 4.8 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.6139) - 0.5) - 1) + 0.99 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.4635) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (164.5084 + 1.7928 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 279.4712))) * cos(rad(289.521 + 4.8 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.6139) - 0.5) - 1) + 0.99 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.4635) - 0.5) - 1))) - (5.2162 * (0.5 + 0.5 * sin(rad(120 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 181.0909))) * (0.55 + 0.45 * sin(rad(240 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 108.6962))))"/>
+              <Transform target="scaleX" value="((1.7928 * 6 * cos(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 279.4712)) * sin(rad(289.521 + 4.8 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.6139) - 0.5) - 1) + 0.99 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.4635) - 0.5) - 1))) + (164.5084 + 1.7928 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 279.4712))) * (4.8 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.6139) ? -1 : 1) + 0.99 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.4635) ? -1 : 1)) * cos(rad(289.521 + 4.8 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.6139) - 0.5) - 1) + 0.99 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.4635) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
             </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_celebi">
+            <!-- 산책 ±3.95° / 5초 · r 166.1145±1.7136 · 홉 1.6482px/6초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_celebi">
               <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
               <SequenceImages frameRate="4">
                 <Image resource="spr_celebi_0"/>
                 <Image resource="spr_celebi_1"/>
               </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 350.868))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 350.868)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 251)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 350.868)) + 1) - 1"/>
+              <Transform target="x" value="184 + (166.1145 + 1.7136 * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 211.6848))) * sin(rad(317.5357 + 3.95 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.742) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (166.1145 + 1.7136 * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 211.6848))) * cos(rad(317.5357 + 3.95 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.742) - 0.5) - 1))) - (1.6482 * (0.5 + 0.5 * sin(rad(60 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 307.0644))))"/>
+              <Transform target="scaleX" value="((1.7136 * 12 * cos(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 211.6848)) * sin(rad(317.5357 + 3.95 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.742) - 0.5) - 1))) + (166.1145 + 1.7136 * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 211.6848))) * (3.95 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.742) ? -1 : 1)) * cos(rad(317.5357 + 3.95 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.742) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±6.14° / 10초 · r 165.0348±1.1037 · 홉 4.2906px/3초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_ampharos">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_ampharos_0"/>
+                <Image resource="spr_ampharos_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (165.0348 + 1.1037 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 146.3403))) * sin(rad(345.2556 + 6.14 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.8779) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (165.0348 + 1.1037 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 146.3403))) * cos(rad(345.2556 + 6.14 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.8779) - 0.5) - 1))) - (4.2906 * (0.5 + 0.5 * sin(rad(120 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 91.532))) * (0.55 + 0.45 * sin(rad(150 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 96.7966))))"/>
+              <Transform target="scaleX" value="((1.1037 * 18 * cos(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 146.3403)) * sin(rad(345.2556 + 6.14 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.8779) - 0.5) - 1))) + (165.0348 + 1.1037 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 146.3403))) * (6.14 * (4 / 10) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.8779) ? -1 : 1)) * cos(rad(345.2556 + 6.14 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.8779) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="2.7209 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 290.8997))"/>
             </PartAnimatedImage>
           </Group>
         </Compare>
         <Compare expression="herd_1">
           <Group name="herd_1" x="0" y="0" width="450" height="450">
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_lugia">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_lugia_0"/>
-                <Image resource="spr_lugia_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 20.3866))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 20.3866)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 137)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 20.3866)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_jolteon">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_jolteon_0"/>
-                <Image resource="spr_jolteon_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 52.4772))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 52.4772)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 184)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 52.4772)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_heracross">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_heracross_0"/>
-                <Image resource="spr_heracross_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 83.9852))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 83.9852)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 231)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 83.9852)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_farfetchd">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_farfetchd_0"/>
-                <Image resource="spr_farfetchd_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 114.911))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 114.911)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 278)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 114.911)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_gyarados">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_gyarados_0"/>
-                <Image resource="spr_gyarados_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 142.34))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 142.34)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 325)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 142.34)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_koffing">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_koffing_0"/>
-                <Image resource="spr_koffing_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 169.479))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 169.479)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 12)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 169.479)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_gengar">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_gengar_0"/>
-                <Image resource="spr_gengar_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 193.178))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 193.178)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 59)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 193.178)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_furret">
+            <!-- 로밍 18°/s 반시계 · r 157.0056±0.5997 · 홉 2.0638px/1.5초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_furret">
               <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
               <SequenceImages frameRate="4">
                 <Image resource="spr_furret_0"/>
                 <Image resource="spr_furret_1"/>
               </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 216.295))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 216.295)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 106)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 216.295)) + 1) - 1"/>
+              <Transform target="x" value="184 + (157.0056 + 0.5997 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 207.6076))) * sin(rad(-18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 196.1001))"/>
+              <Transform target="y" value="184 - (157.0056 + 0.5997 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 207.6076))) * cos(rad(-18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 196.1001)) - (2.0638 * abs(sin(rad(240 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 257.4825))))"/>
+              <Transform target="scaleX" value="((0.5997 * 6 * cos(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 207.6076)) * sin(rad(-18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 196.1001)) + (157.0056 + 0.5997 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 207.6076))) * (-18) * cos(rad(-18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 196.1001))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="1.9354 * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 306.2443))"/>
             </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_lapras">
+            <!-- 산책 ±5.37° / 7.5초 · r 166.2916±1.4109 · 홉 3.4297px/2.4초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_heracross">
               <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
               <SequenceImages frameRate="4">
-                <Image resource="spr_lapras_0"/>
-                <Image resource="spr_lapras_1"/>
+                <Image resource="spr_heracross_0"/>
+                <Image resource="spr_heracross_1"/>
               </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 239.412))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 239.412)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 153)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 239.412)) + 1) - 1"/>
+              <Transform target="x" value="184 + (166.2916 + 1.4109 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 35.7551))) * sin(rad(23.1883 + 5.37 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.7916) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (166.2916 + 1.4109 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 35.7551))) * cos(rad(23.1883 + 5.37 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.7916) - 0.5) - 1))) - (3.4297 * (0.5 + 0.5 * sin(rad(150 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 278.4602))))"/>
+              <Transform target="scaleX" value="((1.4109 * 18 * cos(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 35.7551)) * sin(rad(23.1883 + 5.37 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.7916) - 0.5) - 1))) + (166.2916 + 1.4109 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 35.7551))) * (5.37 * (4 / 7.5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.7916) ? -1 : 1)) * cos(rad(23.1883 + 5.37 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.7916) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="1.9053 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 86.6389))"/>
             </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_gastly">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_gastly_0"/>
-                <Image resource="spr_gastly_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 262.529))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 262.529)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 200)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 262.529)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_feraligatr">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_feraligatr_0"/>
-                <Image resource="spr_feraligatr_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 285.354))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 285.354)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 247)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 285.354)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_magikarp">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_magikarp_0"/>
-                <Image resource="spr_magikarp_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 307.888))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 307.888)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 294)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 307.888)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_flareon">
+            <!-- 산책 ±4.43° / 5초 · r 166.032±1.3354 · 홉 3.032px/2초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_flareon">
               <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
               <SequenceImages frameRate="4">
                 <Image resource="spr_flareon_0"/>
                 <Image resource="spr_flareon_1"/>
               </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 330.131))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 330.131)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 341)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 330.131)) + 1) - 1"/>
+              <Transform target="x" value="184 + (166.032 + 1.3354 * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 243.4748))) * sin(rad(61.9571 + 4.43 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.8654) - 0.5) - 1) + 0.73 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.1963) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (166.032 + 1.3354 * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 243.4748))) * cos(rad(61.9571 + 4.43 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.8654) - 0.5) - 1) + 0.73 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.1963) - 0.5) - 1))) - (3.032 * abs(sin(rad(180 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 83.4892))))"/>
+              <Transform target="scaleX" value="((1.3354 * 12 * cos(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 243.4748)) * sin(rad(61.9571 + 4.43 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.8654) - 0.5) - 1) + 0.73 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.1963) - 0.5) - 1))) + (166.032 + 1.3354 * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 243.4748))) * (4.43 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.8654) ? -1 : 1) + 0.73 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.1963) ? -1 : 1)) * cos(rad(61.9571 + 4.43 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.8654) - 0.5) - 1) + 0.73 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.1963) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
             </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_jigglypuff">
+            <!-- 산책 ±4.95° / 6초 · r 164.5661±1.3084 · 홉 3.8968px/6초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_gyarados">
               <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
               <SequenceImages frameRate="4">
-                <Image resource="spr_jigglypuff_0"/>
-                <Image resource="spr_jigglypuff_1"/>
+                <Image resource="spr_gyarados_0"/>
+                <Image resource="spr_gyarados_1"/>
               </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 351.209))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 351.209)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 28)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 351.209)) + 1) - 1"/>
+              <Transform target="x" value="184 + (164.5661 + 1.3084 * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 288.5768))) * sin(rad(97.1881 + 4.95 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.6163) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (164.5661 + 1.3084 * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 288.5768))) * cos(rad(97.1881 + 4.95 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.6163) - 0.5) - 1))) - (3.8968 * (0.5 + 0.5 * sin(rad(60 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 171.5564))))"/>
+              <Transform target="scaleX" value="((1.3084 * 12 * cos(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 288.5768)) * sin(rad(97.1881 + 4.95 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.6163) - 0.5) - 1))) + (164.5661 + 1.3084 * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 288.5768))) * (4.95 * (4 / 6) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.6163) ? -1 : 1)) * cos(rad(97.1881 + 4.95 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.6163) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="2.484 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 108.7141))"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±3.57° / 5초 · r 165.7383±0.9567 · 홉 4.7271px/12초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_farfetchd">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_farfetchd_0"/>
+                <Image resource="spr_farfetchd_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (165.7383 + 0.9567 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 266.038))) * sin(rad(131.2397 + 3.57 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.384) - 0.5) - 1) + 1.73 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.5476) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (165.7383 + 0.9567 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 266.038))) * cos(rad(131.2397 + 3.57 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.384) - 0.5) - 1) + 1.73 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.5476) - 0.5) - 1))) - (4.7271 * (0.5 + 0.5 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 153.9056))) * (0.55 + 0.45 * sin(rad(120 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 150.6678))))"/>
+              <Transform target="scaleX" value="((0.9567 * 18 * cos(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 266.038)) * sin(rad(131.2397 + 3.57 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.384) - 0.5) - 1) + 1.73 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.5476) - 0.5) - 1))) + (165.7383 + 0.9567 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 266.038))) * (3.57 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.384) ? -1 : 1) + 1.73 * (4 / 10) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.5476) ? -1 : 1)) * cos(rad(131.2397 + 3.57 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.384) - 0.5) - 1) + 1.73 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.5476) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="1.0768 * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 4.2186))"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±5.07° / 12초 · r 164.5747±1.237 · 홉 3.5185px/2초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_dragonite">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_dragonite_0"/>
+                <Image resource="spr_dragonite_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (164.5747 + 1.237 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 64.672))) * sin(rad(164.1121 + 5.07 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 12 + 0.1486) - 0.5) - 1) + 1.97 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.144) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (164.5747 + 1.237 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 64.672))) * cos(rad(164.1121 + 5.07 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 12 + 0.1486) - 0.5) - 1) + 1.97 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.144) - 0.5) - 1))) - (3.5185 * (0.5 + 0.5 * sin(rad(180 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 185.7001))))"/>
+              <Transform target="scaleX" value="((1.237 * 18 * cos(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 64.672)) * sin(rad(164.1121 + 5.07 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 12 + 0.1486) - 0.5) - 1) + 1.97 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.144) - 0.5) - 1))) + (164.5747 + 1.237 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 64.672))) * (5.07 * (4 / 12) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 12 + 0.1486) ? -1 : 1) + 1.97 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.144) ? -1 : 1)) * cos(rad(164.1121 + 5.07 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 12 + 0.1486) - 0.5) - 1) + 1.97 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.144) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+            </PartAnimatedImage>
+            <!-- 꼼지락 ±2.83° / 5초 · r 165.1737±0.8464 · 홉 3.3435px/2.4초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_espeon">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_espeon_0"/>
+                <Image resource="spr_espeon_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (165.1737 + 0.8464 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 232.236))) * sin(rad(227.4984 + 2.83 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.8427) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (165.1737 + 0.8464 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 232.236))) * cos(rad(227.4984 + 2.83 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.8427) - 0.5) - 1))) - (3.3435 * abs(sin(rad(150 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 96.5421))))"/>
+              <Transform target="scaleX" value="((0.8464 * 30 * cos(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 232.236)) * sin(rad(227.4984 + 2.83 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.8427) - 0.5) - 1))) + (165.1737 + 0.8464 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 232.236))) * (2.83 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.8427) ? -1 : 1)) * cos(rad(227.4984 + 2.83 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.8427) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="2.3223 * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 358.7898))"/>
+            </PartAnimatedImage>
+            <!-- 꼼지락 ±2.4° / 5초 · r 164.6735±1.5307 · 홉 5.308px/6초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_gastly">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_gastly_0"/>
+                <Image resource="spr_gastly_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (164.6735 + 1.5307 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 6.0199))) * sin(rad(258.8966 + 2.4 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.0193) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (164.6735 + 1.5307 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 6.0199))) * cos(rad(258.8966 + 2.4 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.0193) - 0.5) - 1))) - (5.308 * (0.5 + 0.5 * sin(rad(60 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 139.5607))))"/>
+              <Transform target="scaleX" value="((1.5307 * 24 * cos(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 6.0199)) * sin(rad(258.8966 + 2.4 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.0193) - 0.5) - 1))) + (164.6735 + 1.5307 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 6.0199))) * (2.4 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.0193) ? -1 : 1)) * cos(rad(258.8966 + 2.4 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.0193) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="2.681 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 329.6969))"/>
+            </PartAnimatedImage>
+            <!-- 꼼지락 ±3.1° / 5초 · r 165.2541±1.1043 · 홉 3.9551px/4초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_gengar">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_gengar_0"/>
+                <Image resource="spr_gengar_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (165.2541 + 1.1043 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 299.2997))) * sin(rad(288.5835 + 3.1 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.2628) - 0.5) - 1) + 1.46 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.9035) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (165.2541 + 1.1043 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 299.2997))) * cos(rad(288.5835 + 3.1 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.2628) - 0.5) - 1) + 1.46 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.9035) - 0.5) - 1))) - (3.9551 * (0.5 + 0.5 * sin(rad(90 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 245.8894))))"/>
+              <Transform target="scaleX" value="((1.1043 * 24 * cos(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 299.2997)) * sin(rad(288.5835 + 3.1 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.2628) - 0.5) - 1) + 1.46 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.9035) - 0.5) - 1))) + (165.2541 + 1.1043 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 299.2997))) * (3.1 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.2628) ? -1 : 1) + 1.46 * (4 / 7.5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.9035) ? -1 : 1)) * cos(rad(288.5835 + 3.1 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.2628) - 0.5) - 1) + 1.46 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.9035) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±4.82° / 7.5초 · r 165.934±1.0654 · 홉 4.7143px/4초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_eevee">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_eevee_0"/>
+                <Image resource="spr_eevee_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (165.934 + 1.0654 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 101.9408))) * sin(rad(316.5015 + 4.82 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.4739) - 0.5) - 1) + 1.47 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.8794) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (165.934 + 1.0654 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 101.9408))) * cos(rad(316.5015 + 4.82 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.4739) - 0.5) - 1) + 1.47 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.8794) - 0.5) - 1))) - (4.7143 * (0.5 + 0.5 * sin(rad(90 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 129.3112))))"/>
+              <Transform target="scaleX" value="((1.0654 * 6 * cos(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 101.9408)) * sin(rad(316.5015 + 4.82 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.4739) - 0.5) - 1) + 1.47 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.8794) - 0.5) - 1))) + (165.934 + 1.0654 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 101.9408))) * (4.82 * (4 / 7.5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.4739) ? -1 : 1) + 1.47 * (4 / 7.5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.8794) ? -1 : 1)) * cos(rad(316.5015 + 4.82 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.4739) - 0.5) - 1) + 1.47 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.8794) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="1.6539 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 46.239))"/>
+            </PartAnimatedImage>
+            <!-- 꼼지락 ±2.18° / 5초 · r 164.9356±0.8301 · 홉 5.1774px/6초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_feraligatr">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_feraligatr_0"/>
+                <Image resource="spr_feraligatr_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (164.9356 + 0.8301 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 132.1985))) * sin(rad(344.1247 + 2.18 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.5118) - 0.5) - 1) + 1.64 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.2564) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (164.9356 + 0.8301 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 132.1985))) * cos(rad(344.1247 + 2.18 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.5118) - 0.5) - 1) + 1.64 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.2564) - 0.5) - 1))) - (5.1774 * abs(sin(rad(60 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 323.067))))"/>
+              <Transform target="scaleX" value="((0.8301 * 6 * cos(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 132.1985)) * sin(rad(344.1247 + 2.18 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.5118) - 0.5) - 1) + 1.64 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.2564) - 0.5) - 1))) + (164.9356 + 0.8301 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 132.1985))) * (2.18 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.5118) ? -1 : 1) + 1.64 * (4 / 6) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.2564) ? -1 : 1)) * cos(rad(344.1247 + 2.18 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.5118) - 0.5) - 1) + 1.64 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.2564) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
             </PartAnimatedImage>
           </Group>
         </Compare>
         <Compare expression="herd_2">
           <Group name="herd_2" x="0" y="0" width="450" height="450">
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_quagsire">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_quagsire_0"/>
-                <Image resource="spr_quagsire_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 17.3566))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 17.3566)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 274)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 17.3566)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_mareep">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_mareep_0"/>
-                <Image resource="spr_mareep_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 48.0484))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 48.0484)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 321)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 48.0484)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_mewtwo">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_mewtwo_0"/>
-                <Image resource="spr_mewtwo_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 77.6318))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 77.6318)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 8)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 77.6318)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_meowth">
+            <!-- 로밍 18°/s 시계 · r 157.5066±0.6959 · 홉 1.989px/3초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_meowth">
               <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
               <SequenceImages frameRate="4">
                 <Image resource="spr_meowth_0"/>
                 <Image resource="spr_meowth_1"/>
               </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 106.924))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 106.924)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 55)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 106.924)) + 1) - 1"/>
+              <Transform target="x" value="184 + (157.5066 + 0.6959 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 18.0247))) * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 256.8355))"/>
+              <Transform target="y" value="184 - (157.5066 + 0.6959 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 18.0247))) * cos(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 256.8355)) - (1.989 * (0.5 + 0.5 * sin(rad(120 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 149.8502))) * (0.55 + 0.45 * sin(rad(150 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 341.5565))))"/>
+              <Transform target="scaleX" value="((0.6959 * 30 * cos(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 18.0247)) * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 256.8355)) + (157.5066 + 0.6959 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 18.0247))) * (18) * cos(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 256.8355))) &gt; 0 ? -1.0 : 1.0)"/>
             </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_scizor">
+            <!-- 산책 ±6.03° / 6초 · r 166.3104±1.2056 · 홉 3.665px/4초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_lugia">
               <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
               <SequenceImages frameRate="4">
-                <Image resource="spr_scizor_0"/>
-                <Image resource="spr_scizor_1"/>
+                <Image resource="spr_lugia_0"/>
+                <Image resource="spr_lugia_1"/>
               </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 135.633))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 135.633)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 102)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 135.633)) + 1) - 1"/>
+              <Transform target="x" value="184 + (166.3104 + 1.2056 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 37.8302))) * sin(rad(25.5044 + 6.03 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.524) - 0.5) - 1) + 1.77 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.3181) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (166.3104 + 1.2056 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 37.8302))) * cos(rad(25.5044 + 6.03 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.524) - 0.5) - 1) + 1.77 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.3181) - 0.5) - 1))) - (3.665 * (0.5 + 0.5 * sin(rad(90 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 152.577))))"/>
+              <Transform target="scaleX" value="((1.2056 * 18 * cos(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 37.8302)) * sin(rad(25.5044 + 6.03 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.524) - 0.5) - 1) + 1.77 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.3181) - 0.5) - 1))) + (166.3104 + 1.2056 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 37.8302))) * (6.03 * (4 / 6) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.524) ? -1 : 1) + 1.77 * (4 / 7.5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.3181) ? -1 : 1)) * cos(rad(25.5044 + 6.03 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.524) - 0.5) - 1) + 1.77 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.3181) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="2.5298 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 312.3018))"/>
             </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_pikachu">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_pikachu_0"/>
-                <Image resource="spr_pikachu_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 164.343))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 164.343)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 149)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 164.343)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_porygon2">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_porygon2_0"/>
-                <Image resource="spr_porygon2_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 192.178))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 192.178)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 196)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 192.178)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_pidgey">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_pidgey_0"/>
-                <Image resource="spr_pidgey_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 219.14))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 219.14)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 243)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 219.14)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_marill">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_marill_0"/>
-                <Image resource="spr_marill_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 244.936))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 244.936)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 290)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 244.936)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_psyduck">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_psyduck_0"/>
-                <Image resource="spr_psyduck_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 270.732))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 270.732)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 337)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 270.732)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_meganium">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_meganium_0"/>
-                <Image resource="spr_meganium_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 296.529))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 296.529)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 24)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 296.529)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_pichu">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_pichu_0"/>
-                <Image resource="spr_pichu_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 321.451))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 321.451)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 71)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 321.451)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_mew">
+            <!-- 산책 ±6.35° / 7.5초 · r 165.9935±1.4586 · 홉 4.4632px/2.4초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_mew">
               <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
               <SequenceImages frameRate="4">
                 <Image resource="spr_mew_0"/>
                 <Image resource="spr_mew_1"/>
               </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 346.374))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 346.374)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 118)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 346.374)) + 1) - 1"/>
+              <Transform target="x" value="184 + (165.9935 + 1.4586 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 231.8431))) * sin(rad(66.2519 + 6.35 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.1804) - 0.5) - 1) + 1.02 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.9714) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (165.9935 + 1.4586 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 231.8431))) * cos(rad(66.2519 + 6.35 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.1804) - 0.5) - 1) + 1.02 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.9714) - 0.5) - 1))) - (4.4632 * abs(sin(rad(150 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 91.7643))))"/>
+              <Transform target="scaleX" value="((1.4586 * 24 * cos(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 231.8431)) * sin(rad(66.2519 + 6.35 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.1804) - 0.5) - 1) + 1.02 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.9714) - 0.5) - 1))) + (165.9935 + 1.4586 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 231.8431))) * (6.35 * (4 / 7.5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.1804) ? -1 : 1) + 1.02 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.9714) ? -1 : 1)) * cos(rad(66.2519 + 6.35 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.1804) - 0.5) - 1) + 1.02 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.9714) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="1.0928 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 15.834))"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±6.55° / 6초 · r 165.0295±1.3164 · 홉 1.9514px/6초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_lapras">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_lapras_0"/>
+                <Image resource="spr_lapras_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (165.0295 + 1.3164 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 231.6545))) * sin(rad(99.3917 + 6.55 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.0379) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (165.0295 + 1.3164 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 231.6545))) * cos(rad(99.3917 + 6.55 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.0379) - 0.5) - 1))) - (1.9514 * (0.5 + 0.5 * sin(rad(60 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 294.7727))) * (0.55 + 0.45 * sin(rad(60 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 225.5994))))"/>
+              <Transform target="scaleX" value="((1.3164 * 24 * cos(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 231.6545)) * sin(rad(99.3917 + 6.55 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.0379) - 0.5) - 1))) + (165.0295 + 1.3164 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 231.6545))) * (6.55 * (4 / 6) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.0379) ? -1 : 1)) * cos(rad(99.3917 + 6.55 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.0379) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="1.1925 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 191.8421))"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±6.54° / 10초 · r 165.376±0.8671 · 홉 5.145px/2.4초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_magikarp">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_magikarp_0"/>
+                <Image resource="spr_magikarp_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (165.376 + 0.8671 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 100.006))) * sin(rad(132.2366 + 6.54 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.0297) - 0.5) - 1) + 1.23 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.3292) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (165.376 + 0.8671 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 100.006))) * cos(rad(132.2366 + 6.54 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.0297) - 0.5) - 1) + 1.23 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.3292) - 0.5) - 1))) - (5.145 * abs(sin(rad(150 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 349.6223))))"/>
+              <Transform target="scaleX" value="((0.8671 * 18 * cos(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 100.006)) * sin(rad(132.2366 + 6.54 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.0297) - 0.5) - 1) + 1.23 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.3292) - 0.5) - 1))) + (165.376 + 0.8671 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 100.006))) * (6.54 * (4 / 10) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.0297) ? -1 : 1) + 1.23 * (4 / 7.5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.3292) ? -1 : 1)) * cos(rad(132.2366 + 6.54 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.0297) - 0.5) - 1) + 1.23 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.3292) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="2.8176 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 261.4409))"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±5.07° / 7.5초 · r 165.4109±1.5604 · 홉 2.9934px/1.5초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_jolteon">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_jolteon_0"/>
+                <Image resource="spr_jolteon_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (165.4109 + 1.5604 * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 94.546))) * sin(rad(163.9023 + 5.07 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.0817) - 0.5) - 1) + 1.23 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.3821) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (165.4109 + 1.5604 * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 94.546))) * cos(rad(163.9023 + 5.07 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.0817) - 0.5) - 1) + 1.23 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.3821) - 0.5) - 1))) - (2.9934 * (0.5 + 0.5 * sin(rad(240 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 5.6344))) * (0.55 + 0.45 * sin(rad(60 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 165.1522))))"/>
+              <Transform target="scaleX" value="((1.5604 * 12 * cos(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 94.546)) * sin(rad(163.9023 + 5.07 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.0817) - 0.5) - 1) + 1.23 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.3821) - 0.5) - 1))) + (165.4109 + 1.5604 * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 94.546))) * (5.07 * (4 / 7.5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.0817) ? -1 : 1) + 1.23 * (4 / 7.5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.3821) ? -1 : 1)) * cos(rad(163.9023 + 5.07 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.0817) - 0.5) - 1) + 1.23 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.3821) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+            </PartAnimatedImage>
+            <!-- 꼼지락 ±2.6° / 5초 · r 165.9393±0.9455 · 홉 1.7486px/1.5초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_mareep">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_mareep_0"/>
+                <Image resource="spr_mareep_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (165.9393 + 0.9455 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 135.9404))) * sin(rad(195.5679 + 2.6 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.5431) - 0.5) - 1) + 1.5 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.5998) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (165.9393 + 0.9455 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 135.9404))) * cos(rad(195.5679 + 2.6 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.5431) - 0.5) - 1) + 1.5 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.5998) - 0.5) - 1))) - (1.7486 * (0.5 + 0.5 * sin(rad(240 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 69.5282))))"/>
+              <Transform target="scaleX" value="((0.9455 * 18 * cos(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 135.9404)) * sin(rad(195.5679 + 2.6 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.5431) - 0.5) - 1) + 1.5 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.5998) - 0.5) - 1))) + (165.9393 + 0.9455 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 135.9404))) * (2.6 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.5431) ? -1 : 1) + 1.5 * (4 / 10) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.5998) ? -1 : 1)) * cos(rad(195.5679 + 2.6 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.5431) - 0.5) - 1) + 1.5 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.5998) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="1.8267 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 276.1789))"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±4.2° / 5초 · r 165.6071±1.7813 · 홉 3.5418px/12초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_koffing">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_koffing_0"/>
+                <Image resource="spr_koffing_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (165.6071 + 1.7813 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 295.3196))) * sin(rad(226.3491 + 4.2 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.2293) - 0.5) - 1) + 2.13 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.404) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (165.6071 + 1.7813 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 295.3196))) * cos(rad(226.3491 + 4.2 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.2293) - 0.5) - 1) + 2.13 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.404) - 0.5) - 1))) - (3.5418 * (0.5 + 0.5 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 226.9808))))"/>
+              <Transform target="scaleX" value="((1.7813 * 18 * cos(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 295.3196)) * sin(rad(226.3491 + 4.2 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.2293) - 0.5) - 1) + 2.13 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.404) - 0.5) - 1))) + (165.6071 + 1.7813 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 295.3196))) * (4.2 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.2293) ? -1 : 1) + 2.13 * (4 / 6) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.404) ? -1 : 1)) * cos(rad(226.3491 + 4.2 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.2293) - 0.5) - 1) + 2.13 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.404) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±5.19° / 7.5초 · r 164.6236±1.2932 · 홉 4.0938px/6초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_marill">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_marill_0"/>
+                <Image resource="spr_marill_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (164.6236 + 1.2932 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 182.4544))) * sin(rad(286.7323 + 5.19 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.8019) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (164.6236 + 1.2932 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 182.4544))) * cos(rad(286.7323 + 5.19 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.8019) - 0.5) - 1))) - (4.0938 * (0.5 + 0.5 * sin(rad(60 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 56.1538))))"/>
+              <Transform target="scaleX" value="((1.2932 * 6 * cos(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 182.4544)) * sin(rad(286.7323 + 5.19 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.8019) - 0.5) - 1))) + (164.6236 + 1.2932 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 182.4544))) * (5.19 * (4 / 7.5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.8019) ? -1 : 1)) * cos(rad(286.7323 + 5.19 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.8019) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="2.9207 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 88.071))"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±6.56° / 15초 · r 165.3648±1.1837 · 홉 2.2344px/2초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_jigglypuff">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_jigglypuff_0"/>
+                <Image resource="spr_jigglypuff_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (165.3648 + 1.1837 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 296.0355))) * sin(rad(315.7445 + 6.56 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 15 + 0.7763) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (165.3648 + 1.1837 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 296.0355))) * cos(rad(315.7445 + 6.56 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 15 + 0.7763) - 0.5) - 1))) - (2.2344 * abs(sin(rad(180 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 218.335))))"/>
+              <Transform target="scaleX" value="((1.1837 * 6 * cos(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 296.0355)) * sin(rad(315.7445 + 6.56 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 15 + 0.7763) - 0.5) - 1))) + (165.3648 + 1.1837 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 296.0355))) * (6.56 * (4 / 15) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 15 + 0.7763) ? -1 : 1)) * cos(rad(315.7445 + 6.56 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 15 + 0.7763) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+            </PartAnimatedImage>
+            <!-- 꼼지락 ±2.53° / 5초 · r 166.2694±1.7758 · 홉 5.4131px/2.4초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_meganium">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_meganium_0"/>
+                <Image resource="spr_meganium_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (166.2694 + 1.7758 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 284.1685))) * sin(rad(344.7568 + 2.53 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.3711) - 0.5) - 1) + 1.99 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.3174) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (166.2694 + 1.7758 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 284.1685))) * cos(rad(344.7568 + 2.53 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.3711) - 0.5) - 1) + 1.99 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.3174) - 0.5) - 1))) - (5.4131 * (0.5 + 0.5 * sin(rad(150 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 233.1301))) * (0.55 + 0.45 * sin(rad(120 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 67.9409))))"/>
+              <Transform target="scaleX" value="((1.7758 * 6 * cos(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 284.1685)) * sin(rad(344.7568 + 2.53 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.3711) - 0.5) - 1) + 1.99 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.3174) - 0.5) - 1))) + (166.2694 + 1.7758 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 284.1685))) * (2.53 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.3711) ? -1 : 1) + 1.99 * (4 / 6) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.3174) ? -1 : 1)) * cos(rad(344.7568 + 2.53 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.3711) - 0.5) - 1) + 1.99 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.3174) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="1.7747 * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 134.9537))"/>
             </PartAnimatedImage>
           </Group>
         </Compare>
         <Compare expression="herd_3">
           <Group name="herd_3" x="0" y="0" width="450" height="450">
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_venusaur">
+            <!-- 로밍 24°/s 반시계 · r 157.276±0.9179 · 홉 2.3609px/3초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_pidgey">
               <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
               <SequenceImages frameRate="4">
-                <Image resource="spr_venusaur_0"/>
-                <Image resource="spr_venusaur_1"/>
+                <Image resource="spr_pidgey_0"/>
+                <Image resource="spr_pidgey_1"/>
               </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 20.825))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 20.825)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 51)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 20.825)) + 1) - 1"/>
+              <Transform target="x" value="184 + (157.276 + 0.9179 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 343.2217))) * sin(rad(-24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 192.2099))"/>
+              <Transform target="y" value="184 - (157.276 + 0.9179 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 343.2217))) * cos(rad(-24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 192.2099)) - (2.3609 * (0.5 + 0.5 * sin(rad(120 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 18.1213))))"/>
+              <Transform target="scaleX" value="((0.9179 * 30 * cos(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 343.2217)) * sin(rad(-24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 192.2099)) + (157.276 + 0.9179 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 343.2217))) * (-24) * cos(rad(-24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 192.2099))) &gt; 0 ? -1.0 : 1.0)"/>
             </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_slowpoke">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_slowpoke_0"/>
-                <Image resource="spr_slowpoke_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 52.9187))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 52.9187)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 98)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 52.9187)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_vaporeon">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_vaporeon_0"/>
-                <Image resource="spr_vaporeon_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 82.6819))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 82.6819)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 145)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 82.6819)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_squirtle">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_squirtle_0"/>
-                <Image resource="spr_squirtle_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 112.445))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 112.445)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 192)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 112.445)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_snorlax">
+            <!-- 산책 ±5.98° / 10초 · r 166.0453±0.9379 · 홉 5.4792px/3초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_snorlax">
               <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
               <SequenceImages frameRate="4">
                 <Image resource="spr_snorlax_0"/>
                 <Image resource="spr_snorlax_1"/>
               </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 141.626))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 141.626)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 239)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 141.626)) + 1) - 1"/>
+              <Transform target="x" value="184 + (166.0453 + 0.9379 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 283.2663))) * sin(rad(21.1461 + 5.98 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.3333) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (166.0453 + 0.9379 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 283.2663))) * cos(rad(21.1461 + 5.98 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.3333) - 0.5) - 1))) - (5.4792 * (0.5 + 0.5 * sin(rad(120 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 353.3222))) * (0.55 + 0.45 * sin(rad(180 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 236.0636))))"/>
+              <Transform target="scaleX" value="((0.9379 * 6 * cos(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 283.2663)) * sin(rad(21.1461 + 5.98 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.3333) - 0.5) - 1))) + (166.0453 + 0.9379 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 283.2663))) * (5.98 * (4 / 10) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.3333) ? -1 : 1)) * cos(rad(21.1461 + 5.98 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.3333) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="2.9399 * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 122.6292))"/>
             </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_vulpix">
+            <!-- 꼼지락 ±2.78° / 6초 · r 165.7401±0.9621 · 홉 2.5191px/2.4초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_pikachu">
               <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
               <SequenceImages frameRate="4">
-                <Image resource="spr_vulpix_0"/>
-                <Image resource="spr_vulpix_1"/>
+                <Image resource="spr_pikachu_0"/>
+                <Image resource="spr_pikachu_1"/>
               </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 170.515))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 170.515)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 286)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 170.515)) + 1) - 1"/>
+              <Transform target="x" value="184 + (165.7401 + 0.9621 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 246.7428))) * sin(rad(56.715 + 2.78 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.7197) - 0.5) - 1) + 1.84 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.611) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (165.7401 + 0.9621 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 246.7428))) * cos(rad(56.715 + 2.78 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.7197) - 0.5) - 1) + 1.84 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.611) - 0.5) - 1))) - (2.5191 * abs(sin(rad(150 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 183.058))))"/>
+              <Transform target="scaleX" value="((0.9621 * 30 * cos(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 246.7428)) * sin(rad(56.715 + 2.78 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.7197) - 0.5) - 1) + 1.84 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.611) - 0.5) - 1))) + (165.7401 + 0.9621 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 246.7428))) * (2.78 * (4 / 6) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.7197) ? -1 : 1) + 1.84 * (4 / 10) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.611) ? -1 : 1)) * cos(rad(56.715 + 2.78 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.7197) - 0.5) - 1) + 1.84 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.611) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="2.7439 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 58.8107))"/>
             </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_skarmory">
+            <!-- 꼼지락 ±2.92° / 6초 · r 165.9486±1.2357 · 홉 5.0177px/2초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_skarmory">
               <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
               <SequenceImages frameRate="4">
                 <Image resource="spr_skarmory_0"/>
                 <Image resource="spr_skarmory_1"/>
               </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 198.821))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 198.821)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 333)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 198.821)) + 1) - 1"/>
+              <Transform target="x" value="184 + (165.9486 + 1.2357 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 92.1255))) * sin(rad(91.6943 + 2.92 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.3825) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (165.9486 + 1.2357 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 92.1255))) * cos(rad(91.6943 + 2.92 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.3825) - 0.5) - 1))) - (5.0177 * abs(sin(rad(180 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 330.7511))))"/>
+              <Transform target="scaleX" value="((1.2357 * 30 * cos(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 92.1255)) * sin(rad(91.6943 + 2.92 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.3825) - 0.5) - 1))) + (165.9486 + 1.2357 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 92.1255))) * (2.92 * (4 / 6) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.3825) ? -1 : 1)) * cos(rad(91.6943 + 2.92 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.3825) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
             </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_wooper">
+            <!-- 산책 ±3.59° / 5초 · r 165.425±1.4746 · 홉 3.2743px/3초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_slowpoke">
               <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
               <SequenceImages frameRate="4">
-                <Image resource="spr_wooper_0"/>
-                <Image resource="spr_wooper_1"/>
+                <Image resource="spr_slowpoke_0"/>
+                <Image resource="spr_slowpoke_1"/>
               </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 227.128))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 227.128)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 20)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 227.128)) + 1) - 1"/>
+              <Transform target="x" value="184 + (165.425 + 1.4746 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 243.7616))) * sin(rad(126.6736 + 3.59 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.2685) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (165.425 + 1.4746 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 243.7616))) * cos(rad(126.6736 + 3.59 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.2685) - 0.5) - 1))) - (3.2743 * (0.5 + 0.5 * sin(rad(120 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 312.9183))))"/>
+              <Transform target="scaleX" value="((1.4746 * 6 * cos(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 243.7616)) * sin(rad(126.6736 + 3.59 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.2685) - 0.5) - 1))) + (165.425 + 1.4746 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 243.7616))) * (3.59 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.2685) ? -1 : 1)) * cos(rad(126.6736 + 3.59 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.2685) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="1.5664 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 333.7164))"/>
             </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_tyranitar">
+            <!-- 꼼지락 ±2.7° / 5초 · r 166.4255±1.2575 · 홉 3.3873px/4초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_quagsire">
               <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
               <SequenceImages frameRate="4">
-                <Image resource="spr_tyranitar_0"/>
-                <Image resource="spr_tyranitar_1"/>
+                <Image resource="spr_quagsire_0"/>
+                <Image resource="spr_quagsire_1"/>
               </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 254.27))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 254.27)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 67)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 254.27)) + 1) - 1"/>
+              <Transform target="x" value="184 + (166.4255 + 1.2575 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 58.5152))) * sin(rad(159.884 + 2.7 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.9966) - 0.5) - 1) + 1.16 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.9421) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (166.4255 + 1.2575 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 58.5152))) * cos(rad(159.884 + 2.7 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.9966) - 0.5) - 1) + 1.16 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.9421) - 0.5) - 1))) - (3.3873 * (0.5 + 0.5 * sin(rad(90 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 250.8051))))"/>
+              <Transform target="scaleX" value="((1.2575 * 24 * cos(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 58.5152)) * sin(rad(159.884 + 2.7 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.9966) - 0.5) - 1) + 1.16 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.9421) - 0.5) - 1))) + (166.4255 + 1.2575 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 58.5152))) * (2.7 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.9966) ? -1 : 1) + 1.16 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.9421) ? -1 : 1)) * cos(rad(159.884 + 2.7 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.9966) - 0.5) - 1) + 1.16 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.9421) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="1.453 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 12.5394))"/>
             </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_totodile">
+            <!-- 산책 ±5.16° / 5초 · r 165.2554±1.5067 · 홉 4.0384px/1.5초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_mewtwo">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_mewtwo_0"/>
+                <Image resource="spr_mewtwo_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (165.2554 + 1.5067 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 157.8585))) * sin(rad(223.414 + 5.16 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.0759) - 0.5) - 1) + 2.2 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.0818) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (165.2554 + 1.5067 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 157.8585))) * cos(rad(223.414 + 5.16 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.0759) - 0.5) - 1) + 2.2 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.0818) - 0.5) - 1))) - (4.0384 * (0.5 + 0.5 * sin(rad(240 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 88.8295))))"/>
+              <Transform target="scaleX" value="((1.5067 * 6 * cos(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 157.8585)) * sin(rad(223.414 + 5.16 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.0759) - 0.5) - 1) + 2.2 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.0818) - 0.5) - 1))) + (165.2554 + 1.5067 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 157.8585))) * (5.16 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.0759) ? -1 : 1) + 2.2 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.0818) ? -1 : 1)) * cos(rad(223.414 + 5.16 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.0759) - 0.5) - 1) + 2.2 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.0818) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±6.52° / 15초 · r 165.4362±0.8381 · 홉 5.1951px/6초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_psyduck">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_psyduck_0"/>
+                <Image resource="spr_psyduck_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (165.4362 + 0.8381 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 161.771))) * sin(rad(254.6182 + 6.52 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 15 + 0.2398) - 0.5) - 1) + 2.14 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.8085) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (165.4362 + 0.8381 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 161.771))) * cos(rad(254.6182 + 6.52 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 15 + 0.2398) - 0.5) - 1) + 2.14 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.8085) - 0.5) - 1))) - (5.1951 * (0.5 + 0.5 * sin(rad(60 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 127.5763))))"/>
+              <Transform target="scaleX" value="((0.8381 * 24 * cos(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 161.771)) * sin(rad(254.6182 + 6.52 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 15 + 0.2398) - 0.5) - 1) + 2.14 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.8085) - 0.5) - 1))) + (165.4362 + 0.8381 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 161.771))) * (6.52 * (4 / 15) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 15 + 0.2398) ? -1 : 1) + 2.14 * (4 / 6) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.8085) ? -1 : 1)) * cos(rad(254.6182 + 6.52 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 15 + 0.2398) - 0.5) - 1) + 2.14 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.8085) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±3.56° / 7.5초 · r 164.518±1.2786 · 홉 2.5612px/12초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_scizor">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_scizor_0"/>
+                <Image resource="spr_scizor_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (164.518 + 1.2786 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 351.5198))) * sin(rad(285.2327 + 3.56 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.1601) - 0.5) - 1) + 1.05 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.3561) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (164.518 + 1.2786 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 351.5198))) * cos(rad(285.2327 + 3.56 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.1601) - 0.5) - 1) + 1.05 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.3561) - 0.5) - 1))) - (2.5612 * (0.5 + 0.5 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 352.5794))))"/>
+              <Transform target="scaleX" value="((1.2786 * 24 * cos(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 351.5198)) * sin(rad(285.2327 + 3.56 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.1601) - 0.5) - 1) + 1.05 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.3561) - 0.5) - 1))) + (164.518 + 1.2786 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 351.5198))) * (3.56 * (4 / 7.5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.1601) ? -1 : 1) + 1.05 * (4 / 6) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.3561) ? -1 : 1)) * cos(rad(285.2327 + 3.56 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.1601) - 0.5) - 1) + 1.05 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.3561) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="1.1303 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 9.2449))"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±5.4° / 12초 · r 166.2637±1.0113 · 홉 2.7887px/2초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_pichu">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_pichu_0"/>
+                <Image resource="spr_pichu_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (166.2637 + 1.0113 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 250.9291))) * sin(rad(314.9627 + 5.4 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 12 + 0.9009) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (166.2637 + 1.0113 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 250.9291))) * cos(rad(314.9627 + 5.4 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 12 + 0.9009) - 0.5) - 1))) - (2.7887 * abs(sin(rad(180 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 1.5945))))"/>
+              <Transform target="scaleX" value="((1.0113 * 30 * cos(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 250.9291)) * sin(rad(314.9627 + 5.4 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 12 + 0.9009) - 0.5) - 1))) + (166.2637 + 1.0113 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 250.9291))) * (5.4 * (4 / 12) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 12 + 0.9009) ? -1 : 1)) * cos(rad(314.9627 + 5.4 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 12 + 0.9009) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±5.76° / 12초 · r 164.571±1.5762 · 홉 4.5729px/12초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_porygon2">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_porygon2_0"/>
+                <Image resource="spr_porygon2_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (164.571 + 1.5762 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 247.8312))) * sin(rad(343.8083 + 5.76 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 12 + 0.6461) - 0.5) - 1) + 1.09 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.1994) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (164.571 + 1.5762 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 247.8312))) * cos(rad(343.8083 + 5.76 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 12 + 0.6461) - 0.5) - 1) + 1.09 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.1994) - 0.5) - 1))) - (4.5729 * (0.5 + 0.5 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 23.8659))))"/>
+              <Transform target="scaleX" value="((1.5762 * 24 * cos(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 247.8312)) * sin(rad(343.8083 + 5.76 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 12 + 0.6461) - 0.5) - 1) + 1.09 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.1994) - 0.5) - 1))) + (164.571 + 1.5762 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 247.8312))) * (5.76 * (4 / 12) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 12 + 0.6461) ? -1 : 1) + 1.09 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.1994) ? -1 : 1)) * cos(rad(343.8083 + 5.76 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 12 + 0.6461) - 0.5) - 1) + 1.09 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.1994) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="1.5686 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 68.2867))"/>
+            </PartAnimatedImage>
+          </Group>
+        </Compare>
+        <Compare expression="herd_4">
+          <Group name="herd_4" x="0" y="0" width="450" height="450">
+            <!-- 로밍 12°/s 시계 · r 156.532±0.6753 · 홉 2.1394px/6초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_totodile">
               <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
               <SequenceImages frameRate="4">
                 <Image resource="spr_totodile_0"/>
                 <Image resource="spr_totodile_1"/>
               </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 280.828))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 280.828)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 114)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 280.828)) + 1) - 1"/>
+              <Transform target="x" value="184 + (156.532 + 0.6753 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 263.8026))) * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 283.1806))"/>
+              <Transform target="y" value="184 - (156.532 + 0.6753 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 263.8026))) * cos(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 283.1806)) - (2.1394 * (0.5 + 0.5 * sin(rad(60 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 201.382))))"/>
+              <Transform target="scaleX" value="((0.6753 * 6 * cos(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 263.8026)) * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 283.1806)) + (156.532 + 0.6753 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 263.8026))) * (12) * cos(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 283.1806))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="1.4736 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 224.7882))"/>
             </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_umbreon">
+            <!-- 산책 ±4° / 5초 · r 164.9843±1.2303 · 홉 3.4617px/6초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_venusaur">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_venusaur_0"/>
+                <Image resource="spr_venusaur_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (164.9843 + 1.2303 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 159.7719))) * sin(rad(25.5661 + 4 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.0204) - 0.5) - 1) + 1.73 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.5536) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (164.9843 + 1.2303 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 159.7719))) * cos(rad(25.5661 + 4 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.0204) - 0.5) - 1) + 1.73 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.5536) - 0.5) - 1))) - (3.4617 * (0.5 + 0.5 * sin(rad(60 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 20.7757))) * (0.55 + 0.45 * sin(rad(90 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 231.5267))))"/>
+              <Transform target="scaleX" value="((1.2303 * 18 * cos(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 159.7719)) * sin(rad(25.5661 + 4 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.0204) - 0.5) - 1) + 1.73 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.5536) - 0.5) - 1))) + (164.9843 + 1.2303 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 159.7719))) * (4 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.0204) ? -1 : 1) + 1.73 * (4 / 6) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.5536) ? -1 : 1)) * cos(rad(25.5661 + 4 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.0204) - 0.5) - 1) + 1.73 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.5536) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="1.5713 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 123.7213))"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±3.82° / 5초 · r 166.2284±1.1777 · 홉 5.2777px/6초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_squirtle">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_squirtle_0"/>
+                <Image resource="spr_squirtle_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (166.2284 + 1.1777 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 284.3389))) * sin(rad(67.0267 + 3.82 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.3771) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (166.2284 + 1.1777 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 284.3389))) * cos(rad(67.0267 + 3.82 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.3771) - 0.5) - 1))) - (5.2777 * (0.5 + 0.5 * sin(rad(60 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 304.5173))))"/>
+              <Transform target="scaleX" value="((1.1777 * 24 * cos(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 284.3389)) * sin(rad(67.0267 + 3.82 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.3771) - 0.5) - 1))) + (166.2284 + 1.1777 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 284.3389))) * (3.82 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.3771) ? -1 : 1)) * cos(rad(67.0267 + 3.82 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.3771) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±3.56° / 7.5초 · r 164.9064±1.3762 · 홉 5.2351px/3초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_vaporeon">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_vaporeon_0"/>
+                <Image resource="spr_vaporeon_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (164.9064 + 1.3762 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 278.69))) * sin(rad(106.1288 + 3.56 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.0588) - 0.5) - 1) + 0.99 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.6403) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (164.9064 + 1.3762 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 278.69))) * cos(rad(106.1288 + 3.56 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.0588) - 0.5) - 1) + 0.99 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.6403) - 0.5) - 1))) - (5.2351 * (0.5 + 0.5 * sin(rad(120 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 356.4528))))"/>
+              <Transform target="scaleX" value="((1.3762 * 24 * cos(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 278.69)) * sin(rad(106.1288 + 3.56 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.0588) - 0.5) - 1) + 0.99 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.6403) - 0.5) - 1))) + (164.9064 + 1.3762 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 278.69))) * (3.56 * (4 / 7.5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.0588) ? -1 : 1) + 0.99 * (4 / 6) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.6403) ? -1 : 1)) * cos(rad(106.1288 + 3.56 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 7.5 + 0.0588) - 0.5) - 1) + 0.99 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.6403) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="1.8902 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 145.4726))"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±8.32° / 15초 · r 166.0591±1.7969 · 홉 2.51px/6초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_vulpix">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_vulpix_0"/>
+                <Image resource="spr_vulpix_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (166.0591 + 1.7969 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 50.1903))) * sin(rad(144.9361 + 8.32 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 15 + 0.0015) - 0.5) - 1) + 0.82 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.6335) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (166.0591 + 1.7969 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 50.1903))) * cos(rad(144.9361 + 8.32 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 15 + 0.0015) - 0.5) - 1) + 0.82 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.6335) - 0.5) - 1))) - (2.51 * abs(sin(rad(60 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 132.233))))"/>
+              <Transform target="scaleX" value="((1.7969 * 6 * cos(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 50.1903)) * sin(rad(144.9361 + 8.32 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 15 + 0.0015) - 0.5) - 1) + 0.82 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.6335) - 0.5) - 1))) + (166.0591 + 1.7969 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 50.1903))) * (8.32 * (4 / 15) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 15 + 0.0015) ? -1 : 1) + 0.82 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.6335) ? -1 : 1)) * cos(rad(144.9361 + 8.32 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 15 + 0.0015) - 0.5) - 1) + 0.82 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.6335) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="2.7808 * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 84.2095))"/>
+            </PartAnimatedImage>
+            <!-- 꼼지락 ±3.26° / 5초 · r 166.2233±0.9122 · 홉 3.517px/12초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_tyranitar">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_tyranitar_0"/>
+                <Image resource="spr_tyranitar_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (166.2233 + 0.9122 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 323.3589))) * sin(rad(181.3848 + 3.26 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.7504) - 0.5) - 1) + 1.76 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.5702) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (166.2233 + 0.9122 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 323.3589))) * cos(rad(181.3848 + 3.26 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.7504) - 0.5) - 1) + 1.76 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.5702) - 0.5) - 1))) - (3.517 * (0.5 + 0.5 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 136.4049))))"/>
+              <Transform target="scaleX" value="((0.9122 * 6 * cos(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 323.3589)) * sin(rad(181.3848 + 3.26 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.7504) - 0.5) - 1) + 1.76 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.5702) - 0.5) - 1))) + (166.2233 + 0.9122 * sin(rad(6 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 323.3589))) * (3.26 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.7504) ? -1 : 1) + 1.76 * (4 / 6) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.5702) ? -1 : 1)) * cos(rad(181.3848 + 3.26 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.7504) - 0.5) - 1) + 1.76 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.5702) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±4.45° / 5초 · r 165.2949±1.7159 · 홉 2.1189px/2.4초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_wooper">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_wooper_0"/>
+                <Image resource="spr_wooper_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (165.2949 + 1.7159 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 18.3635))) * sin(rad(217.8335 + 4.45 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.9008) - 0.5) - 1) + 0.7 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.6467) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (165.2949 + 1.7159 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 18.3635))) * cos(rad(217.8335 + 4.45 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.9008) - 0.5) - 1) + 0.7 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.6467) - 0.5) - 1))) - (2.1189 * (0.5 + 0.5 * sin(rad(150 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 10.375))))"/>
+              <Transform target="scaleX" value="((1.7159 * 24 * cos(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 18.3635)) * sin(rad(217.8335 + 4.45 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.9008) - 0.5) - 1) + 0.7 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.6467) - 0.5) - 1))) + (165.2949 + 1.7159 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 18.3635))) * (4.45 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.9008) ? -1 : 1) + 0.7 * (4 / 6) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.6467) ? -1 : 1)) * cos(rad(217.8335 + 4.45 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.9008) - 0.5) - 1) + 0.7 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 6 + 0.6467) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="2.6783 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 16.6345))"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±6.13° / 15초 · r 164.5474±0.8674 · 홉 2.5566px/2.4초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_umbreon">
               <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
               <SequenceImages frameRate="4">
                 <Image resource="spr_umbreon_0"/>
                 <Image resource="spr_umbreon_1"/>
               </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 303.948))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 303.948)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 161)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 303.948)) + 1) - 1"/>
+              <Transform target="x" value="184 + (164.5474 + 0.8674 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 56.3539))) * sin(rad(250.8019 + 6.13 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 15 + 0.4526) - 0.5) - 1) + 1.9 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.8965) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (164.5474 + 0.8674 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 56.3539))) * cos(rad(250.8019 + 6.13 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 15 + 0.4526) - 0.5) - 1) + 1.9 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.8965) - 0.5) - 1))) - (2.5566 * abs(sin(rad(150 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 81.6061))))"/>
+              <Transform target="scaleX" value="((0.8674 * 24 * cos(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 56.3539)) * sin(rad(250.8019 + 6.13 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 15 + 0.4526) - 0.5) - 1) + 1.9 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.8965) - 0.5) - 1))) + (164.5474 + 0.8674 * sin(rad(24 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 56.3539))) * (6.13 * (4 / 15) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 15 + 0.4526) ? -1 : 1) + 1.9 * (4 / 10) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.8965) ? -1 : 1)) * cos(rad(250.8019 + 6.13 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 15 + 0.4526) - 0.5) - 1) + 1.9 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 10 + 0.8965) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+              <Transform target="angle" value="2.6216 * sin(rad(12 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 260.1355))"/>
             </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_togepi">
-              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
-              <SequenceImages frameRate="4">
-                <Image resource="spr_togepi_0"/>
-                <Image resource="spr_togepi_1"/>
-              </SequenceImages>
-              <Transform target="x" value="184 + 166 * sin(rad(6 * [SECOND_MILLISECOND] + 326.485))"/>
-              <Transform target="y" value="184 - 166 * cos(rad(6 * [SECOND_MILLISECOND] + 326.485)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 208)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 326.485)) + 1) - 1"/>
-            </PartAnimatedImage>
-            <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_typhlosion">
+            <!-- 꼼지락 ±3.11° / 5초 · r 165.7236±0.9409 · 홉 1.65px/12초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_typhlosion">
               <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
               <SequenceImages frameRate="4">
                 <Image resource="spr_typhlosion_0"/>
                 <Image resource="spr_typhlosion_1"/>
               </SequenceImages>
-              <Transform target="x" value="184 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 348.149))"/>
-              <Transform target="y" value="184 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 348.149)) - 4.5 * (0.5 + 0.5 * sin(rad(150 * [SECOND_MILLISECOND] + 255)))"/>
-              <Transform target="scaleX" value="2 * floor(cos(rad(6 * [SECOND_MILLISECOND] + 348.149)) + 1) - 1"/>
+              <Transform target="x" value="184 + (165.7236 + 0.9409 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 73.8376))) * sin(rad(314.6749 + 3.11 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.7134) - 0.5) - 1) + 1.28 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.2123) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (165.7236 + 0.9409 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 73.8376))) * cos(rad(314.6749 + 3.11 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.7134) - 0.5) - 1) + 1.28 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.2123) - 0.5) - 1))) - (1.65 * (0.5 + 0.5 * sin(rad(30 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 208.0274))))"/>
+              <Transform target="scaleX" value="((0.9409 * 18 * cos(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 73.8376)) * sin(rad(314.6749 + 3.11 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.7134) - 0.5) - 1) + 1.28 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.2123) - 0.5) - 1))) + (165.7236 + 0.9409 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 73.8376))) * (3.11 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.7134) ? -1 : 1) + 1.28 * (4 / 5) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.2123) ? -1 : 1)) * cos(rad(314.6749 + 3.11 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.7134) - 0.5) - 1) + 1.28 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 5 + 0.2123) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
+            </PartAnimatedImage>
+            <!-- 산책 ±4.8° / 12초 · r 164.6402±0.9535 · 홉 2.1002px/6초 -->
+            <PartAnimatedImage x="184" y="184" width="82" height="82" name="poke_togepi">
+              <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+              <SequenceImages frameRate="4">
+                <Image resource="spr_togepi_0"/>
+                <Image resource="spr_togepi_1"/>
+              </SequenceImages>
+              <Transform target="x" value="184 + (164.6402 + 0.9535 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 263.7213))) * sin(rad(345.5795 + 4.8 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 12 + 0.0185) - 0.5) - 1)))"/>
+              <Transform target="y" value="184 - (164.6402 + 0.9535 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 263.7213))) * cos(rad(345.5795 + 4.8 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 12 + 0.0185) - 0.5) - 1))) - (2.1002 * (0.5 + 0.5 * sin(rad(60 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 223.835))) * (0.55 + 0.45 * sin(rad(240 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 189.6459))))"/>
+              <Transform target="scaleX" value="((0.9535 * 18 * cos(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 263.7213)) * sin(rad(345.5795 + 4.8 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 12 + 0.0185) - 0.5) - 1))) + (164.6402 + 0.9535 * sin(rad(18 * ([MINUTE] * 60 + [SECOND_MILLISECOND]) + 263.7213))) * (4.8 * (4 / 12) * (0.5 &gt; fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 12 + 0.0185) ? -1 : 1)) * cos(rad(345.5795 + 4.8 * (4 * abs(fract(([MINUTE] * 60 + [SECOND_MILLISECOND]) / 12 + 0.0185) - 0.5) - 1)))) &gt; 0 ? -1.0 : 1.0)"/>
             </PartAnimatedImage>
           </Group>
         </Compare>

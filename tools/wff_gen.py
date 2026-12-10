@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""watchface.xml 의 반복 구역을 만든다 — 포켓몬 무대(54종 · 4무리)와 시간 숫자 5칸.
+"""watchface.xml 의 반복 구역을 만든다 — 포켓몬 무대(54종 · 4무리 · 2.1 제각각 움직임)와 시간 숫자 5칸.
 
-손으로 54마리 × (2프레임 + Transform 3줄)을 쓰면 오타가 나기 쉬워서 이 스크립트가
+손으로 54마리 × (2프레임 + Transform 3~4줄)을 쓰면 오타가 나기 쉬워서 이 스크립트가
 watchface.xml 안의 표시 구역만 다시 채운다:
 
     <!-- BEGIN GENERATED: pokemon_stage (tools/wff_gen.py) -->
@@ -12,19 +12,50 @@ watchface.xml 안의 표시 구역만 다시 채운다:
     …
     <!-- END GENERATED: time_digits -->
 
-나머지(다이얼·눈금·날짜·상태줄·걸음수·AOD 시계)는 watchface.xml 에 직접 쓴다.
+나머지(다이얼·날짜·상태줄·걸음수·AOD 시계)는 watchface.xml 에 직접 쓴다.
+
+2.1 — 회전목마를 걷어내고 마리마다 다른 움직임을 준다
+=====================================================
+2.0 은 54마리가 모두 6°/s 로 같은 방향으로 돌아 회전목마처럼 보였다. 2.1 은 세 가지
+역할을 섞어 "무리"가 아니라 "떼"처럼 보이게 한다.
+
+  · 로밍(roam)  — 한 바퀴 크게 도는 아이. 무리마다 1마리. 무리마다 속도(12·18·24°/s)와
+                  방향(시계/반시계)이 다르고, 안쪽 레인(R≈157~159)을 달린다.
+  · 산책(pace)  — 제 호(弧)를 왕복하는 아이. 삼각파라 일정한 걸음 속도로 걷다가 끝에서
+                  돌아선다. 진폭·주기·위상·걸음 속도(1.6~4.6°/s)가 마리마다 다르고,
+                  절반은 잔떨림 성분을 하나 더 갖는다.
+  · 꼼지락(fidget) — 산책 진폭이 아주 작은 아이(1.5~3°). 반지름 파동과 홉이 커서 제자리에서
+                  들썩인다.
+
+모든 아이가 함께 갖는 것
+  · 반지름 파동 R = R0 + A·sin(rad(wr·T + pr)) — 원 궤도가 아니라 안팎으로 꼬물거린다.
+    152~174 안전 범위 안, 중앙 글자(안전 타원) 침범 없음.
+  · 홉 — 마리마다 높이·주기·리듬이 다르다(부드러운 홉 / 딱딱 내려앉는 홉 / 두 번 튀는 홉).
+  · 기울기(선택) — 걷는 동안 몸을 ±1~3.5° 살랑 기울인다.
+
+시계 식 (WFF v2 · 값은 모두 도 단위)
+  T  = ([MINUTE] * 60 + [SECOND_MILLISECOND])      ← 분·초를 이어 붙인 연속 시간(초)
+  로밍  θ = s·T + θ0                                s ∈ {±6, ±12, ±18}°/s → 60초에 정수 바퀴
+  산책  θ = θ0 + Σ Hk·(4·|fract(T/Pk + qk) − 0.5| − 1)
+        삼각파: 주기 Pk(60의 약수) 동안 ±Hk 도를 일정 속도로 왕복한다.
+  홉    y 에 −A·(0.5 + 0.5·sin(rad(w·T + p)))  (또는 |sin| / 두 성분 곱)
+  scaleX 는 **실제 진행 방향(dx/dt 부호)** 에서 뽑는다:
+        vx ∝ A·wr·cos(rad(wr·T+pr))·sin θ + R·θ′·cos θ
+        θ′ = s (로밍) 또는 Σ Hk·(4/Pk)·sign(0.5 − fract(T/Pk+qk)) (산책)
+        scaleX = (vx > 0 ? −1 : +1)   ← 스프라이트 원본이 **왼쪽**을 보므로 오른쪽으로 갈 때 뒤집는다.
+
+60초 주기 연속성
+  주파수는 모두 6°/s 의 정수배(360°/60s), 삼각파 주기는 모두 60의 약수라 t=60(분 경계)과
+  t=3600(시 경계)에서 값이 그대로 이어진다. 시간식도 [MINUTE]*60 + [SECOND_MILLISECOND] 라
+  분이 바뀌는 순간에도 끊기지 않는다 → 순간이동(튐) 없음. (tools/wff_check.py 가 검사한다.)
 
 무대 기하 (450 기준, 중심 225,225)
   · 스프라이트 82×82 (48도트 × 1.7) → 상자 반지름 41
     WFF 의 x·y 는 상자의 **좌상단**이다(중심이 아니다) → 중심 좌표에서 반지름 41 을 뺀 값을 쓴다.
-    (같은 이유로 시간 숫자도 중심에서 상자 폭/2 를 뺀다.)
-  · 궤도 두 줄: 바깥 170 · 안쪽 166 (지시 범위 155~170). 한 바퀴 60초(6°/s) 같은 방향·
-    같은 속도라 무리끼리 상대 위치가 변하지 않는다 → 겹침은 배치로만 정해진다.
-  · 자리는 '글자 폭만큼 자리를 나눠 갖는' 방식(kerning): 잉크가 넓은 아이는 각도를 더
-    차지하고, 이웃 사이 빈틈은 모두 같다. 그래서 큰 날개(lugia)도 옆 아이와 닿지 않는다.
-  · 홉: y 에 -4.5 * (0.5 + 0.5 sin) → 2.4초 주기로 0~4.5px 튄다.
-  · scaleX: 진행 방향(cos θ) 부호로 좌우 반전. 2*floor(cos+1)-1 → ±1
-  · 20초마다 다음 무리(14·14·13·13마리)로 바뀌고 80초에 54종이 한 바퀴 돈다.
+  · 자리는 '글자 폭만큼 자리를 나눠 갖는' 방식(kerning): 잉크가 넓은 아이는 각도를 더 차지한다.
+  · 16초마다 다음 무리(11·11·11·11·10마리)로 바뀌고 80초에 54종이 한 바퀴 돈다.
+  · 자리 사이 여유(clearance) 안에서만 흔들리므로 산책하는 아이끼리는 겹치지 않는다.
+    겹침은 한 바퀴 도는 로밍이 옆을 스쳐 지나갈 때뿐이다.
 
 시간 숫자 (자리별 색 + 그림책 흔들림)
   · 시·분 네 자리와 ':' 를 따로 그린다 → 자리마다 [CONFIGURATION.timeColor.N] 색을 준다.
@@ -38,31 +69,44 @@ watchface.xml 안의 표시 구역만 다시 채운다:
 """
 from __future__ import annotations
 
+import hashlib
 import math
 import os
 import re
 import sys
+from dataclasses import dataclass
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WATCHFACE = os.path.join(ROOT, "app", "src", "main", "res", "raw", "watchface.xml")
 DRAWABLE = os.path.join(ROOT, "app", "src", "main", "res", "drawable-nodpi")
 
 # ---------------------------------------------------------------- 무대 기하
-SIDE = 450
+SIDE = 450.0
 C = SIDE / 2
 SPRITE = 82
 HALF = SPRITE / 2
-SPEED = 6.0            # 도/초 — 60초에 한 바퀴
-R_OUT = 170.0
-R_IN = 166.0
-R_MEAN = (R_OUT + R_IN) / 2
-HOP_AMP = 4.5
-HOP_RATE = 150.0       # 도/초 (6의 배수 → 60초 주기와 맞물린다)
-HERD_SECONDS = 20      # 무리 하나가 머무는 시간
-HERD_COUNT = 4
+BOX = C - HALF                 # 184 — WFF x·y 는 상자 좌상단
 
-# 무리 크기 — 14+14+13+13 = 54 (1·2세대 전부)
-HERD_SIZES = (14, 14, 13, 13)
+# 연속 시간 — 분이 바뀌어도 이어진다 ([SECOND_MILLISECOND] 만 쓰면 60초마다 되감긴다)
+CLOCK = "([MINUTE] * 60 + [SECOND_MILLISECOND])"
+
+# 반지름 안전 범위(지시값) — 이 밖으로 나가면 글자나 베젤을 건드린다
+SAFE_MIN = 152.0
+SAFE_MAX = 174.0
+
+HERD_SECONDS = 16      # 무리 하나가 머무는 시간
+HERD_COUNT = 5
+HERD_SIZES = (11, 11, 11, 11, 10)   # 54 (1·2세대 전부)
+
+# 로밍 속도 — 무리마다 다른 조합. 시계(+)·반시계(−)를 섞고 크기도 다르게.
+ROAM_SPEEDS = (
+    (24.0,),
+    (-18.0,),
+    (18.0,),
+    (-24.0,),
+    (12.0,),
+)
+ROAM_FRACTIONS = (0.5,)  # 무리 안에서 로밍이 서는 자리(비율) — 그 근처에서 가장 홀쭉한 아이
 
 # 시간 숫자
 TIME_SIZE = 95
@@ -90,6 +134,11 @@ TIME_COLORS = (
     "[CONFIGURATION.timeColor.3]",   # 분 일의 자리 — 민트
 )
 
+HOP_RATES = (30.0, 60.0, 90.0, 120.0, 150.0, 180.0, 240.0)   # 도/초 — 모두 6의 배수
+SWING_PERIODS = (5.0, 6.0, 7.5, 10.0, 12.0, 15.0, 20.0, 30.0)  # 초 — 모두 60의 약수
+FLUTTER_PERIODS = (5.0, 6.0, 7.5, 10.0)                      # 초 — 모두 60의 약수
+RADIUS_RATES = (6.0, 12.0, 18.0, 24.0, 30.0)                 # 도/초 — 모두 6의 배수
+
 
 # ------------------------------------------------------------------ 무리 구성
 def species() -> list[str]:
@@ -100,12 +149,18 @@ def species() -> list[str]:
 
 
 def ink_width(name: str) -> float:
-    """82px 로 그렸을 때 잉크 가로 폭 (알파 기준)."""
+    """82px 로 그렸을 때 잉크 가로 폭 (알파 기준) — 두 프레임 중 넓은 쪽."""
     from PIL import Image
 
-    im = Image.open(os.path.join(DRAWABLE, f"spr_{name}_0.png")).convert("RGBA")
-    left, _, right, _ = im.getchannel("A").getbbox()
-    return (right - left) * SPRITE / im.width
+    widest = 0.0
+    for frame in (0, 1):
+        path = os.path.join(DRAWABLE, f"spr_{name}_{frame}.png")
+        if not os.path.exists(path):
+            continue
+        im = Image.open(path).convert("RGBA")
+        left, _, right, _ = im.getchannel("A").getbbox()
+        widest = max(widest, (right - left) * SPRITE / im.width)
+    return widest
 
 
 def interleave_by_width(names: list[str]) -> list[str]:
@@ -117,7 +172,7 @@ def interleave_by_width(names: list[str]) -> list[str]:
 
 
 def herds() -> list[list[str]]:
-    """54종을 14·14·13·13 네 무리로 나눈다."""
+    """54종을 HERD_SIZES 대로 나눈다 (2.1 은 11·11·11·11·10 다섯 무리)."""
     all_species = species()
     out, i = [], 0
     for size in HERD_SIZES:
@@ -128,75 +183,331 @@ def herds() -> list[list[str]]:
     return out
 
 
-def stage_slots(herd: list[str]) -> list[tuple[float, float]]:
-    """무리 → [(반지름, 위상도)] — 잉크 폭만큼 자리를 나눠 갖고 이웃 빈틈은 같다.
+def stage_slots(herd: list[str]) -> list[float]:
+    """무리 → [기본 각도(도)] — 잉크 폭만큼 자리를 나눠 갖고 이웃 빈틈은 같다.
 
     한 바퀴 둘레(2πR)에서 아이들 폭을 빼고 남은 것을 똑같이 나눠 gap 으로 쓰고,
     폭의 절반씩을 차지하며 한 바퀴를 채운다. 그래서 큰 아이 옆에는 자동으로
-    넓은 각도가 배정된다(겹침 방지). 반지름은 바깥/안쪽을 번갈아 쓴다.
+    넓은 각도가 배정된다. (2.1 에서는 이 각도가 '제자리'이고, 각자 이 근처에서 움직인다.)
     """
     n = len(herd)
+    r_mean = 166.0
     widths = [ink_width(name) for name in herd]
     # 넓은 날개를 가진 아이(lugia 77px 등)는 옆 아이 쪽으로도 뻗어서, 폭이 55px 을 넘는
     # 만큼 각도를 더 준다. 그만큼 이웃이 밀려나 잉크가 스치지 않는다(계산으로 확인).
     shares = [w + max(0.0, w - 55.0) for w in widths]
-    gap = (2 * math.pi * R_MEAN - sum(shares)) / n
+    gap = (2 * math.pi * r_mean - sum(shares)) / n
     out, arc = [], shares[0] / 2 + gap / 2
-    for i, name in enumerate(herd):
+    for i in range(n):
         if i:
             arc += shares[i - 1] / 2 + gap + shares[i] / 2
-        out.append((R_OUT if i % 2 == 0 else R_IN, math.degrees(arc / R_MEAN)))
+        out.append(math.degrees(arc / r_mean) % 360.0)
     return out
+
+
+def slot_clearance(herd: list[str]) -> list[float]:
+    """자리마다 양옆 이웃 잉크와의 여유(px) — 이만큼 안에서만 흔들리면 서로 닿지 않는다."""
+    angles = stage_slots(herd)
+    n = len(herd)
+    widths = [ink_width(name) for name in herd]
+    gaps = []
+    for i in range(n):
+        j = (i + 1) % n
+        span = 166.0 * math.radians((angles[j] - angles[i]) % 360.0)
+        gaps.append(span - (widths[i] + widths[j]) / 2)
+    return [min(gaps[i - 1], gaps[i]) for i in range(n)]
 
 
 def herd_of(seconds_in_hour: float) -> int:
     return int(seconds_in_hour // HERD_SECONDS) % HERD_COUNT
 
 
-def sprite_xy(radius: float, phase: float, seconds: float, hop_phase: float) -> tuple[float, float]:
-    """(반지름, 위상) 자리의 스프라이트 중심 — XML 의 Transform 과 같은 식."""
-    rad = math.radians(SPEED * seconds + phase)
-    hop = HOP_AMP * (0.5 + 0.5 * math.sin(math.radians(HOP_RATE * seconds + hop_phase)))
-    return C + radius * math.sin(rad), C - radius * math.cos(rad) - hop
+# ------------------------------------------------------------------ 개별 움직임
+def _unit(name: str, salt: str) -> float:
+    """이름에서 뽑는 0~1 난수 — 실행할 때마다 같다(재현 가능한 배치)."""
+    digest = hashlib.md5(f"{name}:{salt}".encode("utf-8")).digest()
+    return int.from_bytes(digest[:4], "big") / 2 ** 32
 
 
-def stage_positions(seconds_in_hour: float) -> list[tuple[str, float, float, int]]:
-    """미리보기가 같은 자리를 그릴 수 있게 시간 → (종, 중심x, 중심y, scaleX) 목록."""
-    herd_index = herd_of(seconds_in_hour)
-    herd = herds()[herd_index]
-    out = []
-    for idx, (name, (radius, phase)) in enumerate(zip(herd, stage_slots(herd))):
-        x, y = sprite_xy(radius, phase, seconds_in_hour, _hop_phase(herd_index, idx))
-        rad = math.radians(SPEED * seconds_in_hour + phase)
-        out.append((name, x, y, 1 if math.cos(rad) >= 0 else -1))
-    return out
+def _pick(options, u: float):
+    return options[min(len(options) - 1, int(u * len(options)))]
+
+
+@dataclass(frozen=True)
+class Member:
+    """한 마리의 움직임 — XML 식과 미리보기 계산이 같은 값을 쓰도록 한 곳에 모은다."""
+
+    name: str
+    role: str                       # roam | pace | fidget
+    angle0: float                   # 도
+    speed: float                    # roam 전용 (도/초, 부호 = 방향)
+    swings: tuple                   # pace/fidget: ((진폭 도, 주기 초, 위상 0~1), …)
+    r0: float                       # 반지름 기준
+    ra: float                       # 반지름 파동 진폭
+    wr: float                       # 반지름 파동 각속도 (도/초)
+    rp: float                       # 반지름 파동 위상 (도)
+    hop_amp: float
+    hop_rate: float
+    hop_phase: float
+    hop_kind: str                   # soft | snap | double
+    hop_rate2: float = 0.0
+    hop_phase2: float = 0.0
+    tilt_amp: float = 0.0
+    tilt_rate: float = 0.0
+    tilt_phase: float = 0.0
+
+    # ---------------------------------------------------------- 수치(미리보기용)
+    def radius(self, t: float) -> float:
+        return self.r0 + self.ra * math.sin(math.radians(self.wr * t + self.rp))
+
+    def angle(self, t: float) -> float:
+        if self.role == "roam":
+            return self.speed * t + self.angle0
+        theta = self.angle0
+        for amp, period, phase in self.swings:
+            theta += amp * _tri(t / period + phase)
+        return theta
+
+    def hop(self, t: float) -> float:
+        if self.hop_kind == "snap":
+            return self.hop_amp * abs(math.sin(math.radians(self.hop_rate * t + self.hop_phase)))
+        if self.hop_kind == "double":
+            return self.hop_amp * (0.5 + 0.5 * math.sin(
+                math.radians(self.hop_rate * t + self.hop_phase))) * (
+                0.55 + 0.45 * math.sin(math.radians(self.hop_rate2 * t + self.hop_phase2)))
+        return self.hop_amp * (0.5 + 0.5 * math.sin(math.radians(self.hop_rate * t + self.hop_phase)))
+
+    def tilt(self, t: float) -> float:
+        if not self.tilt_amp:
+            return 0.0
+        return self.tilt_amp * math.sin(math.radians(self.tilt_rate * t + self.tilt_phase))
+
+    def d_angle(self, t: float) -> float:
+        """θ′ (도/초) — scaleX 를 정확히 맞추기 위한 해석적 도함수."""
+        if self.role == "roam":
+            return self.speed
+        total = 0.0
+        for amp, period, phase in self.swings:
+            u = t / period + phase
+            total += amp * (4.0 / period) * (-1.0 if (u - math.floor(u)) < 0.5 else 1.0)
+        return total
+
+    def vx(self, t: float) -> float:
+        """dx/dt 에 비례하는 값(공통 π/180 은 생략) — 부호만 쓴다."""
+        th = math.radians(self.angle(t))
+        r = self.radius(t)
+        dr = self.ra * self.wr * math.cos(math.radians(self.wr * t + self.rp))
+        return dr * math.sin(th) + r * self.d_angle(t) * math.cos(th)
+
+    def position(self, t: float):
+        """스프라이트 중심 (cx, cy)."""
+        th = math.radians(self.angle(t))
+        r = self.radius(t)
+        return C + r * math.sin(th), C - r * math.cos(th) - self.hop(t)
+
+    def facing(self, t: float) -> int:
+        """scaleX — 원본 그림이 왼쪽을 보므로 오른쪽으로 갈 때 −1."""
+        return -1 if self.vx(t) > 0 else 1
+
+    # ---------------------------------------------------------------- XML 식
+    def expr_angle(self) -> str:
+        if self.role == "roam":
+            return f"{_num(self.speed)} * {CLOCK} + {_num(self.angle0)}"
+        terms = [_num(self.angle0)]
+        for amp, period, phase in self.swings:
+            terms.append(
+                f"{_num(amp)} * (4 * abs(fract({CLOCK} / {_num(period)} + {_num(phase)}) - 0.5) - 1)"
+            )
+        return " + ".join(terms)
+
+    def expr_radius(self) -> str:
+        return (f"{_num(self.r0)} + {_num(self.ra)} * "
+                f"sin(rad({_num(self.wr)} * {CLOCK} + {_num(self.rp)}))")
+
+    def expr_hop(self) -> str:
+        if self.hop_kind == "snap":
+            return (f"{_num(self.hop_amp)} * abs(sin(rad({_num(self.hop_rate)} * {CLOCK} "
+                    f"+ {_num(self.hop_phase)})))")
+        if self.hop_kind == "double":
+            return (f"{_num(self.hop_amp)} * (0.5 + 0.5 * sin(rad({_num(self.hop_rate)} * {CLOCK} "
+                    f"+ {_num(self.hop_phase)}))) * (0.55 + 0.45 * sin(rad("
+                    f"{_num(self.hop_rate2)} * {CLOCK} + {_num(self.hop_phase2)})))")
+        return (f"{_num(self.hop_amp)} * (0.5 + 0.5 * sin(rad({_num(self.hop_rate)} * {CLOCK} "
+                f"+ {_num(self.hop_phase)})))")
+
+    def expr_d_angle(self) -> str:
+        if self.role == "roam":
+            return _num(self.speed)
+        terms = []
+        for amp, period, phase in self.swings:
+            terms.append(
+                f"{_num(amp)} * (4 / {_num(period)}) * "
+                f"(0.5 &gt; fract({CLOCK} / {_num(period)} + {_num(phase)}) ? -1 : 1)"
+            )
+        return " + ".join(terms) if terms else "0"
+
+    def expr_vx(self) -> str:
+        ang = self.expr_angle()
+        return (f"{_num(self.ra)} * {_num(self.wr)} * "
+                f"cos(rad({_num(self.wr)} * {CLOCK} + {_num(self.rp)})) * sin(rad({ang}))"
+                f" + ({self.expr_radius()}) * ({self.expr_d_angle()}) * cos(rad({ang}))")
+
+    def expr_tilt(self) -> str:
+        return (f"{_num(self.tilt_amp)} * sin(rad({_num(self.tilt_rate)} * {CLOCK} "
+                f"+ {_num(self.tilt_phase)}))")
+
+    def describe(self) -> str:
+        if self.role == "roam":
+            way = "시계" if self.speed > 0 else "반시계"
+            head = f"로밍 {_num(abs(self.speed))}°/s {way}"
+        elif self.role == "fidget":
+            amp, period, _ = self.swings[0]
+            head = f"꼼지락 ±{_num(amp)}° / {_num(period)}초"
+        else:
+            amp, period, _ = self.swings[0]
+            head = f"산책 ±{_num(amp)}° / {_num(period)}초"
+        return (f"{head} · r {_num(self.r0)}±{_num(self.ra)} · "
+                f"홉 {_num(self.hop_amp)}px/{_num(360.0 / self.hop_rate)}초")
+
+
+def _tri(u: float) -> float:
+    """−1~1 삼각파 — 일정한 속도로 걷다가 끝에서 돌아선다."""
+    f = u - math.floor(u)
+    return 4.0 * abs(f - 0.5) - 1.0
 
 
 def _num(v: float) -> str:
-    """1.0 → 1, 170.0 → 170 (XML 식을 짧게)."""
-    return str(int(v)) if float(v).is_integer() else f"{v:g}"
+    """1.0 → 1, 170.0 → 170, 0.25 → 0.25 (XML 식을 짧게)."""
+    s = f"{float(v):.4f}".rstrip("0").rstrip(".")
+    return s if s not in ("", "-0") else "0"
 
 
-def _hop_phase(herd_index: int, slot: int) -> float:
-    return (herd_index * 137 + slot * 47) % 360
+def make_member(name: str, role: str, angle0: float, roam_speed: float = 0.0,
+                amp_budget: float = 6.0) -> Member:
+    """이름에서 결정적으로 뽑은 개성 — 같은 종은 언제나 같은 움직임."""
+    def u(salt: str) -> float:
+        return _unit(name, salt)
 
+    hop_kind = _pick(("soft", "snap", "double", "soft"), u("hop-kind"))
+    hop_amp = (1.2 + 1.3 * u("hop-amp")) if role == "roam" else (1.6 + 3.9 * u("hop-amp"))
+    hop_rate = _pick(HOP_RATES, u("hop-rate"))
+    hop_phase = 360.0 * u("hop-phase")
+    hop_rate2 = _pick(HOP_RATES, u("hop-rate2"))
+    hop_phase2 = 360.0 * u("hop-phase2")
 
-def pokemon_xml(name: str, radius: float, phase: float, hop_phase: float, indent: str) -> str:
-    t = "[SECOND_MILLISECOND]"
-    ang = f"rad({_num(SPEED)} * {t} + {_num(phase)})"
-    return (
-        f'{indent}<PartAnimatedImage x="184" y="14" width="{SPRITE}" height="{SPRITE}" name="poke_{name}">\n'
-        f'{indent}  <AnimationController play="ON_VISIBLE" repeat="TRUE"/>\n'
-        f'{indent}  <SequenceImages frameRate="4">\n'
-        f'{indent}    <Image resource="spr_{name}_0"/>\n'
-        f'{indent}    <Image resource="spr_{name}_1"/>\n'
-        f'{indent}  </SequenceImages>\n'
-        f'{indent}  <Transform target="x" value="{C - HALF:g} + {_num(radius)} * sin({ang})"/>\n'
-        f'{indent}  <Transform target="y" value="{C - HALF:g} - {_num(radius)} * cos({ang})'
-        f' - {_num(HOP_AMP)} * (0.5 + 0.5 * sin(rad({_num(HOP_RATE)} * {t} + {_num(hop_phase)})))"/>\n'
-        f'{indent}  <Transform target="scaleX" value="2 * floor(cos({ang}) + 1) - 1"/>\n'
-        f'{indent}</PartAnimatedImage>\n'
+    tilt = 0.0
+    tilt_rate = tilt_phase = 0.0
+    if u("tilt") < 0.55:
+        tilt = 1.0 + 2.0 * u("tilt-amp")
+        tilt_rate = _pick((12.0, 18.0, 24.0, 30.0), u("tilt-rate"))
+        tilt_phase = 360.0 * u("tilt-phase")
+
+    wr = _pick(RADIUS_RATES, u("radius-rate"))
+    rp = 360.0 * u("radius-phase")
+
+    if role == "roam":
+        return Member(
+            name=name, role=role, angle0=angle0, speed=roam_speed, swings=(),
+            r0=156.5 + 1.5 * u("r0"), ra=0.5 + 0.5 * u("ra"),
+            wr=wr, rp=rp,
+            hop_amp=hop_amp, hop_rate=hop_rate, hop_phase=hop_phase, hop_kind=hop_kind,
+            hop_rate2=hop_rate2, hop_phase2=hop_phase2,
+            tilt_amp=tilt, tilt_rate=tilt_rate, tilt_phase=tilt_phase,
+        )
+
+    # 산책 진폭 — 이웃과의 여유(amp_budget) 안에서만. 그 안에서도 아이마다 다르게.
+    small = u("swing-amp")
+    amp1 = max(0.8, amp_budget * (0.35 + 0.65 * small ** 1.3))
+    # 걷는 속도(4·진폭/주기)가 1.6~4.6°/s 사이에서 아이마다 다르게 — 느긋한 애, 빠릿한 애
+    want = 1.6 + 3.0 * u("swing-speed")
+    period1 = min(SWING_PERIODS, key=lambda p_: abs(4.0 * amp1 / p_ - want))
+    phase1 = u("swing-phase")
+    swings = [(round(amp1, 2), period1, round(phase1, 4))]
+
+    if u("flutter") < 0.55:
+        amp2 = 0.7 + 1.6 * u("flutter-amp")
+        period2 = _pick(FLUTTER_PERIODS, u("flutter-period"))
+        swings.append((round(amp2, 2), period2, round(u("flutter-phase"), 4)))
+
+    return Member(
+        name=name, role="fidget" if amp1 < 3.4 else "pace", angle0=angle0, speed=0.0,
+        swings=tuple(swings),
+        r0=164.5 + 2.0 * u("r0"), ra=0.8 + 1.0 * u("ra"),
+        wr=wr, rp=rp,
+        hop_amp=hop_amp, hop_rate=hop_rate, hop_phase=hop_phase, hop_kind=hop_kind,
+        hop_rate2=hop_rate2, hop_phase2=hop_phase2,
+        tilt_amp=tilt, tilt_rate=tilt_rate, tilt_phase=tilt_phase,
     )
+
+
+def herd_members() -> list[list[Member]]:
+    """무리별 Member 목록 — 로밍이 앞(뒤에 그려짐), 산책·꼼지락이 뒤."""
+    out = []
+    for h, herd in enumerate(herds()):
+        angles = stage_slots(herd)
+        n = len(herd)
+        roamers: list[int] = []
+        for frac in ROAM_FRACTIONS:
+            base = int(round(n * frac)) % n
+            group = [i for i in range(base - 2, base + 3) if 0 <= i < n and i not in roamers]
+            roamers.append(min(group, key=lambda i: ink_width(herd[i])))
+        roamers.sort()
+        roamers = set(roamers)
+        budgets = slot_clearance(herd)
+        members: list[Member] = []
+        for k, slot in enumerate(sorted(roamers)):
+            name = herd[slot]
+            members.append(make_member(name, "roam", angles[slot], ROAM_SPEEDS[h][k % 2]))
+        for slot, name in enumerate(herd):
+            if slot in roamers:
+                continue
+            budget = max(1.0, (budgets[slot] - 4.0) * 0.45) * 180.0 / (math.pi * 166.0)
+            members.append(make_member(name, "pace", angles[slot], amp_budget=budget))
+        out.append(members)
+    return out
+
+
+_MEMBERS: list[list[Member]] | None = None
+
+
+def members() -> list[list[Member]]:
+    global _MEMBERS
+    if _MEMBERS is None:
+        _MEMBERS = herd_members()
+    return _MEMBERS
+
+
+def member_of(name: str) -> Member:
+    for group in members():
+        for m in group:
+            if m.name == name:
+                return m
+    raise KeyError(name)
+
+
+# ------------------------------------------------------------------ XML 조립
+def member_xml(m: Member, indent: str) -> str:
+    ang = m.expr_angle()
+    radius = m.expr_radius()
+    scale = f"(({m.expr_vx()}) &gt; 0 ? -1.0 : 1.0)"
+    parts = [
+        f'{indent}<!-- {m.describe()} -->\n',
+        f'{indent}<PartAnimatedImage x="{_num(BOX)}" y="{_num(BOX)}" '
+        f'width="{SPRITE}" height="{SPRITE}" name="poke_{m.name}">\n',
+        f'{indent}  <AnimationController play="ON_VISIBLE" repeat="TRUE"/>\n',
+        f'{indent}  <SequenceImages frameRate="4">\n',
+        f'{indent}    <Image resource="spr_{m.name}_0"/>\n',
+        f'{indent}    <Image resource="spr_{m.name}_1"/>\n',
+        f'{indent}  </SequenceImages>\n',
+        f'{indent}  <Transform target="x" value="{_num(BOX)} + ({radius}) * sin(rad({ang}))"/>\n',
+        f'{indent}  <Transform target="y" value="{_num(BOX)} - ({radius}) * cos(rad({ang})) '
+        f'- ({m.expr_hop()})"/>\n',
+        f'{indent}  <Transform target="scaleX" value="{scale}"/>\n',
+    ]
+    if m.tilt_amp:
+        parts.append(f'{indent}  <Transform target="angle" value="{m.expr_tilt()}"/>\n')
+    parts.append(f'{indent}</PartAnimatedImage>\n')
+    return "".join(parts)
 
 
 def stage_block() -> str:
@@ -204,7 +515,8 @@ def stage_block() -> str:
     lines = [
         f"      <!-- 시간대별 무리 교대 — {HERD_SECONDS}초마다 다음 무리, "
         f"{HERD_SECONDS * HERD_COUNT}초에 한 바퀴.\n"
-        f"           {len(species())}종이 {sizes}마리 네 무리로 나뉜다. -->\n"
+        f"           {len(species())}종이 {sizes}마리 {HERD_COUNT}무리로 나뉜다.\n"
+        f"           한 마리마다 속도·방향·호·반지름 파동·홉 리듬이 다르다 (2.1). -->\n"
         "      <Condition>\n"
         "        <Expressions>\n"
     ]
@@ -214,14 +526,26 @@ def stage_block() -> str:
             f"{HERD_SECONDS}) % {HERD_COUNT} == {i}]]></Expression>\n"
         )
     lines.append("        </Expressions>\n")
-    for h, group in enumerate(herds()):
+    for h, group in enumerate(members()):
         lines.append(f'        <Compare expression="herd_{h}">\n')
-        lines.append(f'          <Group name="herd_{h}" x="0" y="0" width="{SIDE}" height="{SIDE}">\n')
-        for slot, (name, (radius, phase)) in enumerate(zip(group, stage_slots(group))):
-            lines.append(pokemon_xml(name, radius, phase, _hop_phase(h, slot), "            "))
+        lines.append(f'          <Group name="herd_{h}" x="0" y="0" '
+                     f'width="{_num(SIDE)}" height="{_num(SIDE)}">\n')
+        for m in group:
+            lines.append(member_xml(m, "            "))
         lines.append("          </Group>\n        </Compare>\n")
     lines.append("      </Condition>\n")
     return "".join(lines)
+
+
+# ------------------------------------------------------------ 미리보기용 좌표
+def stage_positions(seconds_in_hour: float) -> list[tuple[str, float, float, int, float]]:
+    """미리보기가 같은 자리를 그릴 수 있게 시간 → (종, 중심x, 중심y, scaleX, 각도)."""
+    group = members()[herd_of(seconds_in_hour)]
+    out = []
+    for m in group:
+        cx, cy = m.position(seconds_in_hour)
+        out.append((m.name, cx, cy, m.facing(seconds_in_hour), m.tilt(seconds_in_hour)))
+    return out
 
 
 # ------------------------------------------------------------ 시간 숫자 5칸
@@ -311,6 +635,9 @@ def main(argv: list[str]) -> int:
     if "--check" in argv:
         print("무리:", [len(h) for h in herds()])
         print("stage", len(stage), "bytes / digits", len(digits), "bytes")
+        for h, group in enumerate(members()):
+            roles = {r: sum(1 for m in group if m.role == r) for r in ("roam", "pace", "fidget")}
+            print(f"  herd {h}: {roles}")
         return 0
     text = _replace_block(text, "pokemon_stage", stage)
     text = _replace_block(text, "time_digits", digits)
