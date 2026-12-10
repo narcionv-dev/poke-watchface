@@ -8,6 +8,7 @@ import com.kkabi.pokewatchface.core.Runner
 import com.kkabi.pokewatchface.core.RunnerState
 import com.kkabi.pokewatchface.core.SpeciesCatalog
 import com.kkabi.pokewatchface.core.SpriteCache
+import com.kkabi.pokewatchface.core.SlotBands
 import com.kkabi.pokewatchface.core.TextComposer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -208,7 +209,27 @@ class SpriteCacheTest {
         val cache = SpriteCache(maxEntries = 4, loader = { key -> key }, releaser = { released += it })
         (0 until 10).forEach { cache.get("s${it}_0") }
         assertEquals("상한을 넘지 않는다", 4, cache.size)
+        assertEquals("그리는 도중에는 해제하지 않는다", 0, released.size)
+        cache.releaseEvicted()
         assertEquals("가장 오래 안 쓴 것부터 버린다", 6, released.size)
+        assertEquals("밀려난 것을 전부 해제한다", listOf("s0_0", "s1_0", "s2_0", "s3_0", "s4_0", "s5_0"), released)
+        // 한 번 비우면 다시 부를 때 아무 일도 없다
+        cache.releaseEvicted()
+        assertEquals(6, released.size)
+        assertEquals("남은 4장은 그대로", 4, cache.size)
+    }
+
+    @Test
+    fun evictedSpriteSurvivesUntilTheFrameEnds() {
+        // 밀려난 장도 다음 프레임이 시작될 때까지는 살아 있어야 한다 (그 프레임에서 그려질 수 있음)
+        val released = mutableListOf<String>()
+        val cache = SpriteCache(maxEntries = 1, loader = { key -> key }, releaser = { released += it })
+        val first = cache.get("pikachu_0")
+        cache.get("eevee_0")
+        assertEquals("이미 그린 장은 아직 살아 있다", 0, released.size)
+        assertEquals("pikachu_0", first)
+        cache.releaseEvicted()
+        assertEquals(listOf("pikachu_0"), released)
     }
 
     @Test
@@ -328,6 +349,31 @@ class StatusRowLayoutTest {
                     it.left + g.width * it.scale <= layout.cx + layout.safeA + 1f,
             )
         }
+    }
+
+    @Test
+    fun starterSlotsUseNormalizedCoordinates() {
+        // Wear OS의 ComplicationSlotBounds는 0~1 단위 사각형이다 — 픽셀을 넣으면 잘려서 꾸미기에서 누를 수 없다
+        listOf("steps" to SlotBands.steps, "weather" to SlotBands.weather).forEach { (name, b) ->
+            assertTrue("$name 슬롯은 0~1 안: $b", b.left >= 0f && b.top >= 0f && b.right <= 1f && b.bottom <= 1f)
+            assertTrue("$name 슬롯에 손가락이 닿을 면적: $b", b.right - b.left > 0.2f && b.bottom - b.top > 0.02f)
+        }
+    }
+
+    @Test
+    fun slotsCoverTheLinesTheyBelongTo() {
+        val l = Layout(450f, 450f)
+        val w = SlotBands.weather
+        assertTrue(
+            "날씨 슬롯이 날씨·배터리 줄을 덮는다",
+            w.top * l.side <= l.statusBaseline - l.statusEm && w.bottom * l.side >= l.statusBaseline,
+        )
+        val s = SlotBands.steps
+        assertTrue(
+            "걸음수 슬롯이 걸음수 줄을 덮는다",
+            s.top * l.side <= l.stepsBaseline - l.stepsEm * 0.8f && s.bottom * l.side >= l.stepsBaseline,
+        )
+        assertTrue("두 슬롯은 겹치지 않는다", s.top >= w.bottom)
     }
 
     @Test

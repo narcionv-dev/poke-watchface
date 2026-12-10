@@ -186,6 +186,8 @@ class PokeRenderer(
         }
         // 무리 구성이 바뀐 프레임에만 스프라이트 캐시를 정리한다
         sharedAssets.sprites.retainIfChanged(scene.herd.rosterVersion, scene.herd.liveSpeciesIds)
+        // 지난 프레임에 상한을 넘겨 밀려난 비트맵은 그리기 전에 해제한다 (렌더 중 recycle 금지)
+        sharedAssets.sprites.releaseEvicted()
 
         canvas.save()
         canvas.translate(-bounds.left.toFloat(), -bounds.top.toFloat())

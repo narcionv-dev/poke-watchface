@@ -20,6 +20,13 @@ class SpriteCache<T>(
     private val entries = LinkedHashMap<String, T>(16, 0.75f, true)
     private var retainedVersion = -1
 
+    /**
+     * 상한을 넘어 밀려난 비트맵. 그리는 도중에 [releaser]를 부르면 그 프레임에
+     * 화면으로 올라가던 비트맵이 해제될 수 있으므로, 프레임 경계([releaseEvicted])까지
+     * 들고 있다가 한꺼번에 해제한다.
+     */
+    private val evicted = ArrayList<T>(4)
+
     /** 지금 메모리에 들고 있는 장수 */
     val size: Int get() = entries.size
 
@@ -54,6 +61,7 @@ class SpriteCache<T>(
         while (it.hasNext()) {
             val e = it.next()
             if (e.key.substringBefore('_') !in speciesIds) {
+                // 이 자리는 프레임 경계(그리기 전)라 바로 해제해도 안전하다
                 releaser(e.value)
                 releaseCount++
                 it.remove()
@@ -66,8 +74,23 @@ class SpriteCache<T>(
         retainedVersion = -1
     }
 
+    /**
+     * [get]이 상한을 넘겨 캐시에서 밀어낸 비트맵을 실제로 해제한다.
+     * 그리기를 시작하기 전(프레임 경계)에 부른다 — 렌더 중에는 절대 해제하지 않는다.
+     */
+    fun releaseEvicted() {
+        if (evicted.isEmpty()) return
+        evicted.forEach {
+            releaser(it)
+            releaseCount++
+        }
+        evicted.clear()
+    }
+
     /** 서비스가 끝날 때 전부 해제한다. */
-    fun releaseAll() {        entries.values.forEach {
+    fun releaseAll() {
+        evicted.clear()
+        entries.values.forEach {
             releaser(it)
             releaseCount++
         }
@@ -75,11 +98,11 @@ class SpriteCache<T>(
         retainedVersion = -1
     }
 
+    /** 상한을 넘은 항목은 캐시에서만 빼 두고, 실제 해제는 [releaseEvicted]로 미룬다. */
     private fun trimToLimit() {
         while (entries.size > maxEntries) {
             val eldest = entries.entries.iterator().next()
-            releaser(eldest.value)
-            releaseCount++
+            evicted += eldest.value
             entries.remove(eldest.key)
         }
     }

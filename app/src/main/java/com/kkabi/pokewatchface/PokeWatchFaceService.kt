@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Canvas
 import android.graphics.Rect
+import android.graphics.RectF
 import android.os.BatteryManager
 import android.view.SurfaceHolder
 import androidx.wear.watchface.CanvasComplication
@@ -26,6 +27,8 @@ import androidx.wear.watchface.style.CurrentUserStyleRepository
 import androidx.wear.watchface.style.UserStyleSchema
 import androidx.wear.watchface.style.UserStyleSetting
 import androidx.wear.watchface.style.WatchFaceLayer
+import com.kkabi.pokewatchface.core.Box
+import com.kkabi.pokewatchface.core.SlotBands
 import java.time.ZonedDateTime
 
 /**
@@ -167,11 +170,14 @@ class PokeWatchFaceService : WatchFaceService() {
         const val TIME_COLOR_MULTICOLOR = "multicolor"
         const val TIME_COLOR_WHITE = "white"
 
-        // 슬롯 영역은 글자가 놓이는 자리 (450 기준). 실제 그리기는 렌더러가 한다.
-        private val STEPS_BOUNDS = android.graphics.RectF(150f, 316f, 300f, 356f)
-        private val WEATHER_BOUNDS = android.graphics.RectF(153f, 261f, 297f, 299f)
+        // 컴플리케이션 슬롯 사각형은 픽셀이 아니라 0~1 정규화 좌표(단위 사각형)다.
+        // 이 사각형은 꾸미기에서 손가락이 닿는 자리이고, 실제 그리기는 렌더러가 한다.
+        private val STEPS_BOUNDS = SlotBands.steps.toRectF()
+        private val WEATHER_BOUNDS = SlotBands.weather.toRectF()
     }
 }
+
+private fun Box.toRectF(): RectF = RectF(left, top, right, bottom)
 
 /**
  * 워치 배터리 잔량(%). BroadcastReceiver를 등록하지 않고 BatteryManager 속성과
