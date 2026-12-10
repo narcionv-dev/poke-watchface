@@ -1,13 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">포켓몬 워치페이스</string>
+    <!-- 시계 화면 고르는 목록에 뜨는 이름 -->
     <string name="watch_face_name">포켓몬 러닝</string>
-    <string name="watch_face_description">크레파스 손글씨 시계와 1·2세대 포켓몬이 뛰어다니는 워치페이스</string>
-    <string name="steps_slot_name">걸음수</string>
-    <string name="weather_slot_name">날씨</string>
-    <string name="time_color_name">시간 숫자 색상</string>
-    <string name="time_color_description">시간 숫자를 알록달록 크레파스 색으로 그릴지, 크림 화이트 한 색으로 그릴지 고릅니다. 어두운 AOD 화면은 항상 저휘도 단색입니다.</string>
-    <string name="time_color_multicolor">알록달록 (크레파스)</string>
-    <string name="time_color_white">화이트 (단색)</string>
-    <string name="install_guide">워치페이스를 적용하려면\n시계 화면을 길게 누른 뒤\n[포켓몬 러닝]을 선택하세요.\n\n중앙에 크레파스 시간·날짜·걸음수가\n보이고, 1·2세대 포켓몬이\n주변을 뛰어다닙니다.</string>
+    <string name="app_name">포켓몬 워치페이스</string>
 </resources>

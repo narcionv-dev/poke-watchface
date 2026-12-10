@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-ASSETS = os.path.join(ROOT, "app", "src", "main", "assets")
+ASSETS = os.path.join(ROOT, "tools", "assets-src")
 OUT = os.path.join(ROOT, "preview-out")
 SPACE_EM = 0.34
 KO_FONT = "/workspace/.local/share/fonts/NotoSansCJK-Regular.ttc"

@@ -296,7 +296,7 @@ class WeatherBatteryTest {
 
     @Test
     fun glyphsForTheNewSignsExist() {
-        val dir = File("src/main/assets/glyphs")
+        val dir = File("../tools/assets-src/glyphs")
         listOf("pct_v0", "pct_v1", "deg_v0", "deg_v1", "minus_v0", "minus_v1").forEach {
             val f = File(dir, "$it.png")
             assertTrue("기호 글리프 없음: $it", f.isFile && f.length() > 0)
@@ -308,7 +308,7 @@ class WeatherBatteryTest {
 class StatusRowLayoutTest {
 
     private val layout = Layout(450f, 450f)
-    private val metrics = loadMetrics(File("src/main/assets/glyphs.json"))
+    private val metrics = loadMetrics(File("../tools/assets-src/glyphs.json"))
 
     private fun loadMetrics(file: File): Map<String, GlyphMetrics> {
         val re = Regex("\"([^\"]+)\": \\{\\s*\"w\": (\\d+),\\s*\"h\": (\\d+),\\s*\"baseline\": (\\d+),\\s*\"em\": (\\d+)")
@@ -391,7 +391,7 @@ class StatusRowLayoutTest {
 class WeekdayShapeTest {
 
     private fun inkRuns(name: String, yFrom: Int, yTo: Int): Triple<Int, Int, Int> {
-        val img = Png.read(File("src/main/assets/glyphs/$name.png"))
+        val img = Png.read(File("../tools/assets-src/glyphs/$name.png"))
         var widest = 0
         var minX = img.width
         var maxX = 0
@@ -419,7 +419,7 @@ class WeekdayShapeTest {
     @Test
     fun mokHasWideVowelBarInTheMiddle() {
         variants("목").forEach { name ->
-            val img = Png.read(File("src/main/assets/glyphs/$name.png"))
+            val img = Png.read(File("../tools/assets-src/glyphs/$name.png"))
             val (widest, _, _) = inkRuns(name, (img.height * 0.44).toInt(), (img.height * 0.56).toInt())
             assertTrue("$name: ㅗ 가로획이 없다 (가장 긴 획 $widest / 폭 ${img.width})", widest > img.width * 0.6f)
         }
@@ -429,7 +429,7 @@ class WeekdayShapeTest {
     @Test
     fun wolHasWideUBar() {
         variants("월").forEach { name ->
-            val img = Png.read(File("src/main/assets/glyphs/$name.png"))
+            val img = Png.read(File("../tools/assets-src/glyphs/$name.png"))
             val (widest, _, _) = inkRuns(name, (img.height * 0.38).toInt(), (img.height * 0.52).toInt())
             assertTrue("$name: ㅜ 가로획이 없다 (가장 긴 획 $widest / 폭 ${img.width})", widest > img.width * 0.6f)
         }
@@ -439,7 +439,7 @@ class WeekdayShapeTest {
     @Test
     fun ilHasCenteredBottomRieul() {
         variants("일").forEach { name ->
-            val img = Png.read(File("src/main/assets/glyphs/$name.png"))
+            val img = Png.read(File("../tools/assets-src/glyphs/$name.png"))
             val (widest, minX, maxX) = inkRuns(name, (img.height * 0.80).toInt(), img.height)
             assertTrue("$name: ㄹ 아래획이 짧다", widest > img.width * 0.55f)
             assertTrue("$name: ㄹ 이 왼쪽으로 치우쳤다 ($minX)", minX <= img.width * 0.30f)

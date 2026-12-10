@@ -52,7 +52,7 @@ class SpeciesCatalogTest {
     fun headDotsMatchTheSpriteBody() {
         // headDots = 48도트 캔버스에서 발바닥 줄(46) 위로 솟은 높이. 스프라이트를 다시 만들면 여기서 어긋난다
         // (키 큰 포켓몬이 무대 위쪽에서 화면 밖으로 머리를 내미는 걸 막는 값이라 정확해야 한다).
-        val dir = File("src/main/assets/sprites")
+        val dir = File("../tools/assets-src/sprites")
         SpeciesCatalog.all.forEach { s ->
             val img = Png.read(File(dir, "${s.id}_1.png"))
             assertEquals("캔버스는 48x48: ${s.id}", 48, img.width)
@@ -71,7 +71,7 @@ class SpeciesCatalogTest {
     @Test
     fun spritesSitCenteredOnTheGroundLine() {
         // 투명 여백만 크롭하고, 리사이즈 없이 가로 중앙·발바닥 줄 46에 정수로 놓였는지
-        val dir = File("src/main/assets/sprites")
+        val dir = File("../tools/assets-src/sprites")
         SpeciesCatalog.all.forEach { s ->
             val img = Png.read(File(dir, "${s.id}_0.png"))
             var minX = img.width
@@ -91,7 +91,7 @@ class SpeciesCatalogTest {
 
     @Test
     fun spritesExistForBothFrames() {
-        val dir = File("src/main/assets/sprites")
+        val dir = File("../tools/assets-src/sprites")
         SpeciesCatalog.all.forEach { s ->
             for (frame in 0..1) {
                 val f = File(dir, "${s.id}_$frame.png")
@@ -102,7 +102,7 @@ class SpeciesCatalogTest {
 
     @Test
     fun crayonGlyphsExist() {
-        val dir = File("src/main/assets/glyphs")
+        val dir = File("../tools/assets-src/glyphs")
         for (d in 0..9) for (v in 0 until Glyphs.DIGIT_VARIANTS) {
             assertTrue("숫자 글리프 없음 d$d v$v", File(dir, "d${d}_v$v.png").isFile)
         }
@@ -118,7 +118,7 @@ class SpeciesCatalogTest {
 
     @Test
     fun everyDigitHasFourDistinctVariantFiles() {
-        val dir = File("src/main/assets/glyphs")
+        val dir = File("../tools/assets-src/glyphs")
         for (d in 0..9) {
             val sizes = (0 until 4).map { v -> File(dir, "d${d}_v$v.png").readBytes().size }
             assertEquals("d$d 변형은 서로 다른 그림이어야 한다", 4, sizes.toSet().size)
@@ -408,7 +408,7 @@ class TextComposerTest {
 class LayoutFitTest {
 
     private val layout = Layout(450f, 450f)
-    private val metrics: Map<String, GlyphMetrics> = loadMetrics(File("src/main/assets/glyphs.json"))
+    private val metrics: Map<String, GlyphMetrics> = loadMetrics(File("../tools/assets-src/glyphs.json"))
 
     private fun loadMetrics(file: File): Map<String, GlyphMetrics> {
         val json = file.readText()

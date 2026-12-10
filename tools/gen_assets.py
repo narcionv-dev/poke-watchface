@@ -21,7 +21,7 @@ import sprites
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-ASSETS = os.path.join(ROOT, "app", "src", "main", "assets")
+ASSETS = os.path.join(ROOT, "tools", "assets-src")
 SPRITE_DIR = os.path.join(ASSETS, "sprites")
 GLYPH_DIR = os.path.join(ASSETS, "glyphs")
 OUT_DIR = os.path.join(ROOT, "preview-out")

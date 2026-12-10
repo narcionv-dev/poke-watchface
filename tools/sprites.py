@@ -20,7 +20,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SRC_DIR = os.path.join(HERE, "sprite-src")
-ASSETS = os.path.join(ROOT, "app", "src", "main", "assets", "sprites")
+ASSETS = os.path.join(ROOT, "tools", "assets-src", "sprites")
 
 BASE = "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular"
 

@@ -81,7 +81,7 @@ object PreviewCanvas {
     }
 
     fun load(root: File): Assets {
-        val base = File(root, "app/src/main/assets")
+        val base = File(root, "tools/assets-src")
         val spriteDir = File(base, "sprites")
         val sprites = SpriteCache<BufferedImage>(
             maxEntries = 72,

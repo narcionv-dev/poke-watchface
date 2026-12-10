@@ -1,205 +1,154 @@
-# ⌚ 포켓몬 러닝 — 갤럭시워치5 워치페이스
+# ⌚ 포켓몬 러닝 — 갤럭시워치5 워치페이스 (WFF)
 
 [![Build](https://github.com/narcionv-dev/poke-watchface/actions/workflows/build.yml/badge.svg)](https://github.com/narcionv-dev/poke-watchface/actions/workflows/build.yml)
 
-크레파스 손글씨 시계와 1·2세대 포켓몬이 뛰어다니는 Wear OS 커스텀 워치페이스.
-갤럭시워치5(Wear OS 3.5–5, 450×450 / 396×396 원형) 기준으로 만들었다.
+크레파스 손글씨 시계와 1·2세대 포켓몬이 뛰어다니는 Wear OS 워치페이스.
+**Watch Face Format(WFF) v2** — 코드 없는 리소스 전용 APK 라서 **갤럭시 워치5(Wear OS 5 / One UI Watch)의
+시계 화면 목록에 정상으로 뜬다.**
 
 ![미리보기](docs/preview.png)
 
 ```
 ┌──────── 원형 무대 ────────┐
      12.10 (목)   ← 크레파스 손글씨 날짜·요일
-       12:35      ← 크레파스 손글씨 큰 시간 (알록달록 / 화이트)
-      ☀ 8°  85%   ← 날씨(컴플리케이션) · 배터리 잔량
-      👣 4,520    ← 크레파스 발자국 + 오늘 걸음수(컴플리케이션)
-   포켓몬 12~15마리가 저마다 구역을 맡아 둘레를 달림
-   (부딫히면 서로 튕기며 살짝 뛴다)
+       12:35      ← 크레파스 손글씨 큰 시간 (24시간)
+      ☀ 8°  85%   ← 날씨([WEATHER.TEMPERATURE]) · 배터리 잔량
+      👣 4,520    ← 크레파스 발자국 + 오늘 걸음수([STEP_COUNT])
+   포켓몬 2프레임 도트가 무대 둘레를 달린다 (지금은 예시 4마리)
 └──────────────────────────┘
 ```
 
-## 1.3 (versionCode 4)에서 달라진 점
+> **이 커밋은 1단계 골격이다.** 예전 `WatchFaceService` 방식(v1.3)을 WFF 로 옮기는 첫 단계로,
+> 시계·날짜·상태줄·걸음수·다이얼·포켓몬 4마리 예시까지 들어 있다.
+> 12~15마리 무리 이동·시간대 교체·색상 스타일·조판 다듬기는 까바(`@narcion-spec`) 쪽 PR 로 이어진다.
+> 구조와 확장 방법은 **[docs/WFF-SKELETON.md](docs/WFF-SKELETON.md)** 에 정리했다.
+
+## 왜 WFF 로 바꿨나
+
+Wear OS 5·6(One UI Watch)은 예전 `WallpaperService`(=`WatchFaceService`) 방식 워치페이스를
+**시계 화면 목록에서 숨긴다.** 앱 목록에는 보이지만 시계 화면 고르는 곳에는 뜨지 않는다.
+WFF 는 구글·삼성이 정한 XML 규격으로, APK 안에 `res/raw/watchface.xml` 하나와 그림 리소스만 들어가고
+`android:hasCode="false"` 여야 한다. 그래서 v1.3 의 Kotlin 렌더러·WallpaperService·안내 Activity 는
+APK 에서 빠지고 `legacy/v1-engine/` 에 참고용으로만 남아 있다.
+
+## 지금 들어 있는 것 (v2.0-wff-base, versionCode 5)
 
 | 항목 | 내용 |
 |---|---|
-| 요일 글리프 교정 | `목`·`월`·`일`의 자모 배치를 정석으로 고쳐 `모ㄱ`·`얼`·치우친 `ㄹ` 오독을 없앴다 |
-| 시간 숫자 색상 | 꾸미기에서 **알록달록(크레파스)** / **화이트(단색)** 선택, 바꾸면 즉시 반영 (AOD는 저휘도 단색 유지) |
-| 날씨 컴플리케이션 | 워치 날씨 앱(삼성 날씨 / Wear OS 날씨)을 연결하면 기온이 크레파스 숫자로 표시된다 |
-| 배터리 잔량 | `BatteryManager`에서 읽어 `85%`처럼 표시, 20% 이하면 코랄색 |
-| 마릿수 확대 | 396→12마리 · 450→14마리 · 466 이상→15마리 (구역 분할·최소 간격 유지) |
-| 충돌 리액션 | 부딫히면 서로 반대 방향으로 튕기며 살짝 점프(홉)한다 |
-| 메모리 | 스프라이트를 무대에 오른 종만 온디맨드 로드 + LRU 캐시(72장 상한), 빠진 종은 즉시 `recycle`, 넘친 장은 프레임 경계에서 해제 |
-| 포켓몬 54종 | 1·2세대 24종 → **54종**(1세대 30 · 2세대 24). 3세대 이후는 넣지 않는다 |
-| 컴플리케이션 슬롯 | 슬롯 사각형을 픽셀이 아닌 **0~1 정규화 좌표**로 고침 — 꾸미기에서 날씨/걸음수 슬롯을 눌러 고를 수 있다 |
+| 포맷 | `com.google.wear.watchface.format.version = 2` · `minSdk 33` · `targetSdk 34` |
+| 다이얼 | OLED 다크(#04060B) + 가운데 딥 네이비 방사형 그라데이션, 금·은 스윕 그라데이션 베젤 링 2줄, 60칸 눈금 |
+| 시계 | 크레파스 `<BitmapFont>` 큰 숫자 `hh:mm` (24시간). AOD 는 같은 자리에 낮은 휘도 |
+| 날짜 | `12.10 (목)` — `[MONTH].[DAY] ([DAY_OF_WEEK_S])` |
+| 상태줄 | `8°  85%` — `[WEATHER.TEMPERATURE]`+`[BATTERY_PERCENT]`, 날씨가 없으면 배터리만(`Condition`) |
+| 걸음수 | 발자국 아이콘 + `[STEP_COUNT]` (`numberFormat("#,###")` → `4,520`) |
+| 포켓몬 | 2프레임 `SequenceImages` 4마리(피카츄·이상해씨·파이리·이브이)가 `[SECOND_MILLISECOND]` 식으로 원 궤도 이동. **예시** |
+| 리소스 | 1·2세대 54종 × 2프레임 = 108장, 크레파스 글리프 80장(숫자 4변형·요일 3변형 포함) |
+| AOD | 글자·포켓몬·눈금은 숨기고 시간만 저휘도 (번인 방지) |
 
-## 산출물
+## 저장소 구조
 
-| 파일 | 설명 |
-|---|---|
-| `app/build/outputs/apk/debug/app-debug.apk` | 사이드로딩용 APK (debug 서명) |
-| GitHub Actions `app-debug-apk` 아티팩트 | `main` 푸시·PR마다 자동 빌드된 같은 APK |
-| `preview-out/poke-watchface-preview.png` | 인터랙티브 + AOD 합성 미리보기 |
-| `preview-out/face-interactive.png` | 450×450 · 알록달록 |
-| `preview-out/face-white.png` | 450×450 · 화이트(단색) |
-| `preview-out/face-ambient.png` | 450×450 · AOD |
-| `preview-out/face-396.png` | 396×396(갤럭시워치4·5 40mm) |
-| `preview-out/preview-contact.png` | 위 네 장을 한 판에 붙인 검수 시트 |
+```
+app/src/main/
+  AndroidManifest.xml      # hasCode=false + WFF format.version=2 (service/activity 없음)
+  res/raw/watchface.xml    # ★ 워치페이스 정의 (레이아웃·데이터식·애니메이션)
+  res/xml/watch_face_info.xml  # 시계 화면 목록 미리보기 포인터
+  res/drawable-nodpi/      # spr_<종>_<프레임>.png · glyph_*.png (WFF 가 읽는 유일한 그림 위치)
+  res/drawable/            # preview.png(목록 미리보기) · ic_launcher.png
+  src/test/java/…/WffSkeletonTest.java  # WFF 패키지 검사(단위 테스트)
+legacy/v1-engine/          # v1.3 Kotlin 엔진·WallpaperService·안내 Activity (빌드 제외, 참고용)
+preview/                   # JVM(Java2D) 미리보기 — legacy 엔진 그대로 v1.3 화면을 다시 그려 본다
+tools/
+  assets-src/              # 원본 그림(스프라이트·글리프 PNG + glyphs.json) — 이제 앱에 안 들어간다
+  wff_pack.py              # assets-src → res/drawable-nodpi (글리프를 97px 상자로 정규화)
+  wff_preview.py           # watchface.xml 과 같은 좌표로 미리보기 PNG 생성
+  gen_assets.py, sprites.py, glyphs.py, glyph_check.py   # 그림 생성기
+docs/WFF-SKELETON.md       # ★ 까바 쪽 확장 안내
+```
 
-## 빌드·테스트·미리보기
+## 빌드 · 테스트 · 검증
 
 ```bash
-./gradlew testDebugUnitTest     # 엔진 단위 테스트 (경계·혼합·교체·글자 변형·충돌·캐시)
-./gradlew assembleDebug         # APK 생성
-./gradlew :preview:run --args="$PWD"   # 실제 엔진으로 미리보기 PNG 생성
+./gradlew testDebugUnitTest     # WFF 패키지 검사(리소스 참조·이름 규칙·글리프 상자·manifest)
+./gradlew assembleDebug         # app/build/outputs/apk/debug/app-debug.apk
+python3 tools/wff_pack.py       # 그림 원본을 res/drawable-nodpi 로 다시 패킹
+python3 tools/wff_preview.py    # res/drawable/preview.png · docs/preview.png 다시 그리기
 ```
 
-- `compileSdk 34`, `targetSdk 33`, `minSdk 30`
-- `androidx.wear.watchface:watchface:1.2.1` 의 `Renderer.CanvasRenderer2` 사용
-- 인터랙티브 33ms(≈30fps) 갱신, AOD에서는 포켓몬·배경을 그리지 않고 시간만 저휘도로 표시
-
-### CI (`.github/workflows/build.yml`)
-
-`main` 푸시 · PR · 수동 실행(`workflow_dispatch`)마다
-
-1. JDK 17 + Android SDK(platform 34, build-tools 34.0.0)
-2. `./gradlew testDebugUnitTest`
-3. `./gradlew assembleDebug`
-4. 아티팩트 `app-debug-apk` (`app/build/outputs/apk/debug/app-debug.apk`)와 테스트 리포트 업로드
-
-## 설치
+APK 가 WFF 규격인지 확인:
 
 ```bash
-adb install -r app-debug.apk   # 워치에 연결된 adb
+# 1) 공식 XML 검증기 (google/watchface 의 wff-validator)
+java -jar wff-validator.jar 2 app/src/main/res/raw/watchface.xml
+#    → ✅ PASSED : … is valid against watch face format version #2
+
+# 2) APK 안의 매니페스트·코드 유무
+aapt2 dump badging app/build/outputs/apk/debug/app-debug.apk | head
+#    property: name='com.google.wear.watchface.format.version' value='2'
+unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -c classes.dex   # 0 이어야 한다
+
+# 3) 서명 (기존 v1.3 과 같은 debug 키 → 덮어 설치 가능)
+apksigner verify --print-certs app/build/outputs/apk/debug/app-debug.apk
+#    SHA-256 8e5232fe…628e8
 ```
-설치 후 시계 화면을 길게 눌러 워치페이스 목록에서 **포켓몬 러닝**을 고른다.
 
-## 꾸미기 (워치 화면 꾹 누르기)
+- `compileSdk 34`, `minSdk 33`, `targetSdk 34`
+- debug 빌드는 R8 축소를 켠다 — R 클래스까지 지워져 `classes.dex` 가 아예 만들어지지 않는다.
+  (WFF 번들에는 어떤 코드도 들어가면 안 된다.)
+- CI(`.github/workflows/build.yml`)는 `testDebugUnitTest` → `assembleDebug` → 아티팩트 업로드.
 
-| 설정 | 선택지 |
-|---|---|
-| **시간 숫자 색상** | `알록달록 (크레파스)` — 자리마다 코랄·하늘·노랑·민트·연보라 / `화이트 (단색)` — 크림 화이트 한 색 |
-| **날씨(컴플리케이션)** | 슬롯을 눌러 삼성 날씨·Wear OS 날씨 등 원하는 날씨 앱을 고른다. 연결하지 않으면 기온 없이 배터리만 표시 |
+## 설치 (같은 서명이라 v1.3 위에 덮어 설치)
 
-시간 숫자 색은 꾸미기 화면에서 바꾸는 즉시 반영되고, AOD에서는 번인 방지를 위해 항상 저휘도 단색으로 그린다.
-
-## 구조
-
+```bash
+adb install -r app-debug.apk          # 워치에 연결된 adb
 ```
-app/src/main/java/com/kkabi/pokewatchface/
-  core/            # 순수 코틀린 엔진 (안드로이드 의존 없음 → 테스트·미리보기 공용)
-    Species.kt     # 1·2세대 54종 목록
-    Stage.kt       # 원형 무대 · 중앙 안전 타원 · 반사
-    Runner.kt      # 한 마리의 이동/바운스/기울기/2프레임 + 충돌 반발·홉
-    Herd.kt        # 12~15마리, 구역(각도) 나눠 맡기, 18~25초마다 일부 교체
-    SpriteCache.kt # 스프라이트 온디맨드 로드 + 소형 LRU + 빠진 종 즉시 해제
-    TextComposer.kt# 시간·날짜·날씨·배터리·걸음수 → 크레파스 글리프
-    LineLayout.kt  # 글리프 줄 배치(중앙 정렬·베이스라인) — 프레임마다 재사용
-    Layout.kt      # 450 기준 화면 배치 · 마릿수
-    Scene.kt       # 상태 묶음 + 글자 숨쉬기/통통 튀기
-  PokeRenderer.kt        # 캔버스 그리기(배경·포켓몬·글자·AOD), 색상 스타일, 스프라이트 캐시
-  PokeWatchFaceService.kt# WallpaperService · 걸음수/날씨 슬롯 · 시간 숫자 색 스타일 · 배터리
-  MainActivity.kt        # 설치 안내 화면
-app/src/main/assets/
-  sprites/         # 54종 × 2프레임 (48×48 도트 캔버스)
-  glyphs/          # 크레파스 글리프 PNG (숫자·요일·기호·발자국·%·도)
-  glyphs.json      # 글리프 크기·베이스라인·em
-tools/             # 스프라이트·글리프 생성기 (Python/Pillow)
-preview/           # JVM(Java2D) 미리보기 렌더러 — 앱과 같은 엔진 사용
-```
+폰만 있으면 **Wear Installer 2**(또는 Bugjaeger)로 워치에 무선 디버깅 연결 후 APK 를 전송한다.
+설치 후 시계 화면을 길게 눌러 목록에서 **포켓몬 러닝**을 고른다. 첫 설치라면 워치를 한 번 껐다 켜면 목록에 올라온다.
+
+## 크레파스 글리프
+
+- 숫자 0–9 각 4가지 변형, 요일 한글 월화수목금토일 각 3가지 변형 — `tools/assets-src/glyphs/`
+- 기호: 콜론·마침표·쉼표·괄호·발자국·퍼센트(%)·도(°)·영하(−)
+- WFF `<BitmapFont>` 는 글자 하나에 그림 하나라서, 지금 폰트(`crayon`)는 **v0 변형만** 쓴다.
+  자리마다 다른 손글씨를 쓰려면 `font_alt` 같은 BitmapFont 를 하나 더 만들어 v1/v2/v3 글리프를 연결한다.
+- `tools/wff_pack.py` 가 글리프를 **97px 높이 · baseline 84px** 상자로 맞춰 넣는다.
+  글리프마다 em(84·80·52·46…)이 달라 그대로 쓰면 `°`·`.` 이 엉뚱한 높이에 붙기 때문이다.
+- 같은 숫자가 한 줄에 두 번 나와도 다르게 보이게 하는 처리는 v1.3 렌더러 쪽 이야기다.
+  WFF 에서는 변형 폰트를 골라 쓰는 방식으로 바꿔야 한다.
 
 ## 포켓몬 스프라이트
 
 ![스프라이트 54종 × 2프레임](docs/sprites.png)
 
-정통 픽셀 아이콘을 **원본 픽셀 그대로** 쓴다. 리사이즈·보간 없이 크롭과 정수 위치
-배치만 하므로 도트가 뭉개지지 않는다.
-
 | 항목 | 값 |
 |---|---|
 | 원본 | [msikma/pokesprite](https://github.com/msikma/pokesprite) `pokemon-gen8/regular/*.png` (68×56, 투명 PNG) |
 | 캔버스 | 48×48 (`Layout.SPRITE_SIZE`), 발바닥 줄 = 46 (`Layout.SPRITE_GROUND`) |
-| 가로 | 콘텐츠를 가로 중앙 정렬 |
-| 2프레임 | 0프레임 = 지면, 1프레임 = 1도트 위로 든 스텝 (픽셀 재계산 없음) |
-| 앱 렌더링 | `Paint()` (필터 끔) + `Layout.spriteScale` — 450 화면에서 1도트 ≈ 1.7px |
-
-- 원본은 `tools/sprite-src/`에 캐시되고, 출처 URL·SHA-256이 `tools/sprite-src/sources.json`에 남는다.
-- `python3 tools/gen_assets.py sprites` — 내려받기 + `assets/sprites/*.png` 생성
-- `python3 tools/gen_assets.py contact` — 54종 × 2프레임 5배 확대 검수 시트 (`docs/sprites.png`도 갱신)
-- `python3 tools/gen_assets.py weekday` — 요일 한글 7자 + 발자국만 다시 생성 (숫자·기호는 그대로)
-- `python3 tools/gen_assets.py signs` — 기호(`%`·도·영하)와 발자국만 다시 생성
-- `python3 tools/glyph_check.py` — 시계와 같은 크기로 날짜·걸음수 줄을 조판해 4배 확대 검수
+| WFF 배치 | `<PartAnimatedImage width="82" height="82">` + `SequenceImages frameRate="4"` |
+| 범위 | 1세대 30 · 2세대 24 = **54종**. 3세대 이후는 넣지 않는다 |
 
 | 1세대 (30) | 2세대 (24) |
 |---|---|
 | 피카츄 · 파이리 · 꼬부기 · 이상해씨 · 이브이 · 푸린 · 고라파덕 · 팬텀 · 잠만보 · 구구 · 리자몽 · 잉어킹 · 뮤츠 · 냐옹 · 식스테일 · 윈디 · 야돈 · 라프라스 · 망나뇽 · 메타몽 · 샤미드 · 쥬피썬더 · 부스터 · 거북왕 · 이상해꽃 · 갸라도스 · 뮤 · 고오스 · 또가스 · 파오리 | 치코리타 · 브케인 · 리아코 · 토게피 · 마릴 · 메리프 · 꼬리선 · 피츄 · 헤라크로스 · 무장조 · 루기아 · 블레이범 · 메가니움 · 장크로다일 · 에브이 · 블래키 · 우파 · 누오 · 전룡 · 핫삼 · 코리갑 · 세레비 · 폴리곤2 · 마기라스 |
 
-- 3세대 이후는 쓰지 않는다 (`SpeciesCatalogTest`가 검증)
-- 칠색조는 원본 본문이 46×49로 48×45 한계를 넘어, 리사이즈 없이는 넣을 수 없어 뺐다(대신 폴리곤2)
-- 한 번에 12–15마리(396→12, 450→14, 466 이상→15), 1·2세대를 고르게 섞는다
-- **구역 배치**: 원형 무대 둘레를 마릿수만큼 똑같이 나눠(450에서 25.7°) 한 마리가 한 구역을 맡고,
-  자기 구역 안에서만 목표를 골라 뛴다 → 한쪽에 몰리거나 반대쪽이 비는 일이 없다
-- **겹침 방지**: 가까워지면 서로 밀어내고(척력), 목표도 이웃과 먼 쪽을 고른다.
-  14~15마리에서도 몸이 겹치는 프레임이 5% 미만이고 평균 이웃 거리가 몸 반지름의 1.4배 이상이다(테스트로 검증)
-- **충돌 리액션**: 서로 부딫히면 법선 방향 속도를 반발 계수 0.85로 되돌려 **서로 반대 방향으로 튕기고**,
-  두 아이 모두 0.34초 동안 9px **홉**한다. 한 마리당 0.75초에 한 번까지만 뛴다
-- **키 높이 반영**: 머리가 큰 포켓몬은 위·아래 좁은 구역을 피해 좌우 구역으로 돌려 세우고,
-  한 무리에 3마리까지만 쓴다 (화면 밖으로 머리가 잘리거나 글자를 덮지 않게)
-- 18–25초마다 절반이 점프해 사라지고 새 포켓몬이 0.3–0.5초 간격으로 하나씩 들어온다.
-  나간 아이의 구역은 새로 온 아이가 그대로 이어받는다
-- 발밑 그림자, 위아래 바운스, 진행 방향 좌우 반전, 살짝 기울기, 2프레임 달리기
-- 중앙 안전 타원(시간·날짜·날씨·배터리·걸음수)과 원형 경계를 넘지 않는다 (테스트로 검증)
-- 벽에 닿으면 살짝만 튕기고 미끄러져 부드럽게 돈다
+```bash
+python3 tools/gen_assets.py sprites   # 원본 내려받기 + 스프라이트 생성
+python3 tools/gen_assets.py contact   # 54종 × 2프레임 검수 시트(docs/sprites.png)
+python3 tools/gen_assets.py weekday   # 요일 한글 글리프만 다시 생성
+python3 tools/wff_pack.py             # ★ res/drawable-nodpi 로 패킹 (이후 필수)
+```
 
-### 스프라이트 메모리 (54종 · 108장)
+## v1.3 과 달라진 점 (WFF 제약)
 
-- 시작할 때 108장(54종 × 2프레임)을 한꺼번에 읽지 않는다. `SpriteCache`가 **무대에 오른 종만**
-  그때그때 읽어 온다 (첫 화면에서 14마리 → 무대분만 로드)
-- 무리 구성이 바뀌면(`Herd.rosterVersion`) 무대에서 빠진 종의 비트맵을 즉시 `recycle`하고,
-  그래도 상한(72장)을 넘으면 가장 오래 안 쓴 것부터 캐시에서 밀어낸다 (LRU).
-  밀려난 장의 실제 `recycle`은 **다음 프레임이 시작되기 전**으로 미뤄, 그리는 도중에
-  화면에 올라가던 비트맵이 해제되는 일이 없다(`releaseEvicted`).
-- `Renderer.SharedAssets.onDestroy()`에서 글리프·스프라이트 전부 해제, `PokeRenderer.onDestroy()`에서
-  배경 비트맵 해제. `BatteryReader`는 BroadcastReceiver를 등록하지 않고 `BatteryManager` 속성만 읽어
-  해제할 리스너가 없고, 별도 `CoroutineScope`도 만들지 않는다
-- 그리기 루프에서는 `Paint`·`RectF`·`Placed`·정렬 리스트를 미리 만들어 값만 바꿔 쓴다
-  (시간·날짜·날씨·걸음수 줄 구성과 컴플리케이션 값은 1분/1초 단위로만 갱신)
-
-## 다이얼 (OLED 다크 · 메탈 베젤)
-
-- 바탕은 OLED에 가까운 거의 검정(#04060B)에, 가운데만 아주 옅은 딥 네이비로 번지는 빛
-- 크레파스 그림과 어울리도록 과하지 않게: **금·은이 번갈아 도는 가는 베젤 링** 두 줄과
-  60칸 인덱스 눈금(12·3·6·9시만 조금 길고 밝다)
-- 글자 뒤에는 아주 얇은 어두운 테를 깔아, 포켓몬이 글자 뒤로 지나가도 또렷하게 읽힌다
-- AOD는 검은 화면에 가는 베젤 링·12시 눈금·시간만 낮은 휘도로 (번인 방지)
-
-## 크레파스 글리프
-
-- 숫자 0–9: 각 **4가지 변형**(모양·기울기·비율·획 굵기·겹획이 다름)
-- 요일 한글 월화수목금토일: 각 3가지 변형.
-  76×88 캔버스에 자모를 정석 배치로 그린다 — `목`은 ㅁ·ㅗ·ㄱ을 위에서 아래로,
-  `월`은 ㅇ·ㅜ·ㅓ·ㄹ을 모두 넣고, `일`은 ㄹ을 ㅇ+ㅣ 아래에 고르게 놓는다.
-  시계 크기(날짜 줄 37px)로 줄여도 획이 붙거나 자모가 빠져 보이지 않는다
-  (`WeekdayShapeTest`가 획 배치를 픽셀로 검증)
-- 기호: 콜론, 마침표, 쉼표, 괄호, 발자국, **퍼센트(%)**, ** 도(°)**, **영하(−)** — 모두 크레파스 손글씨
-- 한 획 안에서도 굵기가 들쭉날쭉하고, 왁스 입자·종이 결이 남아 있다
-- 같은 숫자가 한 줄에 두 번 나오면(11:11, 22:22) **서로 다른 변형**을 골라
-  폰트 복붙처럼 보이지 않게 한다 (`TextComposer.pickVariants`)
-
-## 걸음수 · 날씨 · 배터리
-
-| 항목 | 출처 | 미연동일 때 |
-|---|---|---|
-| 걸음수 | `ComplicationSlot`(SHORT_TEXT, `DATA_SOURCE_STEP_COUNT`, 고정) | `4,520` 표시 |
-| 날씨 | `ComplicationSlot`(SHORT_TEXT, 사용자가 꾸미기에서 고른 날씨 앱) | 기온 없이 배터리만 표시 |
-| 배터리 | `BatteryManager.BATTERY_PROPERTY_CAPACITY` (없으면 sticky intent) | 표시하지 않음 |
-
-- 세 값 모두 시스템 글꼴이 아니라 크레파스 글리프로 직접 그린다
-- 기온은 온도대에 따라 색이 달라진다(≤0 하늘 · ≤10 민트 · ≤20 노랑 · 그 외 코랄),
-  배터리는 20% 이하일 때 코랄색으로 알린다
-- 미리보기는 항상 샘플 값(`8°`, `85%`)으로 레이아웃을 확인한다 (`face-396.png`는 `-3°`, `18%`)
+| v1.3 (WallpaperService) | v2.0 WFF |
+|---|---|
+| 12~15마리 실시간 물리(충돌·반발·홉) | WFF 에 물리 루프가 없다 → 시간 식 기반 궤도·애니메이션으로 대체 (지금 예시 4마리) |
+| 매 프레임 캔버스 렌더 | 1초/프레임 단위 식 평가, 선언형 레이아웃 |
+| 꾸미기에서 시간 색·날씨 슬롯 선택 | `UserConfiguration`·`ComplicationSlot` 으로 다시 구현해야 함 (미포함) |
+| 앱 안내 화면(MainActivity) | 없음 — 설치하면 시계 화면 목록에 바로 뜬다 |
+| assets/ 에서 PNG 로드 | `res/drawable-nodpi/` 리소스만 읽는다 |
 
 ## 저작권
 
-팬 프로젝트다. 포켓몬 이름·캐릭터와 스프라이트의 권리는 Nintendo · Creatures · GAME FREAK에
-있고, 스프라이트는 [msikma/pokesprite](https://github.com/msikma/pokesprite)(MIT) 배포본을
-쓴다. 상업적 이용·재배포는 하지 않는다. 코드는 자유롭게 참고해도 된다.
+팬 프로젝트다. 포켓몬 이름·캐릭터와 스프라이트의 권리는 Nintendo · Creatures · GAME FREAK 에 있고,
+스프라이트는 [msikma/pokesprite](https://github.com/msikma/pokesprite)(MIT) 배포본을 쓴다.
+상업적 이용·재배포는 하지 않는다. 코드는 자유롭게 참고해도 된다.

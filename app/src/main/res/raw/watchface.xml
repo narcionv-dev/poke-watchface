@@ -1,0 +1,547 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  포켓몬 러닝 — Watch Face Format(WFF) 골격 v2
+  ===========================================================================
+  · 포맷 버전: 2  (AndroidManifest 의 com.google.wear.watchface.format.version=2)
+    → Wear OS 4(API 33, 워치4) 이상에서 동작. 날씨 데이터([WEATHER.*])는 v2부터.
+  · 좌표계: 450 × 450 (실제 해상도와 무관, 기기가 알아서 늘려 그린다)
+  · 이 파일은 **1단계 골격**이다. 크레파스 시계·날짜·상태줄·걸음수·다이얼·포켓몬
+    4마리 예시까지 들어 있고, 12~15마리 무리 이동·시간대 교체·색상 스타일은
+    까바 쪽에서 이어서 확장한다. 자세한 안내: docs/WFF-SKELETON.md
+  ===========================================================================
+  화면 배치(450 기준)                     안전 타원 안쪽에 글자가 들어간다
+  ┌──────── 원형 무대 (r=213) ────────┐
+       12.10 (목)   ← 날짜·요일  baseline 148.5
+         12:35      ← 큰 시간    baseline 249.3
+       8°  85%      ← 날씨·배터리 baseline 291.6
+       👣 4,520     ← 걸음수     baseline 332.1
+    포켓몬은 무대 둘레를 도는 예시 4마리
+  └────────────────────────────────────┘
+-->
+<WatchFace width="450" height="450" clipShape="CIRCLE">
+  <Metadata key="CLOCK_TYPE" value="DIGITAL"/>
+  <Metadata key="PREVIEW_TIME" value="10:08:30"/>
+  <Metadata key="STEP_GOAL" value="6000"/>
+
+  <!-- =====================================================================
+       크레파스 비트맵 폰트
+       글리프 PNG 는 tools/wff_pack.py 가 97px 높이·baseline 84px 상자로 맞춰
+       res/drawable-nodpi/ 에 넣는다. Character 의 width/height 는 그 상자 크기이고,
+       쓰는 쪽(<BitmapFont size="…">)의 size 가 곧 글자 상자 높이(px)다.
+         날짜 43 · 시간 95 · 상태줄 26 · 걸음수 32
+       다른 변형 글리프(glyph_0_v1 …)는 지금 폰트에 넣지 않았다 — 자리마다 다른
+       손글씨를 쓰고 싶으면 font_alt 같은 BitmapFont 를 하나 더 만들어 쓴다.
+       ===================================================================== -->
+  <BitmapFonts>
+    <BitmapFont name="crayon">
+      <Character name="0" resource="glyph_0_v0" width="51" height="97"/>
+      <Character name="1" resource="glyph_1_v0" width="24" height="97"/>
+      <Character name="2" resource="glyph_2_v0" width="53" height="97"/>
+      <Character name="3" resource="glyph_3_v0" width="46" height="97"/>
+      <Character name="4" resource="glyph_4_v0" width="47" height="97"/>
+      <Character name="5" resource="glyph_5_v0" width="49" height="97"/>
+      <Character name="6" resource="glyph_6_v0" width="48" height="97"/>
+      <Character name="7" resource="glyph_7_v0" width="48" height="97"/>
+      <Character name="8" resource="glyph_8_v0" width="48" height="97"/>
+      <Character name="9" resource="glyph_9_v0" width="50" height="97"/>
+      <Character name=":" resource="glyph_colon_v0" width="34" height="97"/>
+      <Character name="." resource="glyph_dot_v0" width="27" height="97"/>
+      <Character name="," resource="glyph_comma_v0" width="26" height="97"/>
+      <Character name="(" resource="glyph_lparen_v0" width="29" height="97"/>
+      <Character name=")" resource="glyph_rparen_v0" width="29" height="97"/>
+      <Character name="%" resource="glyph_pct_v0" width="57" height="97"/>
+      <Character name="°" resource="glyph_deg_v0" width="44" height="97"/>
+      <Character name="-" resource="glyph_minus_v0" width="42" height="97"/>
+      <Character name=" " resource="glyph_space" width="14" height="97"/>
+      <Character name="월" resource="glyph_wd_mon_v0" width="72" height="97"/>
+      <Character name="화" resource="glyph_wd_tue_v0" width="76" height="97"/>
+      <Character name="수" resource="glyph_wd_wed_v0" width="76" height="97"/>
+      <Character name="목" resource="glyph_wd_thu_v0" width="72" height="97"/>
+      <Character name="금" resource="glyph_wd_fri_v0" width="70" height="97"/>
+      <Character name="토" resource="glyph_wd_sat_v0" width="76" height="97"/>
+      <Character name="일" resource="glyph_wd_sun_v0" width="76" height="97"/>
+    </BitmapFont>
+  </BitmapFonts>
+
+  <Scene backgroundColor="#ff04060b">
+
+    <!-- ================================================================
+         1) OLED 다크 다이얼 — 가운데만 아주 옅은 딥 네이비로 번지는 빛
+         ================================================================ -->
+    <PartDraw x="0" y="0" width="450" height="450">
+      <Ellipse x="0" y="0" width="450" height="450">
+        <Fill color="#ff04060b">
+          <RadialGradient centerX="225" centerY="225" radius="235"
+                          colors="#ff121c31 #ff0a0f1b #ff05080f #ff03050a"
+                          positions="0 0.52 0.86 1"/>
+        </Fill>
+      </Ellipse>
+    </PartDraw>
+
+    <!-- 금·은이 번갈아 도는 베젤 링 두 줄 (r=216 / r=210.2) -->
+    <PartDraw x="0" y="0" width="450" height="450" alpha="200">
+      <Ellipse x="9" y="9" width="432" height="432">
+        <Stroke thickness="1.9" color="#ffffffff">
+          <SweepGradient centerX="216" centerY="216" startAngle="0" endAngle="360"
+                         colors="#fff7eccc #ffbfcbd9 #ffe2c68d #ffa7b4c6 #fff7eccc"
+                         positions="0 0.25 0.5 0.75 1"/>
+        </Stroke>
+      </Ellipse>
+    </PartDraw>
+    <PartDraw x="0" y="0" width="450" height="450" alpha="150">
+      <Ellipse x="9" y="9" width="432" height="432">
+        <Stroke thickness="1.6" color="#ffffffff">
+          <SweepGradient centerX="216" centerY="216" startAngle="0" endAngle="360"
+                         colors="#ffbfcbd9 #ffe2c68d #fff7eccc #ffa7b4c6 #ffbfcbd9"
+                         positions="0 0.25 0.5 0.75 1"/>
+        </Stroke>
+      </Ellipse>
+    </PartDraw>
+    <PartDraw x="0" y="0" width="450" height="450">
+      <Ellipse x="14.8" y="14.8" width="420.4" height="420.4">
+        <Stroke thickness="0.63" color="#66bfcbd9"/>
+      </Ellipse>
+    </PartDraw>
+
+    <!-- 60칸 인덱스 눈금 — 5분마다(12·3·6·9시 포함) 조금 길고 밝다.
+         한 칸 = PartDraw 450×450 안의 세로 선 + angle 회전(중심 225,225) -->
+    <Group name="index_ticks" x="0" y="0" width="450" height="450">
+      <Variant mode="AMBIENT" target="alpha" value="120"/>
+      <PartDraw x="0" y="0" width="450" height="450" angle="0">
+        <Line startX="225" startY="11.03" endX="225" endY="19.58">
+          <Stroke thickness="1.4" color="#a8e8d2a0" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="6">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="12">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="18">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="24">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="30">
+        <Line startX="225" startY="11.03" endX="225" endY="19.58">
+          <Stroke thickness="1.4" color="#a8e8d2a0" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="36">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="42">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="48">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="54">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="60">
+        <Line startX="225" startY="11.03" endX="225" endY="19.58">
+          <Stroke thickness="1.4" color="#a8e8d2a0" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="66">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="72">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="78">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="84">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="90">
+        <Line startX="225" startY="11.03" endX="225" endY="19.58">
+          <Stroke thickness="1.4" color="#a8e8d2a0" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="96">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="102">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="108">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="114">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="120">
+        <Line startX="225" startY="11.03" endX="225" endY="19.58">
+          <Stroke thickness="1.4" color="#a8e8d2a0" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="126">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="132">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="138">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="144">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="150">
+        <Line startX="225" startY="11.03" endX="225" endY="19.58">
+          <Stroke thickness="1.4" color="#a8e8d2a0" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="156">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="162">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="168">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="174">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="180">
+        <Line startX="225" startY="11.03" endX="225" endY="19.58">
+          <Stroke thickness="1.4" color="#a8e8d2a0" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="186">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="192">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="198">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="204">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="210">
+        <Line startX="225" startY="11.03" endX="225" endY="19.58">
+          <Stroke thickness="1.4" color="#a8e8d2a0" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="216">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="222">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="228">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="234">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="240">
+        <Line startX="225" startY="11.03" endX="225" endY="19.58">
+          <Stroke thickness="1.4" color="#a8e8d2a0" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="246">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="252">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="258">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="264">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="270">
+        <Line startX="225" startY="11.03" endX="225" endY="19.58">
+          <Stroke thickness="1.4" color="#a8e8d2a0" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="276">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="282">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="288">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="294">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="300">
+        <Line startX="225" startY="11.03" endX="225" endY="19.58">
+          <Stroke thickness="1.4" color="#a8e8d2a0" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="306">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="312">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="318">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="324">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="330">
+        <Line startX="225" startY="11.03" endX="225" endY="19.58">
+          <Stroke thickness="1.4" color="#a8e8d2a0" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="336">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="342">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="348">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+      <PartDraw x="0" y="0" width="450" height="450" angle="354">
+        <Line startX="225" startY="11.03" endX="225" endY="14.83">
+          <Stroke thickness="0.75" color="#42c6b284" cap="ROUND"/>
+        </Line>
+      </PartDraw>
+    </Group>
+
+    <!-- ================================================================
+         2) 포켓몬 무대 — 2프레임 도트(SequenceImages)가 도는 예시 4마리
+         · 실시간 물리(충돌·반발)는 WFF 로 옮길 수 없다. 여기서는 시간 식
+           ([SECOND_MILLISECOND])으로 원 궤도를 그린다.
+         · 12~15마리 배치·교체는 까바 쪽에서 이 패턴을 복제해 확장한다.
+           (한 마리 추가 = PartAnimatedImage 한 덩어리 + Transform 두 줄)
+         ================================================================ -->
+    <Group name="pokemon_stage" x="0" y="0" width="450" height="450">
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+
+      <!-- 피카츄 — 반지름 170, 0° -->
+      <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_pikachu">
+        <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+        <SequenceImages frameRate="4">
+          <Image resource="spr_pikachu_0"/>
+          <Image resource="spr_pikachu_1"/>
+        </SequenceImages>
+        <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND]))"/>
+        <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND]))"/>
+      </PartAnimatedImage>
+
+      <!-- 이상해씨 — 반지름 170, 120° -->
+      <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_bulbasaur">
+        <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+        <SequenceImages frameRate="4">
+          <Image resource="spr_bulbasaur_0"/>
+          <Image resource="spr_bulbasaur_1"/>
+        </SequenceImages>
+        <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 120))"/>
+        <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 120))"/>
+      </PartAnimatedImage>
+
+      <!-- 파이리 — 반지름 170, 240° -->
+      <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_charmander">
+        <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+        <SequenceImages frameRate="4">
+          <Image resource="spr_charmander_0"/>
+          <Image resource="spr_charmander_1"/>
+        </SequenceImages>
+        <Transform target="x" value="225 + 170 * sin(rad(6 * [SECOND_MILLISECOND] + 240))"/>
+        <Transform target="y" value="225 - 170 * cos(rad(6 * [SECOND_MILLISECOND] + 240))"/>
+      </PartAnimatedImage>
+
+      <!-- 이브이 — 반지름 165, 60° (살짝 안쪽 궤도 — 궤도를 여러 개 두는 예시) -->
+      <PartAnimatedImage x="184" y="14" width="82" height="82" name="poke_eevee">
+        <AnimationController play="ON_VISIBLE" repeat="TRUE"/>
+        <SequenceImages frameRate="4">
+          <Image resource="spr_eevee_0"/>
+          <Image resource="spr_eevee_1"/>
+        </SequenceImages>
+        <Transform target="x" value="225 + 165 * sin(rad(6 * [SECOND_MILLISECOND] + 60))"/>
+        <Transform target="y" value="225 - 165 * cos(rad(6 * [SECOND_MILLISECOND] + 60))"/>
+      </PartAnimatedImage>
+    </Group>
+
+    <!-- ================================================================
+         3) 글자 — 날짜·요일 / 시간 / 날씨·배터리 / 걸음수
+         AOD 에서는 아래 묶음을 통째로 숨기고(alpha 0) 시간만 낮은 휘도로 남긴다.
+         ================================================================ -->
+    <Group name="text_layer" x="0" y="0" width="450" height="450">
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+
+      <!-- 날짜·요일: 12.10 (목) -->
+      <PartText x="0" y="111" width="450" height="43">
+        <Text align="CENTER">
+          <BitmapFont family="crayon" size="43" color="#fff7eccc">
+            <Template>%s.%s (%s)
+              <Parameter expression="[MONTH]"/>
+              <Parameter expression="[DAY]"/>
+              <Parameter expression="[DAY_OF_WEEK_S]"/>
+            </Template>
+          </BitmapFont>
+        </Text>
+      </PartText>
+
+      <!-- 날씨 · 배터리: 8°  85%  (날씨가 없으면 배터리만) -->
+      <Condition>
+        <Expressions>
+          <Expression name="weather_ready"><![CDATA[[WEATHER.IS_AVAILABLE]]]></Expression>
+        </Expressions>
+        <Compare expression="weather_ready">
+          <PartText x="0" y="269" width="450" height="26">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="26" color="#ffe8dcc0">
+                <Template>%s°  %s%%
+                  <Parameter expression='numberFormat("#", [WEATHER.TEMPERATURE])'/>
+                  <Parameter expression='numberFormat("#", [BATTERY_PERCENT])'/>
+                </Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+        </Compare>
+        <Default>
+          <PartText x="0" y="269" width="450" height="26">
+            <Text align="CENTER">
+              <BitmapFont family="crayon" size="26" color="#ffe8dcc0">
+                <Template>%s%%
+                  <Parameter expression='numberFormat("#", [BATTERY_PERCENT])'/>
+                </Template>
+              </BitmapFont>
+            </Text>
+          </PartText>
+        </Default>
+      </Condition>
+
+      <!-- 걸음수: 👣 4,520  (발자국은 글자가 아니라 아이콘이라 PartImage) -->
+      <PartImage x="171" y="297" width="28" height="39">
+        <Image resource="glyph_foot_0"/>
+      </PartImage>
+      <PartText x="205" y="304" width="180" height="32">
+        <Text align="START">
+          <BitmapFont family="crayon" size="32" color="#ffe8dcc0">
+            <Template>%s
+              <Parameter expression='numberFormat("#,###", [STEP_COUNT])'/>
+            </Template>
+          </BitmapFont>
+        </Text>
+      </PartText>
+    </Group>
+
+    <!-- ================================================================
+         4) 시간 — 크레파스 큰 숫자. 대화면용(alpha 255)과 AOD용(낮은 휘도) 두 벌.
+         시간 형식은 반드시 소문자 hh:mm (WFF timeFormat 규칙), 24시간제 고정.
+         ================================================================ -->
+    <DigitalClock x="0" y="167" width="450" height="95">
+      <TimeText x="0" y="0" width="450" height="95" format="hh:mm" hourFormat="24" align="CENTER">
+        <Variant mode="AMBIENT" target="alpha" value="0"/>
+        <BitmapFont family="crayon" size="95" color="#fff6e0"/>
+      </TimeText>
+      <TimeText x="0" y="0" width="450" height="95" format="hh:mm" hourFormat="24" align="CENTER" alpha="0">
+        <Variant mode="AMBIENT" target="alpha" value="255"/>
+        <BitmapFont family="crayon" size="95" color="#ff9c8f78"/>
+      </TimeText>
+    </DigitalClock>
+  </Scene>
+</WatchFace>
