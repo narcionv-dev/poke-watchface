@@ -370,12 +370,12 @@ def main() -> None:
     render(os.path.join(OUT_DIR, "face-646.png"), hour=6, minute=46, seconds=rest_seconds(),
            colors=CRAYON).save(os.path.join(OUT_DOWNLOADS, "poke-watchface-v2.3-646.png"))
     frames = []
-    for i in range(gen.HERD_SECONDS * 8):
-        t = 8.0 + i / 8.0
+    for i in range(8 * 10):
+        t = 8.0 + i / 10.0          # 46분 8~16초 — 무리 하나가 그대로 머무는 구간
         img = draw_face(hour=6, minute=46, seconds=t, colors=CRAYON)
         frames.append(img.convert("RGB").convert("P", palette=Image.ADAPTIVE, colors=256))
     gif = os.path.join(OUT_DOWNLOADS, "poke-watchface-v2.3-motion.gif")
-    frames[0].save(gif, save_all=True, append_images=frames[1:], duration=125, loop=0,
+    frames[0].save(gif, save_all=True, append_images=frames[1:], duration=100, loop=0,
                    optimize=True)
     print("saved:", os.path.relpath(OUT_RES, ROOT))
 
