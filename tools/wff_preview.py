@@ -203,10 +203,15 @@ def draw_time(img: Image.Image, hour: int, minute: int, colors: list[str],
 
     if hour24:
         return
-    # 오전/오후 배지 — watchface.xml 의 ampm 파트와 같은 자리(시간 오른쪽 위, size 33)
-    left = C + time_width(hour, minute, hour24) / 2 + gen.AMPM_GAP
+    # 오전/오후 배지 — watchface.xml 의 ampm 파트와 같은 자리(시간 오른쪽 위, size 33)이고
+    # 마지막 자리(분 일)와 같은 WOBBLE[4] 식을 타서 함께 위아래로 움직인다.
+    bax, bay, _, bfx, bfy, bph = gen.WOBBLE[4]
+    bt = seconds % 60
+    bdx = bax * math.sin(math.radians(bfx * bt + bph))
+    bdy = bay * math.sin(math.radians(bfy * bt + bph + 33))
+    left = C + time_width(hour, minute, hour24) / 2 + gen.AMPM_GAP + bdx
     draw_text(img, "AM" if hour < 12 else "PM", gen.AMPM_SIZE,
-              gen.AMPM_Y + 84 * gen.AMPM_SIZE / 97, gen.AMPM_COLOR,
+              gen.AMPM_Y + 84 * gen.AMPM_SIZE / 97 + bdy, gen.AMPM_COLOR,
               left=left, shadow=gen.AMPM_SHADOW, shadow_color=AMPM_SHADOW_INK)
 
 
@@ -295,9 +300,19 @@ def render(path: str, *, hour: int = 12, minute: int = 35, seconds: float = 30.0
     return out
 
 
+def rest_seconds() -> float:
+    """숫자가 진폭 가운데(제자리)에 가장 가까운 순간 — 목록 미리보기용.
+
+    2.2.3 부터 숫자가 위아래로 ±12px 씩 움직여서, 아무 때나 찍은 정지 그림은 숫자가
+    치우쳐 보인다. 흔들림 식 그대로 60초를 훑어 가장 고른 순간을 골라 쓴다.
+    """
+    return min((sum(abs(w[1] * math.sin(math.radians(w[4] * i / 100 + w[5] + 33)))
+                    for w in gen.WOBBLE), i / 100) for i in range(6000))[1]
+
+
 def main() -> None:
     os.makedirs(OUT_DIR, exist_ok=True)
-    crayon = render(OUT_RES, colors=CRAYON)
+    crayon = render(OUT_RES, colors=CRAYON, seconds=rest_seconds())
     crayon.save(OUT_DOC)
     crayon.save(os.path.join(OUT_DIR, "face-crayon.png"))
     # 2.2.2 기본값 — 12시간제(앞자리 0 생략) + 오른쪽 위 AM/PM. 예: 8:32 PM

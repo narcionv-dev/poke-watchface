@@ -257,6 +257,72 @@ def overlap_area(a, b) -> float:
     return w * h if w > 0 and h > 0 else 0.0
 
 
+# ------------------------------------------------------------- 시간 숫자 흔들림
+_GINK: dict[tuple[str, float], tuple[float, float, float, float]] = {}
+
+
+def glyph_ink(ch: str, size: float):
+    """글리프 잉크 상자 (글자 상자 좌상단 기준) — size 로 키운 뒤의 값."""
+    key = (ch, round(size, 2))
+    if key not in _GINK:
+        from PIL import Image
+        name = "glyph_colon_v0" if ch == ":" else f"glyph_{ch}_v0"
+        im = Image.open(os.path.join(DRAWABLE, name + ".png")).convert("RGBA")
+        left, top, right, bottom = im.getchannel("A").getbbox()
+        k = size / 97.0                     # 글리프 PNG 는 97 상자
+        _GINK[key] = (left * k, top * k, (right - left) * k, (bottom - top) * k)
+    return _GINK[key]
+
+
+def check_time_wobble(problems: list[str]) -> tuple[float, str, float, str]:
+    """시간 숫자가 위아래로 크게 흔들려도 날짜·하단 두 줄과 겹치지 않는가.
+
+    2.2.3 에서 y 진폭을 1.6~2.4px → 11~12.6px 로 올렸다. 자리마다 WOBBLE 식 그대로
+    0.05초 간격으로 60초를 흘려보내며 (기울기까지 넣은) 잉크 끝이 날짜 잉크 바닥과
+    날씨·걸음수 줄 잉크 위에서 얼마나 떨어지는지 잰다. 0px 미만이면 겹친 것이다.
+    """
+    # 흔들리지 않는 이웃 — 날짜 한 줄, 하단 두 줄 (글자 상자 → 잉크 상자)
+    rects = {name: (x, y, w, h) for name, x, y, w, h in GEN.text_rects()}
+    def ink_box(name: str):
+        x, y, w, h = rects[name]
+        _, top, _, high = glyph_ink("8", h)      # 숫자 잉크는 상자 안 2/97~89/97
+        return x, y + top, w, high
+
+    date = ink_box("date")
+    date_bottom = date[1] + date[3]
+    info_top = min(ink_box("status")[1], ink_box("steps")[1])
+
+    worst_up = (1e9, "", 0.0)       # (여유, 자리, 시각)
+    worst_down = (1e9, "", 0.0)
+    for k, (ax, ay, aa, fx, fy, ph) in enumerate(GEN.WOBBLE):
+        if not (10.0 <= ay <= 13.0):
+            problems.append(f"시간 {k}번 자리 y 진폭 {ay}px — 10~13px 밖이다")
+        if ax > 1.5 or abs(aa) > 3.0:
+            problems.append(f"시간 {k}번 자리 x·angle 이 너무 크다: {ax}px · {aa}°")
+        # 그 자리에 올 수 있는 글리프 전부(깊은 0·3·9, 높은 3, 얇은 1 …)
+        glyphs = ["0", "3", "9"] if k != 2 else [":"]
+        for ch in glyphs:
+            _, top, w, high = glyph_ink(ch, GEN.TIME_SIZE)
+            for i in range(1200):                       # 60초 · 0.05초 간격
+                t = i * 0.05
+                dy = ay * math.sin(math.radians(fy * t + ph + 33))
+                ang = aa * math.sin(math.radians((fx + 18) * t + ph + 11))
+                a = math.radians(ang)
+                drot = (w * abs(math.sin(a)) + high * abs(math.cos(a))) - high
+                up = GEN.TIME_Y + top + dy - drot / 2 - date_bottom
+                down = info_top - (GEN.TIME_Y + top + high + dy + drot / 2)
+                if up < worst_up[0]:
+                    worst_up = (up, f"{k}번 자리 {ch}", t)
+                if down < worst_down[0]:
+                    worst_down = (down, f"{k}번 자리 {ch}", t)
+    if worst_up[0] < 0.0:
+        problems.append(f"시간 숫자가 날짜와 겹친다: {worst_up[1]} @{worst_up[2]:.2f}s")
+    if worst_down[0] < 0.0:
+        problems.append(f"시간 숫자가 날씨·걸음수 줄과 겹친다: {worst_down[1]} @{worst_down[2]:.2f}s")
+    return worst_up[0], worst_up[1], worst_down[0], worst_down[1]
+
+
+
 # ------------------------------------------------------------------ 검사
 def expected() -> tuple[int, tuple[int, ...]]:
     """wff_gen 이 만들 무리 수·무리 크기 (같은 저장소의 생성기 설정)."""
@@ -415,6 +481,9 @@ def check() -> int:
           f"(최소 {min_radius[1]} · 최대 {max_radius[1]}) · "
           f"글자까지 최소 {min_text_gap[0]:.1f}px ({min_text_gap[1]} ↔ {min_text_gap[2]}) · "
           f"한 걸음 최대 {max_step[0]:.2f}px · 가장자리 여유 {225 - max_radius[0] - HALF:.1f}px")
+    up, up_part, down, _ = check_time_wobble(problems)
+    print(f"시간 숫자 흔들림 — 날짜까지 최소 {up:.1f}px · 날씨·걸음수 줄까지 최소 {down:.1f}px "
+          f"(가장 좁은 순간: {up_part})")
     for h in sorted(overlap):
         s = overlap[h]
         longest = max((v[1] for v in s["runs"].values()), default=0.0)
