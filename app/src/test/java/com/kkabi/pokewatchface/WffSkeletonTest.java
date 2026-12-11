@@ -36,6 +36,9 @@ import org.w3c.dom.NodeList;
  *
  * <p>2.2.2 (versionCode 10) — 84px 스프라이트 · 12시간제 기본(앞자리 0 생략 · 오른쪽 위 AM/PM) ·
  * 꾸미기 '24시간제' 토글을 검사한다.
+ *
+ * <p>2.2.3 (versionCode 11) — 시간 숫자가 위아래로 크게(진폭 11~12.6px · 왕복 22~25px) 움직이고,
+ * 그만큼 하단 날씨·걸음수 줄이 6px 내려가 숫자와 겹치지 않는지 검사한다.
  */
 public class WffSkeletonTest {
 
@@ -511,6 +514,43 @@ public class WffSkeletonTest {
             formats.add(timeText.getAttribute("hourFormat"));
         }
         assertEquals("AOD 는 12시간제와 24시간제를 모두 갖는다", "12 24", String.join(" ", formats));
+    }
+
+    @Test
+    public void timeDigitsBounceUpAndDownBoldly() throws Exception {
+        // 2.2.3 — 까바 요청 "글씨 더 크게 움직이게 해줘 위아래로"(숫자).
+        // 자리마다 y 진폭이 10~13px (한 자리가 위아래로 20~26px) 이고, x·기울기는 예전처럼 조용하다.
+        Document doc = parse(WATCHFACE);
+        double maxAy = 0;
+        for (String name : new String[]{"digit_h1", "digit_h2", "colon", "digit_m1", "digit_m2", "ampm"}) {
+            Element part = partByName(doc, name);
+            String y = transform(part, "y");
+            Matcher ay = Pattern.compile("\\+ ([0-9.]+) \\* sin\\(rad\\(").matcher(y);
+            assertTrue(name + " y 흔들림 식을 못 읽었다: " + y, ay.find());
+            double amp = Double.parseDouble(ay.group(1));
+            assertTrue(name + " 위아래 진폭이 작다: " + amp, amp >= 10.0 && amp <= 13.0);
+            maxAy = Math.max(maxAy, amp);
+
+            String x = transform(part, "x");
+            Matcher ax = Pattern.compile("\\+ ([0-9.]+) \\* sin\\(rad\\(").matcher(x);
+            assertTrue(name + " x 흔들림 식을 못 읽었다: " + x, ax.find());
+            assertTrue(name + " 좌우로 너무 많이 움직인다", Double.parseDouble(ax.group(1)) <= 1.5);
+        }
+
+        // 숫자가 아래로 내려와도 하단 두 줄(26px)의 잉크 위와 겹치지 않아야 한다.
+        // 글리프 잉크는 97 상자 중 89 까지 → 110px 숫자의 잉크 바닥은 172 + 110*89/97 ≈ 272.9
+        double inkBottom = 172 + 110 * 89.0 / 97.0;
+        int infoTop = Integer.MAX_VALUE;
+        NodeList all = doc.getElementsByTagName("PartText");
+        for (int i = 0; i < all.getLength(); i++) {
+            Element el = (Element) all.item(i);
+            if ("26".equals(el.getAttribute("height"))) {
+                infoTop = Math.min(infoTop, Integer.parseInt(el.getAttribute("y")));
+            }
+        }
+        assertTrue("하단 정보 줄을 찾지 못했다", infoTop != Integer.MAX_VALUE);
+        assertTrue("숫자가 날씨·걸음수 줄과 겹친다: " + (infoTop - inkBottom - maxAy) + "px",
+                inkBottom + maxAy + 1.0 <= infoTop);
     }
 
     @Test
