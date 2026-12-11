@@ -214,5 +214,173 @@
  "tyranitar": {
   "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/tyranitar.png",
   "sha256": "8ecaeb59a1cc463c46e2d74339943a983a13c3dab0d0dd86ef6bf7cd2c357ea5"
+ },
+ "raichu": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/raichu.png",
+  "sha256": "bdc7c0925b86da42bcb3b054307452cebb9d92628b58de6ccf0ecd5019be3fcb"
+ },
+ "clefairy": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/clefairy.png",
+  "sha256": "4cb74da38f8ee28096326bc80b434328bc8b13922d0a2e2304c4fe2a1cd9ddb7"
+ },
+ "ninetales": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/ninetales.png",
+  "sha256": "cfe49ede596e05abff16ef9ecfece5b711a5094fd7287e3d94d674233cf9b0af"
+ },
+ "growlithe": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/growlithe.png",
+  "sha256": "1d14fe0eba1eee042088055adab744fc8f5eeaca5610d6b7d2141de08799e5c1"
+ },
+ "zubat": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/zubat.png",
+  "sha256": "8907dbdc250a86cdf9e3fe81f7ee3f125520840999f6e0bb4478fafedde0b41a"
+ },
+ "alakazam": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/alakazam.png",
+  "sha256": "c2e4765e82e58075779982ee1f12e4f6e6dbd05f3b63c45af14adda043888b41"
+ },
+ "machamp": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/machamp.png",
+  "sha256": "7dfafbc23a0c9528d39d007259aad6fd4e280f4270631fc9716bb2dbb5ee95f0"
+ },
+ "haunter": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/haunter.png",
+  "sha256": "ec8b0345a7d23deee79013e1c28b0354a68aee1edc961af53474b4d0f122650d"
+ },
+ "onix": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/onix.png",
+  "sha256": "6f269f868afb16be581ccda6bdb722679a0c5aa053e1b1a6a0631b5cb0fce9ff"
+ },
+ "hitmonlee": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/hitmonlee.png",
+  "sha256": "426230a8d305b3778b308acd09790a955e12678cf8bff1eb01365dd3e7a5d3a0"
+ },
+ "chansey": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/chansey.png",
+  "sha256": "7020b35f99a3ee14d03e41f2b6ca697a589b747d9fd6c8f2c0abf5ac0a76b6c5"
+ },
+ "kangaskhan": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/kangaskhan.png",
+  "sha256": "7c49ed534a3fe35b390bf66989b703cac33c7f2775d230ef0f4d5651e10b1bf4"
+ },
+ "scyther": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/scyther.png",
+  "sha256": "1a22434a5beb711ee1f2c6f02414c086e582ec60e78999e4612d4bcc0c3e4ef2"
+ },
+ "electabuzz": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/electabuzz.png",
+  "sha256": "16ef431a73ce4439eb4775989253625bd7a5ea502edecae674df8a8cf18684e7"
+ },
+ "magmar": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/magmar.png",
+  "sha256": "35bc0012f8ae5c5187e154542f6f3154290e518c99c24734e6d831986de4d5f4"
+ },
+ "tauros": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/tauros.png",
+  "sha256": "7e1604fa1477f83159533383fc4affc3d1c9ccad58bd17cd0cea48c656ada28b"
+ },
+ "aerodactyl": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/aerodactyl.png",
+  "sha256": "4dd980cad6f90a3a893578f2a08a8a6a518156b2594dd9cdea2bdad6d43ab174"
+ },
+ "zapdos": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/zapdos.png",
+  "sha256": "1770827b4b274a4b3ad1611faa2ed900b1c32a9cdf8baddee81fa9067c8e5088"
+ },
+ "moltres": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/moltres.png",
+  "sha256": "10788de43636b3cb4674c7674b596c4b9136542ef44dfff3bbbd870c2252109b"
+ },
+ "dratini": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/dratini.png",
+  "sha256": "84a2ba8e3fe9b11314e64ec3e61e3e2cd25e0897201c2fb2851efa6fe175e6c2"
+ },
+ "dragonair": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/dragonair.png",
+  "sha256": "1803e854e20db19fab7338d641bcfd9f8dab3fc797dd138813e53b90b3ac8122"
+ },
+ "porygon": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/porygon.png",
+  "sha256": "542d9e3df64c162b4859eaed044d10354d8a87ff5000abe6d884cb4667212a11"
+ },
+ "starmie": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/starmie.png",
+  "sha256": "be6766bed2ffefe0da26fd13125c4527f4146203afd8f22b34dac2f4be2de771"
+ },
+ "mr_mime": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/mr-mime.png",
+  "sha256": "9edc0fe4e275e99b82ef098681ca5614ef9f6bdd84cc871e53310e8fba1ba9af"
+ },
+ "crobat": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/crobat.png",
+  "sha256": "cb030213ef97cd581e0a5cb22fb0e851e829ed23979da9016359ada66fce35f8"
+ },
+ "togetic": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/togetic.png",
+  "sha256": "5f24120df94481833613a218d7f8f768d77bd764ad4e0ee4301bad1c8bd7a947"
+ },
+ "bellossom": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/bellossom.png",
+  "sha256": "ddaf582876d843e9d4347c5c7fdd76cc93555c39fb309e765484049eb18be70d"
+ },
+ "murkrow": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/murkrow.png",
+  "sha256": "1b76c17ae6b8226d688b9a813fd0beed9383d26cfe6aef34b26712e999f11b79"
+ },
+ "slowking": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/slowking.png",
+  "sha256": "14bfbd69471ba3ec0489dcc2935aa0490f4c4204483cb31a62a00fc02fc48032"
+ },
+ "misdreavus": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/misdreavus.png",
+  "sha256": "33a3b53819613d92b6168e68aae193b31eaa27b930bf0b45d1794aa48d36f7f7"
+ },
+ "wobbuffet": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/wobbuffet.png",
+  "sha256": "4de56676c1f6d96b3f04202e795f3cd1222f8076e3989f68490403841ba8edce"
+ },
+ "gligar": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/gligar.png",
+  "sha256": "1293247507c67321ad1e25c3e8fdcbfe0c240b0221feb1be21b1d2f0d550347d"
+ },
+ "teddiursa": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/teddiursa.png",
+  "sha256": "b6a1511be0efa808bea7c1c9d902ad021091ed38722a85698304d4ca7d3d7782"
+ },
+ "ursaring": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/ursaring.png",
+  "sha256": "5853c86ce70eb2e58e0c61ec120a0989009a31ab000156c0d38648200547513b"
+ },
+ "houndoom": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/houndoom.png",
+  "sha256": "b5f41e22656e91f0a891401ae9b8495afb11d44044f7b096c7150d488113abab"
+ },
+ "kingdra": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/kingdra.png",
+  "sha256": "c57cd57420f53c921ba7ed1f88ef0963e69ffca205f8aa89bfb5524e4cca85ed"
+ },
+ "miltank": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/miltank.png",
+  "sha256": "adaf40b617616cb1fdea128e36e4416a1dce7ae6ec2e681daeec5dd10de927bb"
+ },
+ "blissey": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/blissey.png",
+  "sha256": "c6bb04aab108b97391ab2881b8eb0b192d201ac7bdbcf683d719396bd0c65a1c"
+ },
+ "sudowoodo": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/sudowoodo.png",
+  "sha256": "f55e2d25ae1830177d36bb3d5b2aaafb59c37a336902768236a644212c42547e"
+ },
+ "raikou": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/raikou.png",
+  "sha256": "9a39c46eb7bae75084809cd1c6e34e6b6c544c3153b1f40081e6f21c41082f00"
+ },
+ "entei": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/entei.png",
+  "sha256": "4ef19ff06fc1efe2e1a1219534c01bd96d3b8bbf0f124a4ddbab593b99fa7945"
+ },
+ "suicune": {
+  "source": "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/suicune.png",
+  "sha256": "553766642bcb4efa4db8d4b6cab7edb54c3742e181c4887df07532ebf44093e4"
  }
 }

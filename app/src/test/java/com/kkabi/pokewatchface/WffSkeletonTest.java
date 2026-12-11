@@ -39,6 +39,10 @@ import org.w3c.dom.NodeList;
  *
  * <p>2.2.3 (versionCode 11) — 시간 숫자가 위아래로 크게(진폭 11~12.6px · 왕복 22~25px) 움직이고,
  * 그만큼 하단 날씨·걸음수 줄이 6px 내려가 숫자와 겹치지 않는지 검사한다.
+ *
+ * <p>2.3.0 (versionCode 12) — 포켓몬을 54종에서 96종으로 늘리고, 무리를 다섯(10~11마리)에서
+ * 여섯(16마리씩)으로 바꿨다. 반지름 밴드는 126~183px, 스프라이트는 84px 그대로다.
+ * 6 의 배(아래 동그라미)가 끊겨 보이던 글리프도 닫은 뒤 다시 구웠다.
  */
 public class WffSkeletonTest {
 
@@ -115,10 +119,10 @@ public class WffSkeletonTest {
 
     @Test
     public void everyBitmapFontCharacterHasSprites() {
-        // 1·2세대 54종 × 2프레임 = 108장이 모두 들어 있어야 까바 쪽에서 마릿수를 늘릴 수 있다.
+        // 1·2세대 96종 × 2프레임 = 192장이 모두 들어 있어야 까바 쪽에서 마릿수를 늘릴 수 있다.
         File[] files = new File(RES, "drawable-nodpi").listFiles((dir, name) -> name.startsWith("spr_"));
-        assertTrue("포켓몬 스프라이트가 108장보다 적다: " + (files == null ? 0 : files.length),
-                files != null && files.length >= 108);
+        assertTrue("포켓몬 스프라이트가 192장보다 적다: " + (files == null ? 0 : files.length),
+                files != null && files.length >= 192);
     }
 
 
@@ -146,27 +150,26 @@ public class WffSkeletonTest {
     }
 
     @Test
-    public void stageHasFiveHerdsOfTenToEleven() throws Exception {
+    public void stageHasSixHerdsOfSixteen() throws Exception {
         Document doc = parse(WATCHFACE);
         Element stage = group(doc, "pokemon_stage");
         assertNotNull("pokemon_stage 묶음이 있어야 한다", stage);
         List<Element> conditions = children(stage, "Condition");
         assertEquals(1, conditions.size());
         List<Element> compares = children(conditions.get(0), "Compare");
-        assertEquals("무리 다섯 개(16초씩 교대)를 기대한다", 5, compares.size());
+        assertEquals("무리 여섯 개(16초씩 교대)를 기대한다", 6, compares.size());
 
         Set<String> all = new TreeSet<>();
         for (Element compare : compares) {
             Element herd = children(compare, "Group").get(0);
             List<Element> parts = children(herd, "PartAnimatedImage");
-            assertTrue("무리마다 10~11마리여야 한다: " + parts.size(),
-                    parts.size() >= 10 && parts.size() <= 11);
+            assertEquals("무리마다 16마리여야 한다", 16, parts.size());
             for (Element part : parts) {
                 assertTrue("같은 종이 두 무리에 나오면 안 된다: " + part.getAttribute("name"),
                         all.add(part.getAttribute("name")));
             }
         }
-        assertEquals("1·2세대 54종이 모두 무대에 있어야 한다", 54, all.size());
+        assertEquals("1·2세대 96종이 모두 무대에 있어야 한다", 96, all.size());
     }
 
     @Test
@@ -175,11 +178,11 @@ public class WffSkeletonTest {
         Element stage = group(doc, "pokemon_stage");
         Element condition = children(stage, "Condition").get(0);
         List<Element> expressions = children(children(condition, "Expressions").get(0), "Expression");
-        assertEquals(5, expressions.size());
+        assertEquals(6, expressions.size());
         for (Element expression : expressions) {
             String text = expression.getTextContent();
             assertTrue("시간 기반이어야 한다: " + text,
-                    text.contains("[MINUTE]") && text.contains("[SECOND]") && text.contains("% 5 =="));
+                    text.contains("[MINUTE]") && text.contains("[SECOND]") && text.contains("% 6 =="));
         }
     }
 
@@ -187,7 +190,7 @@ public class WffSkeletonTest {
     public void everySpriteIsATwoFrameSequenceAtFourFps() throws Exception {
         Document doc = parse(WATCHFACE);
         NodeList parts = doc.getElementsByTagName("PartAnimatedImage");
-        assertEquals(54, parts.getLength());
+        assertEquals(96, parts.getLength());
         for (int i = 0; i < parts.getLength(); i++) {
             Element part = (Element) parts.item(i);
             String name = part.getAttribute("name");
@@ -235,9 +238,11 @@ public class WffSkeletonTest {
 
     @Test
     public void orbitRadiusUsesTheWideFreeBand() throws Exception {
-        // 2.2.2 — 스프라이트가 84px(반지름 42)로 커져 반지름 밴드를 128~170px 로 당겼다.
-        // 파동의 끝(R0 ± A)은 128~170 안이고, 진폭은 아이마다 14~26px 로 크게 다르다.
-        // 홉(2.5px)까지 더해도 170 + 2.5 + 42 = 214.5 <= 215 로 원형 가장자리(225)에 여유가 남는다.
+        // 2.3.0 — 96종을 16마리씩 여섯 무리로 늘리며 반지름 밴드를 126~183px 로 넓혔다
+        // (까바 지시 "반지름 126~183px"). 파동의 끝(R0 ± A)은 126~183 안이고, 진폭은
+        // 아이마다 16~22px 로 크게 다르다. 상자(84px) 모서리는 원(225)에 닿을 수 있지만
+        // 그 모서리는 투명하고, **잉크**가 가장자리 2px 안쪽에 머무는지는
+        // tools/wff_check.py 가 실제 스프라이트 잉크로 확인한다.
         Document doc = parse(WATCHFACE);
         NodeList parts = doc.getElementsByTagName("PartAnimatedImage");
         Pattern radius = Pattern.compile(
@@ -255,10 +260,10 @@ public class WffSkeletonTest {
             double amp = Double.parseDouble(m.group(2));
             assertTrue(part.getAttribute("name") + " 반지름 안쪽 끝이 125px 미만: " + (r0 - amp),
                     r0 - amp >= 125.0);
-            assertTrue(part.getAttribute("name") + " 반지름 바깥쪽 끝이 170px 초과: " + (r0 + amp),
-                    r0 + amp <= 170.5);
-            assertTrue(part.getAttribute("name") + " 진폭이 14px 미만: " + amp, amp >= 14.0);
-            assertTrue(part.getAttribute("name") + " 진폭이 26px 초과: " + amp, amp <= 26.0);
+            assertTrue(part.getAttribute("name") + " 반지름 바깥쪽 끝이 183px 초과: " + (r0 + amp),
+                    r0 + amp <= 183.5);
+            assertTrue(part.getAttribute("name") + " 진폭이 15px 미만: " + amp, amp >= 15.0);
+            assertTrue(part.getAttribute("name") + " 진폭이 28px 초과: " + amp, amp <= 28.0);
             minAmp = Math.min(minAmp, amp);
             maxAmp = Math.max(maxAmp, amp);
             innermost = Math.min(innermost, r0 - amp);
@@ -266,10 +271,10 @@ public class WffSkeletonTest {
             amplitudes.add(String.valueOf(Math.round(amp)));
         }
         assertTrue("진폭이 한두 가지면 다 같이 움직인다: " + amplitudes, amplitudes.size() >= 4);
-        assertTrue("진폭의 폭이 좁다: " + minAmp + "~" + maxAmp, maxAmp - minAmp >= 6.0);
-        assertTrue("시계 근처까지 들어오는 아이가 없다: " + innermost, innermost <= 133.0);
-        assertTrue("바깥까지 나가는 아이가 없다: " + outermost, outermost >= 168.0);
-        assertTrue("스프라이트가 원형 가장자리를 넘는다: " + outermost, outermost + 42.0 <= 215.0);
+        assertTrue("진폭의 폭이 좁다: " + minAmp + "~" + maxAmp, maxAmp - minAmp >= 4.0);
+        assertTrue("시계 근처까지 들어오는 아이가 없다: " + innermost, innermost <= 128.0);
+        assertTrue("바깥까지 나가는 아이가 없다: " + outermost, outermost >= 178.0);
+        assertTrue("스프라이트 상자가 원형 가장자리를 넘는다: " + outermost, outermost + 42.0 <= 225.0);
     }
 
     @Test
@@ -293,7 +298,7 @@ public class WffSkeletonTest {
                 }
             }
         }
-        assertTrue("로밍이 무리마다 두 마리(모두 10마리)여야 한다: " + roaming, roaming >= 10);
+        assertTrue("로밍이 무리마다 두 마리(모두 12마리)여야 한다: " + roaming, roaming >= 12);
         assertTrue("시계 방향 로밍이 없다", clockwise >= 4);
         assertTrue("반시계 방향 로밍이 없다", counter >= 4);
     }
@@ -638,10 +643,12 @@ public class WffSkeletonTest {
 
     @Test
     public void spritesAreSmallEnoughToLeaveTheEdgeClear() throws Exception {
-        // 84px 상자 · 궤도 바깥 끝 170px → 원(반지름 225)까지 13px 여유 (지시: R + 42 <= 215)
+        // 84px 상자 · 궤도 바깥 끝 183px → 상자 모서리는 원(반지름 225)에 정확히 닿는다.
+        // 모서리는 투명하므로 실제로 잘리지 않으며, **잉크**가 가장자리 2px 안쪽에 머무는지는
+        // tools/wff_check.py 가 스프라이트마다 잉크 네모의 가장 먼 모서리로 확인한다.
         double half = 84 / 2.0;
-        double margin = 225.0 - (170.0 + half);
-        assertTrue("가장자리 여유가 10px 미만: " + margin, margin >= 10.0);
+        double margin = 225.0 - (183.0 + half);
+        assertTrue("상자가 원형 가장자리를 넘는다: " + margin, margin >= 0.0);
 
         Document doc = parse(WATCHFACE);
         NodeList parts = doc.getElementsByTagName("PartAnimatedImage");

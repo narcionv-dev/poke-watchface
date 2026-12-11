@@ -283,6 +283,21 @@ def render(path: str, *, hour: int = 12, minute: int = 35, seconds: float = 30.0
            status: str = "8°  85%", steps: str = "4,520",
            colors: list[str] | None = None, ambient: bool = False,
            grass: bool = False, hour24: bool = False) -> Image.Image:
+    img = draw_face(hour=hour, minute=minute, seconds=seconds, month=month, day=day,
+                    weekday=weekday, status=status, steps=steps, colors=colors,
+                    ambient=ambient, grass=grass, hour24=hour24)
+    out = img.convert("RGB")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    out.save(path)
+    return out
+
+
+def draw_face(*, hour: int = 12, minute: int = 35, seconds: float = 30.0,
+              month: int = 12, day: int = 10, weekday: str = "목",
+              status: str = "8°  85%", steps: str = "4,520",
+              colors: list[str] | None = None, ambient: bool = False,
+              grass: bool = False, hour24: bool = False) -> Image.Image:
+    """한 장면을 그린다 — 파일로 저장하지 않고 이미지만 돌려준다(GIF 용)."""
     img = Image.new("RGBA", (SIDE, SIDE), (4, 6, 11, 255))
     draw_dial(img)
     if ambient:
@@ -294,10 +309,7 @@ def render(path: str, *, hour: int = 12, minute: int = 35, seconds: float = 30.0
         draw_stage(img, hour * 3600 + minute * 60 + seconds)
         draw_text_layer(img, month, day, weekday, status, steps)
         draw_time(img, hour, minute, colors or CRAYON, seconds, hour24=hour24)
-    out = img.convert("RGB")
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    out.save(path)
-    return out
+    return img
 
 
 def rest_seconds() -> float:
@@ -353,7 +365,18 @@ def main() -> None:
     sheet.save(os.path.join(OUT_DIR, "motion.png"))
 
     os.makedirs(OUT_DOWNLOADS, exist_ok=True)
-    crayon.save(os.path.join(OUT_DOWNLOADS, "poke-watchface-v2.2-preview.png"))
+    crayon.save(os.path.join(OUT_DOWNLOADS, "poke-watchface-v2.3-preview.png"))
+    # 6:46 — 2.3.0 에서 배를 닫은 6 이 두 번 나오는 시각(12시간제 표기). 1.0배속 8fps GIF 로 한 무리(16초)를 담는다.
+    render(os.path.join(OUT_DIR, "face-646.png"), hour=6, minute=46, seconds=rest_seconds(),
+           colors=CRAYON).save(os.path.join(OUT_DOWNLOADS, "poke-watchface-v2.3-646.png"))
+    frames = []
+    for i in range(gen.HERD_SECONDS * 8):
+        t = 8.0 + i / 8.0
+        img = draw_face(hour=6, minute=46, seconds=t, colors=CRAYON)
+        frames.append(img.convert("RGB").convert("P", palette=Image.ADAPTIVE, colors=256))
+    gif = os.path.join(OUT_DOWNLOADS, "poke-watchface-v2.3-motion.gif")
+    frames[0].save(gif, save_all=True, append_images=frames[1:], duration=125, loop=0,
+                   optimize=True)
     print("saved:", os.path.relpath(OUT_RES, ROOT))
 
 

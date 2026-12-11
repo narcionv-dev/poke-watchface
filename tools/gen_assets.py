@@ -282,15 +282,19 @@ def cmd_digits():
     items = list(glyphs.build_all().items())
     zoom = 2
     row_w = 1700
+    row_h = 0
+    for _name, img in items:
+        row_h = max(row_h, img.height * zoom)
+    row_h += 22
     x = y = 0
     rows = []
     for name, img in items:
         if x + img.width * zoom > row_w:
             x = 0
-            y += 110
+            y += row_h
         rows.append((name, img, x, y))
         x += img.width * zoom + 12
-    sheet = Image.new("RGB", (row_w, y + 120), (26, 30, 42))
+    sheet = Image.new("RGB", (row_w, y + row_h), (26, 30, 42))
     d = ImageDraw.Draw(sheet)
     for name, img, px, py in rows:
         im = img.resize((img.width * zoom, img.height * zoom), Image.LANCZOS)
@@ -312,6 +316,8 @@ if __name__ == "__main__":
         "background": cmd_background,
         "digits_only": cmd_digits_only,
         "digit3": lambda: cmd_digits_only([3]),
+        # 2.3.0 — 6 의 배(아래 동그라미)가 중간에 끊겨 보이던 것을 닫은 뒤 다시 굽는다.
+        "digit6": lambda: cmd_digits_only([6]),
         "contact": cmd_contact,
         "digits": cmd_digits,
     }[cmd]()

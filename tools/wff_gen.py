@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""watchface.xml 의 반복 구역을 만든다 — 포켓몬 무대(54종 · 5무리 · 2.1 제각각 움직임)와 시간 숫자 5칸,
+"""watchface.xml 의 반복 구역을 만든다 — 포켓몬 무대(96종 · 6무리 · 2.1 제각각 움직임)와 시간 숫자 5칸,
 하단 정보 줄(픽셀 아이콘 + 숫자).
 
-손으로 54마리 × (2프레임 + Transform 3~4줄)을 쓰면 오타가 나기 쉬워서 이 스크립트가
+손으로 96마리 × (2프레임 + Transform 3~4줄)을 쓰면 오타가 나기 쉬워서 이 스크립트가
 watchface.xml 안의 표시 구역만 다시 채운다:
 
     <!-- BEGIN GENERATED: pokemon_stage (tools/wff_gen.py) -->
@@ -20,6 +20,7 @@ watchface.xml 안의 표시 구역만 다시 채운다:
 2.2+ — 궤도를 크게 넓히고 로밍 두 마리 · 자유로운 궤적 (PR #5 후속)
 2.2++ — 스프라이트 74px (상자 반지름 37)
 2.2.2 — 스프라이트 84px (상자 반지름 42) · 궤도 바깥 170px · 12시간제 AM/PM 기본
+2.3.0 — 96종 · 6무리 × 16마리 · 궤도 126~183px (스프라이트마다 잉크가 원형 가장자리에 닿지 않는 선까지)
 =====================================================
 2.0 은 54마리가 모두 6°/s 로 같은 방향으로 돌아 회전목마처럼 보였다. 2.1 은 세 가지
 역할을 섞어 "무리"가 아니라 "떼"처럼 보이게 한다.
@@ -36,9 +37,10 @@ watchface.xml 안의 표시 구역만 다시 채운다:
 
 모든 아이가 함께 갖는 것
   · 반지름 파동 R = R0 + A·sin(rad(wr·T + pr)) — 원 궤도가 아니라 안팎으로 꼬물거린다.
-    2.2.2 는 진폭 A = 14~21px 로 크게 키워 **128~170px 밴드**를 쓴다: 어떤 아이는 시계
-    숫자 코앞(≈130px)까지 쑥 들어왔다가 바깥(≈176px)까지 나가고, 어떤 아이는 밴드의
-    안쪽이나 바깥쪽만 크게 돈다. 원형 가장자리 여유는 R + 42 + 홉 <= 215 로 지킨다.
+    2.3.0 은 진폭 A = 16~26px 로 키워 **126~183px 밴드**를 쓴다: 어떤 아이는 시계
+    숫자 코앞(≈126px)까지 쑥 들어왔다가 바깥(≈183px)까지 나가고, 어떤 아이는 밴드의
+    안쪽이나 바깥쪽만 크게 돈다. 큰 잉크를 가진 아이는 상자(반지름 42)가 아니라 **잉크**가
+    원형 가장자리에 닿지 않는 선까지만 나간다(tools/wff_gen.py: circle_cap).
   · 홉 — 마리마다 높이·주기·리듬이 다르다(부드러운 홉 / 딱딱 내려앉는 홉 / 두 번 튀는 홉).
   · 기울기(선택) — 걷는 동안 몸을 ±1~3.5° 살랑 기울인다.
 
@@ -62,7 +64,7 @@ watchface.xml 안의 표시 구역만 다시 채운다:
   · 스프라이트 84×84 (48도트 최근접 확대) → 상자 반지름 42
     WFF 의 x·y 는 상자의 **좌상단**이다(중심이 아니다) → 중심 좌표에서 반지름 42 를 뺀 값을 쓴다.
   · 자리는 '글자 폭만큼 자리를 나눠 갖는' 방식(kerning): 잉크가 넓은 아이는 각도를 더 차지한다.
-  · 16초마다 다음 무리(11·11·11·11·10마리)로 바뀌고 80초에 54종이 한 바퀴 돈다.
+  · 16초마다 다음 무리(16마리씩 여섯 무리)로 바뀌고 96초에 96종이 한 바퀴 돈다.
   · 자리 사이 여유(clearance) 안에서만 흔들리므로 산책하는 아이끼리는 겹치지 않는다.
     겹침은 한 바퀴 도는 로밍이 옆을 스쳐 지나갈 때뿐이다.
 
@@ -104,18 +106,21 @@ BOX = C - HALF                 # 183 — WFF x·y 는 상자 좌상단
 CLOCK = "([MINUTE] * 60 + [SECOND_MILLISECOND])"
 
 # 반지름 안전 범위(지시값) — 이 밴드 안에서 시계 근처까지 쑥 들어왔다 바깥까지 나간다
-SAFE_MIN = 128.0
-# 2.2.2 — 상자 반지름이 37 → 42 로 커져 바깥을 170px 로 당긴다.
-# 170 + 홉 2.5 + 상자 42 = 214.5 <= 215 (원형 가장자리 225 에 10px 여유)
-SAFE_MAX = 170.0
-ORBIT_R_MEAN = 156.0           # 자리(kerning)를 나누는 기준 반지름
-# 파동의 실제 끝 — 홉(최대 2.5px)까지 더해도 원형 가장자리를 넘지 않도록 조금 안쪽
-R_INNER = 128.0
-R_OUTER = 170.0
-R_MIN_AMP = 14.0               # 반지름 파동 진폭 A — 아이마다 14~21px
-R_MAX_AMP = 21.0               # 밴드(128~170)의 절반이 21 이라 그 위로는 두지 않는다
-# 원형 가장자리(반지름 225)에서 스프라이트 상자 바깥까지 남는 여유
-EDGE_MARGIN = C - (SAFE_MAX + HALF)   # 13px
+SAFE_MIN = 126.0
+# 2.3.0 — 96종을 16마리씩 여섯 무리로. 16마리가 한 궤도에 서면 자리 사이가 좁아
+# 바깥을 183px 까지 밀어 원을 넓게 쓴다(까바 지시 "반지름 126~183px").
+# 상자(84px) 모서리는 원(225)에 닿을 수 있지만, 그 모서리는 투명하고 **잉크**는
+# 스프라이트마다 circle_cap() 으로 재어 가장자리 2px 안쪽에 머문다.
+SAFE_MAX = 183.0
+ORBIT_R_MEAN = 166.0           # 자리(kerning)를 나누는 기준 반지름 — 16마리가 설 수 있게 바깥으로
+# 파동의 실제 끝 — 홉(최대 2.5px)까지 더해도 잉크가 원형 가장자리를 넘지 않도록 조금 안쪽
+R_INNER = 126.0
+R_OUTER = 183.0
+R_MIN_AMP = 16.0               # 반지름 파동 진폭 A — 아이마다 16~22px
+R_MAX_AMP = 22.0               # 16마리가 빽빽해 큰 진폭은 이웃과 포개진다 — 22px 까지
+# 원형 가장자리(반지름 225)에서 잉크까지 남기는 최소 여유
+EDGE_PAD = 2.0
+EDGE_MARGIN = C - (SAFE_MAX + HALF)   # 상자 기준 −0px — 실제 여유는 잉크로 잰다
 
 # ---------------------------------------------------------------- 글자 배치
 # 위→아래 네 층: 날짜(35) · 시간(110) · 날씨·배터리(25) · 걸음수(25)
@@ -143,8 +148,8 @@ BATT_BOX = 52                  # "100%" 가 들어가는 글자 상자
 STEPS_BOX = 80                 # "12,345" 가 들어가는 글자 상자
 
 HERD_SECONDS = 16      # 무리 하나가 머무는 시간
-HERD_COUNT = 5
-HERD_SIZES = (11, 11, 11, 11, 10)   # 54 (1·2세대 전부)
+HERD_COUNT = 6
+HERD_SIZES = (16, 16, 16, 16, 16, 16)   # 96 (1·2세대 96종)
 
 # 로밍 속도 — 무리마다 두 마리, 서로 반대 방향. 시계(+)·반시계(−)를 섞고 크기도 다르게.
 ROAM_SPEEDS = (
@@ -153,6 +158,7 @@ ROAM_SPEEDS = (
     (18.0, -30.0),
     (-18.0, 24.0),
     (24.0, -24.0),
+    (-30.0, 30.0),
 )
 # 무리 안에서 로밍 두 마리가 서는 자리(비율) — 그 근처에서 가장 홀쭉한 아이(반 바퀴 떨어져)
 ROAM_FRACTIONS = (0.25, 0.75)
@@ -219,7 +225,7 @@ RADIUS_RATES = (6.0, 12.0, 18.0, 24.0, 30.0)                 # 도/초 — 모�
 
 # ------------------------------------------------------------------ 무리 구성
 def species() -> list[str]:
-    """drawable-nodpi 의 spr_<종>_0.png 54종을 이름순으로."""
+    """drawable-nodpi 의 spr_<종>_0.png 96종을 이름순으로."""
     names = [m.group(1) for m in
              (re.fullmatch(r"spr_(.+)_0\.png", f) for f in os.listdir(DRAWABLE)) if m]
     return sorted(names)
@@ -240,6 +246,37 @@ def ink_width(name: str) -> float:
     return widest
 
 
+def ink_offset(name: str) -> float:
+    """스프라이트 중심에서 잉크 네모의 가장 먼 모서리까지 거리(px) — 두 프레임 중 큰 쪽.
+
+    상자(84px)는 투명한 모서리까지 포함하므로 원형 가장자리 여유를 잴 때는 상자 반지름
+    42 가 아니라 실제 잉크까지의 거리를 쓴다. 그래야 넓은 날개(갸라도스 등)가 원 밖으로
+    잘리지 않으면서, 몸이 작은 아이는 상자보다 더 바깥(183px)까지 나갈 수 있다.
+    """
+    from PIL import Image
+
+    far = 0.0
+    for frame in (0, 1):
+        path = os.path.join(DRAWABLE, f"spr_{name}_{frame}.png")
+        if not os.path.exists(path):
+            continue
+        im = Image.open(path).convert("RGBA")
+        box = im.getchannel("A").getbbox()
+        if box is None:
+            continue
+        scale = SPRITE / im.width
+        left, top, right, bottom = (v * scale for v in box)
+        dx = max(abs(left - HALF), abs(right - HALF))
+        dy = max(abs(top - HALF), abs(bottom - HALF))
+        far = max(far, math.hypot(dx, dy))
+    return far
+
+
+def circle_cap(name: str, hop_amp: float) -> float:
+    """이 아이의 잉크가 원형 가장자리(반지름 225)에 닿지 않는 가장 바깥 반지름(px)."""
+    return C - EDGE_PAD - hop_amp - ink_offset(name)
+
+
 def interleave_by_width(names: list[str]) -> list[str]:
     """폭 큰 순으로 반씩 나눠 큰·작은·큰·작은 … — 궤도가 고르게 보이도록."""
     ordered = sorted(names, key=lambda n: (-ink_width(n), n))
@@ -249,7 +286,7 @@ def interleave_by_width(names: list[str]) -> list[str]:
 
 
 def herds() -> list[list[str]]:
-    """54종을 HERD_SIZES 대로 나눈다 (2.1 은 11·11·11·11·10 다섯 무리)."""
+    """96종을 HERD_SIZES 대로 나눈다 (2.3.0 은 16마리씩 여섯 무리)."""
     all_species = species()
     out, i = [], 0
     for size in HERD_SIZES:
@@ -269,9 +306,11 @@ def stage_slots(herd: list[str]) -> list[float]:
     n = len(herd)
     r_mean = ORBIT_R_MEAN
     widths = [ink_width(name) for name in herd]
-    # 넓은 날개를 가진 아이(lugia 60px 등)는 옆 아이 쪽으로도 뻗어서, 폭이 43px 을 넘는
-    # 만큼 각도를 더 준다. 그만큼 이웃이 밀려나 잉크가 스치지 않는다(계산으로 확인).
-    shares = [w + max(0.0, w - 43.0) for w in widths]
+    # 2.3.0 — 16마리가 한 궤도에 서면 잉크 폭을 그대로 다 나눌 자리가 없다. 스프라이트
+    # 네모는 투명한 모서리가 넓어서, 자리(kerning)는 **보이는 몸통(잉크 폭의 86%)** 을
+    # 기준으로 나누고, 넓은 날개를 가진 아이(lugia 60px · onix 82px)만 조금 더 받는다.
+    # 그래야 이웃끼리 실제로 겹치는 픽셀이 거의 남지 않는다(tools/wff_check.py 로 확인).
+    shares = [w * 0.86 + max(0.0, w - 43.0) * 0.4 for w in widths]
     gap = (2 * math.pi * r_mean - sum(shares)) / n
     out, arc = [], shares[0] / 2 + gap / 2
     for i in range(n):
@@ -453,18 +492,18 @@ def _num(v: float) -> str:
     return s if s not in ("", "-0") else "0"
 
 
-def _radius_wave(amp: float, place: float) -> float:
-    """반지름 파동의 중심 — 안쪽 끝(R_INNER)과 바깥쪽 끝(R_OUTER) 사이 어디에 둘지.
+def _radius_wave(amp: float, place: float, outer: float = R_OUTER) -> float:
+    """반지름 파동의 중심 — 안쪽 끝(R_INNER)과 바깥쪽 끝(outer) 사이 어디에 둘지.
 
-    진폭이 밴드의 절반보다 크면(amp > (R_OUTER-R_INNER)/2) 안쪽·바깥쪽 끝을 둘 다 밴드
-    안에 넣을 수 없다. 그때는 원형 가장자리 여유를 지키기 위해 바깥 끝을 R_OUTER 에 맞춘다
+    진폭이 밴드의 절반보다 크면(amp > (outer-R_INNER)/2) 안쪽·바깥쪽 끝을 둘 다 밴드
+    안에 넣을 수 없다. 그때는 잉크가 원형 가장자리에 닿지 않도록 바깥 끝을 outer 에 맞춘다
     (안쪽 끝은 밴드 안쪽으로 들어간다).
     """
     inner = R_INNER + amp
-    outer = R_OUTER - amp
-    if outer < inner:
-        return outer
-    return inner + (outer - inner) * place
+    edge = outer - amp
+    if edge < inner:
+        return edge
+    return inner + (edge - inner) * place
 
 
 def make_member(name: str, role: str, angle0: float, roam_speed: float = 0.0,
@@ -492,11 +531,14 @@ def make_member(name: str, role: str, angle0: float, roam_speed: float = 0.0,
     wr = _pick(RADIUS_RATES, u("radius-rate"))
     rp = 360.0 * u("radius-phase")
 
-    # 반지름 파동 — 아이마다 진폭(14~25px)도, 밴드 안에서 어디를 크게 도는지(안쪽/바깥쪽)도
-    # 다르다. 어떤 아이는 시계 숫자 코앞(≈130px)까지 쑥 들어왔다 바깥(≈180px)까지 나가고,
+    # 반지름 파동 — 아이마다 진폭(16~26px)도, 밴드 안에서 어디를 크게 도는지(안쪽/바깥쪽)도
+    # 다르다. 어떤 아이는 시계 숫자 코앞(≈126px)까지 쑥 들어왔다 바깥(≈183px)까지 나가고,
     # 어떤 아이는 밴드의 안쪽이나 바깥쪽만 크게 돈다.
+    # 큰 잉크(넓은 날개·키 큰 몸)는 상자가 아니라 잉크가 원형 가장자리에 닿지 않는 선까지만 나간다.
     r_amp = R_MIN_AMP + (R_MAX_AMP - R_MIN_AMP) * u("r-amp")
-    r0 = _radius_wave(r_amp, u("r-place"))
+    outer = min(R_OUTER, circle_cap(name, hop_amp))
+    r_amp = min(r_amp, max(8.0, (outer - R_INNER) / 2.0))
+    r0 = _radius_wave(r_amp, u("r-place"), outer)
 
     if role == "roam":
         # 큰 원을 돌면서도 각도가 천천히 흔들려 같은 자리를 정확히 다시 지나지 않는다.
@@ -515,7 +557,9 @@ def make_member(name: str, role: str, angle0: float, roam_speed: float = 0.0,
     # 산책 진폭 — 이웃과의 여유(amp_budget) 안에서만. 그 안에서도 아이마다 다르게.
     # 예산을 주 성분과 느린 성분으로 나눠 써서, 둘을 합쳐도 이웃 자리를 넘지 않는다.
     small = u("swing-amp")
-    main = max(1.0, amp_budget * (0.32 + 0.68 * small ** 1.25))
+    # 16마리씩 빽빽한 무리에서는 이웃 여유가 2~3° 뿐이다. 그 안에서도 최소 ±2.2° 는
+    # 제자리에서 꼬물거리게 해, 무리가 통째로 멈춘 그림처럼 보이지 않게 한다.
+    main = max(2.2, amp_budget * (0.32 + 0.68 * small ** 1.25))
     phase1 = u("swing-phase")
     # 걷는 속도(4·진폭/주기)가 2~9°/s — 느긋한 애, 빠릿한 애
     want = 1.5 + 8.5 * u("swing-speed")
@@ -621,7 +665,7 @@ def stage_block() -> str:
         f"{HERD_SECONDS * HERD_COUNT}초에 한 바퀴.\n"
         f"           {len(species())}종이 {sizes}마리 {HERD_COUNT}무리로 나뉜다.\n"
         f"           한 마리마다 속도·방향·호·반지름 파동·홉 리듬이 다르다 "
-        f"(자유 왕복 128~170px · 로밍 2마리 · 2.2.2 84px). -->\n"
+        f"(자유 왕복 {R_INNER:g}~{R_OUTER:g}px · 로밍 2마리 · 2.3.0 84px). -->\n"
         "      <Condition>\n"
         "        <Expressions>\n"
     ]
