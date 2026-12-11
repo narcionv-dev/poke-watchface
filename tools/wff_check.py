@@ -34,9 +34,11 @@ import wff_gen as GEN  # noqa: E402 — 무대 기하·글자 자리는 생성�
 
 C = GEN.C
 HALF = GEN.HALF               # 42 — 84px 스프라이트 상자의 반지름
-SAFE_MIN, SAFE_MAX = GEN.SAFE_MIN, GEN.SAFE_MAX      # 지시 밴드 128~170
-HARD_MIN, HARD_MAX = 125.0, 173.0                    # 검사 허용 범위 (홉 포함 실측) · 173 + 42 = 215
-EDGE_LIMIT = 225.0 - 10.0                             # R + 42 <= 215 → 원형 가장자리 여유 10px
+SAFE_MIN, SAFE_MAX = GEN.SAFE_MIN, GEN.SAFE_MAX      # 지시 밴드 126~183
+HARD_MIN, HARD_MAX = SAFE_MIN - 3.0, SAFE_MAX + 0.5    # 검사 허용 범위 (홉 ±2.5px 포함 실측)
+# 2.3.0 — 16마리씩 여섯 무리가 126~183px 를 쓰므로 상자(84px) 모서리는 원(225)에 닿는다.
+# 그 모서리는 투명하므로, 가장자리는 **잉크 네모**로 잰다(원 밖으로 나간 잉크가 없어야 한다).
+EDGE_PAD = GEN.EDGE_PAD                               # 원형 가장자리에서 잉크까지 최소 여유
 STEP = 0.1                   # 검사 시간 간격(초)
 
 
@@ -369,11 +371,12 @@ def check() -> int:
     if got_sizes != sizes:
         problems.append(f"무리 크기가 {sizes} 가 아니다: {got_sizes}")
     names = [p["xml"] for parts in groups.values() for p in parts]
-    if len(set(names)) != 54:
-        problems.append(f"포켓몬이 54마리가 아니다: {len(set(names))}")
+    if len(set(names)) != len(GEN.species()):
+        problems.append(f"포켓몬이 {len(GEN.species())}마리가 아니다: {len(set(names))}")
 
     max_radius = (0.0, "")
     min_radius = (1e9, "")
+    max_ink_edge = (0.0, "")
     min_text_gap = (1e9, "", "")
     max_step = (0.0, "")
 
@@ -400,11 +403,17 @@ def check() -> int:
                 if r < HARD_MIN or r > HARD_MAX:
                     problems.append(
                         f"반지름 {r:.2f}px 가 {HARD_MIN:g}~{HARD_MAX:g} 밖: {p['species']} @{t:.1f}s")
-                if r + HALF > EDGE_LIMIT + 0.01:
+                rect = ink_rect(x, y, p["species"])
+                # 상자 모서리가 아니라 잉크가 원 밖으로 나가는지 — 잉크 네모의 가장 먼 모서리
+                far = max(math.hypot(px - C, py - C)
+                          for px in (rect[0], rect[0] + rect[2])
+                          for py in (rect[1], rect[1] + rect[3]))
+                if far > max_ink_edge[0]:
+                    max_ink_edge = (far, f"{p['species']}@{t:.1f}s")
+                if far > C - EDGE_PAD + 0.01:
                     problems.append(
                         f"원형 가장자리 침범: {p['species']} @{t:.1f}s "
-                        f"(R {r:.1f} + {HALF:g} > {EDGE_LIMIT:g})")
-                rect = ink_rect(x, y, p["species"])
+                        f"(잉크 {far:.1f} > {C - EDGE_PAD:g})")
                 rects.append((p["species"], rect))
                 for name, tx, ty, tw, th in texts:
                     # 2.2+ 는 글자 코앞까지 들어오는 것을 허용한다 — 침범은 문제가 아니라 참고값.
@@ -480,7 +489,8 @@ def check() -> int:
     print(f"반지름 {min_radius[0]:.2f}~{max_radius[0]:.2f}px "
           f"(최소 {min_radius[1]} · 최대 {max_radius[1]}) · "
           f"글자까지 최소 {min_text_gap[0]:.1f}px ({min_text_gap[1]} ↔ {min_text_gap[2]}) · "
-          f"한 걸음 최대 {max_step[0]:.2f}px · 가장자리 여유 {225 - max_radius[0] - HALF:.1f}px")
+          f"한 걸음 최대 {max_step[0]:.2f}px · 잉크 가장자리 여유 {C - max_ink_edge[0]:.1f}px"
+          f" ({max_ink_edge[1]})")
     up, up_part, down, _ = check_time_wobble(problems)
     print(f"시간 숫자 흔들림 — 날짜까지 최소 {up:.1f}px · 날씨·걸음수 줄까지 최소 {down:.1f}px "
           f"(가장 좁은 순간: {up_part})")
